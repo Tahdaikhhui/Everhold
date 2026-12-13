@@ -1,6 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Everhold logo">
-  <rect width="128" height="128" rx="30" fill="#0b1f33"/>
-  <path d="M28 76c0-24 16-42 36-42 13 0 24 7 31 18" fill="none" stroke="#f3c969" stroke-width="10" stroke-linecap="round"/>
-  <path d="M100 52c0 24-16 42-36 42-13 0-24-7-31-18" fill="none" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="64" cy="64" r="10" fill="#fff7df"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Everhold</title><desc id="desc">A guardian ring holding a protected light.</desc>
+<defs>
+<linearGradient id="bg" x1="72" y1="38" x2="440" y2="474" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#173f5f"/><stop offset=".48" stop-color="#0b243c"/><stop offset="1" stop-color="#061626"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="42%" r="58%"><stop offset="0" stop-color="#ffe9ad" stop-opacity=".34"/><stop offset=".48" stop-color="#2dd4bf" stop-opacity=".13"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="112" y1="92" x2="398" y2="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff0bd"/><stop offset=".34" stop-color="#e9bd62"/><stop offset=".72" stop-color="#b97d22"/><stop offset="1" stop-color="#f2d58a"/></linearGradient>
+<linearGradient id="teal" x1="402" y1="150" x2="118" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#99f6e4"/><stop offset=".42" stop-color="#2dd4bf"/><stop offset=".78" stop-color="#0f766e"/><stop offset="1" stop-color="#5eead4"/></linearGradient>
+<radialGradient id="pearl" cx="38%" cy="30%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#fff3c4"/><stop offset=".74" stop-color="#e9bd62"/><stop offset="1" stop-color="#b97d22"/></radialGradient>
+<linearGradient id="shield" x1="176" y1="128" x2="338" y2="390" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity=".20"/><stop offset=".55" stop-color="#7dd3fc" stop-opacity=".08"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".03"/></linearGradient>
+<filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#020617" flood-opacity=".38"/></filter>
+</defs>
+<rect x="18" y="18" width="476" height="476" rx="118" fill="url(#bg)"/>
+<rect x="18" y="18" width="476" height="476" rx="118" fill="url(#glow)"/>
+<rect x="34" y="34" width="444" height="444" rx="104" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="2"/>
+<path d="M82 92c58-42 142-58 224-42" fill="none" stroke="#ffffff" stroke-opacity=".20" stroke-width="10" stroke-linecap="round"/>
+<g filter="url(#softShadow)">
+<path d="M256 112c34 22 72 34 112 38-3 96-34 172-112 224C178 322 147 246 144 150c40-4 78-16 112-38Z" fill="url(#shield)" stroke="#ffffff" stroke-opacity=".16" stroke-width="3"/>
+<path d="M118 292c-18-92 38-184 128-205 61-14 124 12 161 64" fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round"/>
+<path d="M394 220c18 92-38 184-128 205-61 14-124-12-161-64" fill="none" stroke="url(#teal)" stroke-width="34" stroke-linecap="round"/>
+<path d="M132 260c-3-72 43-139 111-158" fill="none" stroke="#ffffff" stroke-opacity=".46" stroke-width="7" stroke-linecap="round"/>
+<path d="M380 252c3 72-43 139-111 158" fill="none" stroke="#ffffff" stroke-opacity=".34" stroke-width="7" stroke-linecap="round"/>
+<circle cx="407" cy="151" r="25" fill="url(#pearl)" stroke="#fff7df" stroke-width="5"/>
+<circle cx="105" cy="361" r="25" fill="#ccfbf1" stroke="#5eead4" stroke-width="5"/>
+<circle cx="398" cy="151" r="7" fill="#ffffff" fill-opacity=".9"/>
+<circle cx="97" cy="353" r="7" fill="#ffffff" fill-opacity=".9"/>
+<path d="M256 151c34 45 50 78 50 112 0 42-22 68-50 68s-50-26-50-68c0-34 16-67 50-112Z" fill="url(#pearl)"/>
+<path d="M256 190c18 27 27 48 27 70 0 25-12 42-27 42s-27-17-27-42c0-22 9-43 27-70Z" fill="#fff7df" fill-opacity=".88"/>
+<ellipse cx="238" cy="238" rx="13" ry="27" fill="#ffffff" fill-opacity=".72" transform="rotate(-18 238 238)"/>
+<path d="M160 342c30 34 63 50 96 50s66-16 96-50" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+<path d="M184 366c23 20 47 30 72 30s49-10 72-30" fill="none" stroke="url(#teal)" stroke-width="14" stroke-linecap="round" opacity=".92"/>
+</g></svg>

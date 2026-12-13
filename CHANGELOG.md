@@ -6,6 +6,17 @@ All notable changes to Everhold are documented here. The format follows
 versions may include breaking changes to the local data format; migrations are
 noted explicitly.
 
+## [0.3.0] — Unreleased
+
+### Changed
+
+- Premium Everhold guardian-ring logo and transparent logo mark.
+- Realistic layered 3D interface: glass depth, orbiting continuity visual,
+  tactile cards, pointer tilt/parallax on suitable devices, section reveals,
+  and a more premium Emergency Passport.
+- Service-worker cache upgraded to `everhold-v5` so returning visitors receive
+  the new design instead of an older cached page.
+
 ## [0.2.0] — Unreleased
 
 A substantial upgrade of the local-first demo. Still browser-only: no accounts,

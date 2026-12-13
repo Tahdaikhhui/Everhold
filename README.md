@@ -8,11 +8,13 @@ It coordinates trusted guardians, dependents, responsibilities, playbooks, stage
 
 **Live demo:** <https://tahdaikhhui.github.io/Everhold/>
 
-> **Status: v0.2.0 local-first demo.** This is a GitHub Pages demonstration, not a production service. Data is stored only in your browser's local storage. There are no accounts, no backend, no notifications, and no encryption. **Do not enter real sensitive data in the public demo** — use fictional examples only.
+> **Status: v0.3.0 local-first demo.** This is a GitHub Pages demonstration, not a production service. Data is stored only in your browser's local storage. There are no accounts, no backend, no notifications, and no encryption. **Do not enter real sensitive data in the public demo** — use fictional examples only.
 
-<!-- Screenshots will be added here once the v0.2.0 interface is final. No placeholder image is shown so the README never depicts a UI that does not exist. -->
+<!-- Screenshots will be added here once the v0.3.0 interface is final. No placeholder image is shown so the README never depicts a UI that does not exist. -->
 
-## What the v0.2.0 demo includes
+## What the v0.3.0 demo includes
+
+- **Premium 3D interface** with the Everhold guardian-ring logo, layered glass depth, an orbiting continuity visual, tactile cards, and a redesigned Emergency Passport. Motion respects reduced-motion and touch devices.
 
 - **Dashboard** with a readiness summary, gaps that need attention, and a suggested next action.
 - **Guided scenario onboarding** for eight starting points: parent, caregiver, migrant worker, person living with chronic illness, small-business owner, pet owner, disaster-prone household, and solo traveler.

@@ -625,3 +625,50 @@ updateSimulation(t('noCase'));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 }
+
+/* Premium visual interactions: reveal, parallax, and tactile 3D tilt.
+   Disabled for reduced-motion and coarse/touch pointers. */
+(() => {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const revealTargets = document.querySelectorAll('.section, .stats article, .mode-card, .panel, .passport, .guided-banner');
+  if (reducedMotion || !('IntersectionObserver' in window)) {
+    revealTargets.forEach(el => el.classList.add('is-visible'));
+  } else {
+    revealTargets.forEach(el => el.classList.add('reveal'));
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    revealTargets.forEach(el => observer.observe(el));
+  }
+
+  if (reducedMotion || !finePointer) return;
+
+  const hero = document.querySelector('.hero');
+  const orbit = document.querySelector('.orbit-scene');
+  if (hero && orbit) {
+    hero.addEventListener('pointermove', event => {
+      const rect = hero.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      orbit.style.transform = `translate3d(${x * 18}px, ${y * 14}px, 0) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
+    });
+    hero.addEventListener('pointerleave', () => { orbit.style.transform = ''; });
+  }
+
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    card.addEventListener('pointermove', event => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      const strength = card.classList.contains('readiness-card') || card.classList.contains('passport') ? 5 : 7;
+      card.style.transform = `perspective(1100px) rotateX(${-y * strength}deg) rotateY(${x * strength}deg) translateY(-3px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+})();
