@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   bootstrap:
@@ -28,13 +27,14 @@ jobs:
         run: |
           unzip -o everhold-github-project.zip
           cp -a everhold/. .
-          rm -rf everhold everhold-github-project.zip .github/workflows/bootstrap-unzip.yml
+          rm -rf everhold everhold-github-project.zip
           echo "===BEGIN ci.yml==="
           cat .github/workflows/ci.yml || true
           echo "===END ci.yml==="
           echo "===BEGIN pages.yml==="
           cat .github/workflows/pages.yml || true
           echo "===END pages.yml==="
+          rm -f .github/workflows/ci.yml .github/workflows/pages.yml
       - name: Commit extracted project
         run: |
           git config user.name "github-actions[bot]"
