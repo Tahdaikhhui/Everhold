@@ -4,7 +4,7 @@ Thank you for helping build human continuity infrastructure.
 
 ## Before contributing
 
-Read `SKILLS.md`, `PROMPTS.md`, `docs/SECURITY.md`, and `docs/PRIVACY.md`.
+Read `docs/SECURITY.md`, `docs/PRIVACY.md`, `docs/ARCHITECTURE.md`, and `docs/PROTOCOL.md`.
 
 Every contribution should state:
 

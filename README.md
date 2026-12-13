@@ -12,8 +12,6 @@ Everhold is an open-source **Human Continuity** platform. It helps a person pre-
 ## What is in this repository?
 
 - `index.html` — GitHub Pages demo and local-first MVP prototype.
-- `SKILLS.md` — complete company, product, engineering, security, and operating blueprint.
-- `PROMPTS.md` — total prompt system for building Everhold as a complete software company.
 - `docs/PROTOCOL.md` — Continuum Protocol draft.
 - `docs/ARCHITECTURE.md` — production architecture.
 - `docs/SECURITY.md` — security model and disclosure policy.
@@ -62,15 +60,14 @@ python3 -m http.server 8080
 
 Open `http://localhost:8080`.
 
-## Build the full company
+## Explore the project
 
 Start with:
 
-1. [`SKILLS.md`](SKILLS.md)
-2. [`PROMPTS.md`](PROMPTS.md)
-3. [`docs/PROTOCOL.md`](docs/PROTOCOL.md)
-4. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-5. [`docs/SECURITY.md`](docs/SECURITY.md)
+1. [`docs/PROTOCOL.md`](docs/PROTOCOL.md)
+2. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+3. [`docs/SECURITY.md`](docs/SECURITY.md)
+4. [`docs/ROADMAP.md`](docs/ROADMAP.md)
 
 ## Contributing
 

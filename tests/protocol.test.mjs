@@ -11,13 +11,6 @@ test('protocol schema and example are valid JSON with required objects', async (
   assert.ok(example.responsibilities.every(item => item.owner && item.backup && item.trigger));
 });
 
-test('prompt system contains master and department prompts', async () => {
-  const prompts = await readFile(new URL('../PROMPTS.md', import.meta.url), 'utf8');
-  const headings = prompts.match(/^## Prompt \d+/gm) || [];
-  assert.equal(headings.length, 31);
-  assert.match(prompts, /If you cannot act, your life still can/);
-});
-
 test('demo contains core Everhold flows', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   for (const phrase of ['Guardian Circle','Continuity playbooks','Emergency Passport','Export JSON backup','Activation simulation']) {

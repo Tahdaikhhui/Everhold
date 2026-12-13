@@ -33,8 +33,6 @@ let simulation = { playbook:null, stage:-1, active:false };
 let language = localStorage.getItem('everhold-language') || 'en';
 
 const translations = {
-  en:{eyebrow:'Open-source Human Continuity',headline:'If you cannot act, your life still can.',lede:'Everhold helps you pre-authorize trusted guardians, responsibilities, playbooks, and staged instructions so the people who depend on you are protected during hospital, travel, disaster, disappearance, or death.',buildPlan:'Build my plan',loadDemo:'Load demo family',viewPrompts:'View total prompts'},
-  bn:{eyebrow:'ওপেন-সোর্স মানবিক ধারাবাহিকতা',headline:'আপনি কাজ করতে না পারলেও, আপনার জীবন থেমে থাকবে না।',lede:'হাসপাতাল, ভ্রমণ, দুর্যোগ, নিখোঁজ হওয়া বা মৃত্যুর মতো পরিস্থিতিতে আপনার ওপর নির্ভরশীল মানুষদের সুরক্ষায় Everhold বিশ্বস্ত অভিভাবক, দায়িত্ব, প্লেবুক ও ধাপে ধাপে নির্দেশনা আগে থেকে অনুমোদন করতে সাহায্য করে।',buildPlan:'আমার পরিকল্পনা তৈরি করুন',loadDemo:'ডেমো পরিবার দেখুন',viewPrompts:'সব প্রম্পট দেখুন'}
 };
 
 function emptyState(){ return {dependents:[],guardians:[],responsibilities:[],passport:{name:'',blood:'',allergies:'',medicine:'',contact:'',language:''},audit:[]}; }

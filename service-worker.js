@@ -1,13 +1,11 @@
-const CACHE = 'everhold-v1';
+const CACHE = 'everhold-v2';
 const ASSETS = [
   './',
   './index.html',
   './assets/css/styles.css',
   './assets/js/app.js',
   './assets/img/icon.svg',
-  './manifest.webmanifest',
-  './SKILLS.md',
-  './PROMPTS.md'
+  './manifest.webmanifest'
 ];
 
 self.addEventListener('install', event => {
