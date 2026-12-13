@@ -29,7 +29,7 @@ jobs:
             node --check "$file"
           done
       - name: Run core logic tests
-        run: node tests/core.test.mjs
+        run: node tests/protocol.test.mjs
       - name: Verify static entry points
         run: |
           test -f index.html
