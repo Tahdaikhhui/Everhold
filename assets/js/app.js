@@ -1,235 +1,627 @@
-const STORAGE_KEY = 'everhold-demo-v1';
-const playbookTemplates = [
-  { id:'unreachable', title:'If I am unreachable', scenario:'Unreachable', wait:'24 hours', approvals:'1 guardian', stages:['Notify emergency coordinator','Check last known plans and contacts','Release dependent-care instructions','Escalate to backup guardian and local help'] },
-  { id:'hospital', title:'If I am in hospital', scenario:'Hospital', wait:'Verified admission', approvals:'Medical guardian', stages:['Confirm hospital and condition','Release medicine and allergy packet','Notify family coordinator','Activate dependent and home responsibilities'] },
-  { id:'travel', title:'If I lose phone and wallet abroad', scenario:'Travel emergency', wait:'Immediate concern stage', approvals:'Emergency coordinator', stages:['Contact hotel, airline, or embassy','Release travel document locations','Arrange emergency funds through trusted person','Notify family and employer'] },
-  { id:'disaster', title:'If disaster displaces my family', scenario:'Disaster', wait:'Safety check first', approvals:'2 guardians for sensitive packets', stages:['Confirm safe location','Share shelter and medical needs','Coordinate dependents and pets','Release document and insurance instructions'] },
-  { id:'death', title:'If I die', scenario:'Death', wait:'Legal verification required', approvals:'Threshold guardians', stages:['Confirm through lawful process','Notify coordinator and legal contact','Release final instructions in stages','Coordinate dependents, accounts, property, and memorial wishes'] }
-];
+import {
+  DISCLOSURE_STAGES, GUARDIAN_ROLES, activationTransition, buildScenarioPlan,
+  computeReadiness, createEmptyState, duplicateResponsibilities, exportPlan,
+  guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
+  responsibilityStatus, scenarioTemplates
+} from './core.js';
+import { locales, translate } from './locales.js';
 
-const demoState = {
-  dependents:[
-    {id:crypto.randomUUID(),name:'Amina — daughter',type:'Child',note:'School pickup by 4 p.m.; asthma inhaler in blue bag.'},
-    {id:crypto.randomUUID(),name:'Father — elderly parent',type:'Parent',note:'Evening medicine at 8 p.m.; neighbour has spare key.'},
-    {id:crypto.randomUUID(),name:'Milo — cat',type:'Pet',note:'Food twice daily; vet card in kitchen drawer.'}
-  ],
-  guardians:[
-    {id:crypto.randomUUID(),name:'Sara Rahman',role:'Emergency Coordinator',contact:'sara@example.com',status:'Accepted'},
-    {id:crypto.randomUUID(),name:'Imran Chowdhury',role:'Child Guardian',contact:'imran@example.com',status:'Accepted'},
-    {id:crypto.randomUUID(),name:'Dr. Laila Noor',role:'Medical Guardian',contact:'laila@example.com',status:'Invited'}
-  ],
-  responsibilities:[
-    {id:crypto.randomUUID(),title:'Collect Amina from school',dependent:'Amina — daughter',owner:'Imran Chowdhury',backup:'Sara Rahman',trigger:'Unreachable',deadline:'By 4 p.m.',instructions:'Show school authorization card. Take blue bag with inhaler. Message Sara when home.'},
-    {id:crypto.randomUUID(),title:'Give father evening medicine',dependent:'Father — elderly parent',owner:'Sara Rahman',backup:'Imran Chowdhury',trigger:'Hospital',deadline:'8 p.m. daily',instructions:'Medicine box is beside bed. Confirm dose taken and record time.'},
-    {id:crypto.randomUUID(),title:'Feed Milo and check water',dependent:'Milo — cat',owner:'Sara Rahman',backup:'Imran Chowdhury',trigger:'Travel emergency',deadline:'Morning and evening',instructions:'Food in kitchen cabinet. Vet card in drawer if ill.'},
-    {id:crypto.randomUUID(),title:'Notify employer and pause client work',dependent:'Business',owner:'Sara Rahman',backup:'Imran Chowdhury',trigger:'Hospital',deadline:'Within 24 hours',instructions:'Send prepared status message. Do not share medical details.'}
-  ],
-  passport:{name:'Demo User',blood:'O+',allergies:'Penicillin',medicine:'Asthma inhaler as needed',contact:'Sara Rahman — +880 1XXX-XXXXXX',language:'English / বাংলা'},
-  audit:[]
-};
+const STORAGE_KEY = 'everhold-plan-v2';
+const LEGACY_KEY = 'everhold-demo-v1';
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+const clone = value => JSON.parse(JSON.stringify(value));
+const uid = () => crypto.randomUUID();
 
 let state = loadState();
-let simulation = { playbook:null, stage:-1, active:false };
-let language = localStorage.getItem('everhold-language') || 'en';
+let language = state.settings.language || localStorage.getItem('everhold-language') || 'en';
+let undoSnapshot = null;
+let pendingUndoSnapshot = null;
+function beginUndo() { pendingUndoSnapshot = clone(state); }
+let simulation = {playbook:null, state:'idle', receipts:[]};
+let guided = {step:0, scenario:state.onboarding.scenario || '', preview:null};
+let toastTimer;
 
-const translations = {
-};
-
-function emptyState(){ return {dependents:[],guardians:[],responsibilities:[],passport:{name:'',blood:'',allergies:'',medicine:'',contact:'',language:''},audit:[]}; }
-function loadState(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? {...emptyState(), ...JSON.parse(raw)} : emptyState();
-  }catch{ return emptyState(); }
+function loadState() {
+  try {
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current) return migrateState(JSON.parse(current));
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy) {
+      const migrated = migrateState(JSON.parse(legacy));
+      migrated.audit.unshift({at:new Date().toISOString(), action:'Plan migrated to schema version 2'});
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
+  } catch { /* fall through to empty */ }
+  return createEmptyState();
 }
-function saveState(action){
-  if(action) state.audit.unshift({at:new Date().toISOString(),action});
-  state.audit = state.audit.slice(0,50);
+function persist(action, {undo=false} = {}) {
+  if (undo) { undoSnapshot = pendingUndoSnapshot || clone(state); pendingUndoSnapshot = null; }
+  if (action) state.audit.unshift({at:new Date().toISOString(), action});
+  state.audit = state.audit.slice(0,100);
+  state.settings.language = language;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  $('undoAction').disabled = !undoSnapshot;
   render();
 }
-function esc(value){ return String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch])); }
-function toast(message){
-  const el=document.getElementById('toast'); el.textContent=message; el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'),3200);
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 3600);
 }
-function readiness(){
-  const checks=[
-    {label:'At least one dependent recorded',done:state.dependents.length>0},
-    {label:'Emergency coordinator accepted',done:state.guardians.some(g=>g.role==='Emergency Coordinator'&&g.status==='Accepted')},
-    {label:'At least two accepted guardians',done:state.guardians.filter(g=>g.status==='Accepted').length>=2},
-    {label:'At least three responsibilities assigned',done:state.responsibilities.length>=3},
-    {label:'Every responsibility has a backup',done:state.responsibilities.length>0&&state.responsibilities.every(r=>r.backup)},
-    {label:'Emergency Passport completed',done:Boolean(state.passport.name&&state.passport.contact)},
-    {label:'Plan exported or reviewed',done:state.audit.some(a=>/export|review/i.test(a.action))}
-  ];
-  const score=Math.round(checks.filter(c=>c.done).length/checks.length*100);
-  return {checks,score};
+function t(key) { return translate(language, key); }
+function applyLanguage() {
+  document.documentElement.lang = language === 'bn' ? 'bn' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  $('languageToggle').setAttribute('aria-pressed', String(language === 'bn'));
+  localStorage.setItem('everhold-language', language);
 }
-function render(){
-  const r=readiness();
-  document.getElementById('readinessScore').textContent=r.score;
-  document.getElementById('readinessRingText').textContent=`${r.score}%`;
-  document.getElementById('readinessRing').style.setProperty('--score',r.score);
-  document.getElementById('readinessBar').style.width=`${r.score}%`;
-  document.getElementById('readinessChecklist').innerHTML=r.checks.map(c=>`<li class="${c.done?'done':''}"><span class="check">${c.done?'✓':'○'}</span><span>${esc(c.label)}</span></li>`).join('');
-  document.getElementById('statDependents').textContent=state.dependents.length;
-  document.getElementById('statGuardians').textContent=state.guardians.filter(g=>g.status==='Accepted').length;
-  document.getElementById('statResponsibilities').textContent=state.responsibilities.length;
-  document.getElementById('statPlaybooks').textContent=playbookTemplates.length;
-  renderDependents(); renderGuardians(); renderResponsibilities(); renderPlaybooks(); renderPassport(); renderAudit(); applyLanguage();
+function statusLabel(status) {
+  return {
+    ready:'Ready','missing-owner':'Missing accepted owner','missing-backup':'Missing backup',
+    stale:'Review overdue',blocked:'Blocked',completed:'Completed'
+  }[status] || status;
 }
-function renderDependents(){
-  const el=document.getElementById('dependentList');
-  el.innerHTML=state.dependents.length?state.dependents.map(d=>`
-    <article class="item-card"><h4>${esc(d.name)}</h4><p>${esc(d.note||'No note yet.')}</p>
-    <div class="meta"><span class="badge">${esc(d.type)}</span></div>
-    <div class="card-actions"><button class="ghost" data-delete="dependents" data-id="${d.id}">Remove</button></div></article>`).join('')
-    :'<div class="empty">No dependents yet. Add a child, parent, partner, pet, business, or property.</div>';
-}
-function renderGuardians(){
-  const el=document.getElementById('guardianList');
-  el.innerHTML=state.guardians.length?state.guardians.map(g=>`
-    <article class="item-card"><h4>${esc(g.name)}</h4><p>${esc(g.contact||'No contact recorded')}</p>
-    <div class="meta"><span class="badge">${esc(g.role)}</span><span class="badge ${g.status==='Accepted'?'good':'warn'}">${esc(g.status)}</span></div>
-    <div class="card-actions">${g.status!=='Accepted'?`<button class="secondary" data-accept-guardian="${g.id}">Mark accepted</button>`:''}<button class="ghost" data-delete="guardians" data-id="${g.id}">Remove</button></div></article>`).join('')
-    :'<div class="empty">No guardians yet. Invite one emergency coordinator first.</div>';
-}
-function renderResponsibilities(){
-  const q=(document.getElementById('responsibilitySearch')?.value||'').toLowerCase();
-  const items=state.responsibilities.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
-  const el=document.getElementById('responsibilityList');
-  el.innerHTML=items.length?items.map(r=>`
-    <article class="item-card"><h4>${esc(r.title)}</h4><p>${esc(r.instructions||'No instructions yet.')}</p>
-    <div class="meta"><span class="badge">${esc(r.dependent||'General')}</span><span class="badge good">Owner: ${esc(r.owner)}</span><span class="badge">Backup: ${esc(r.backup||'Missing')}</span><span class="badge">${esc(r.trigger)}</span><span class="badge">${esc(r.deadline||'No deadline')}</span></div>
-    <div class="card-actions"><button class="ghost" data-delete="responsibilities" data-id="${r.id}">Remove</button></div></article>`).join('')
-    :'<div class="empty">No matching responsibilities. Add the first concrete task someone must complete for you.</div>';
-}
-function renderPlaybooks(){
-  document.getElementById('playbookList').innerHTML=playbookTemplates.map(p=>`
-    <article class="item-card"><h4>${esc(p.title)}</h4><p>Waiting rule: ${esc(p.wait)}. Approval: ${esc(p.approvals)}.</p>
-    <div class="meta"><span class="badge">${esc(p.scenario)}</span><span class="badge">${p.stages.length} stages</span></div>
-    <div class="card-actions"><button class="secondary" data-simulate="${p.id}">Run simulation</button></div></article>`).join('');
-}
-function renderPassport(){
-  const labels={name:'Name',blood:'Blood group',allergies:'Allergies',medicine:'Medicine',contact:'Emergency contact',language:'Language'};
-  document.getElementById('passportPreview').innerHTML=Object.entries(labels).map(([key,label])=>`<dt>${label}</dt><dd>${esc(state.passport[key]||'—')}</dd>`).join('');
-  const form=document.getElementById('passportForm');
-  Object.entries(state.passport).forEach(([key,value])=>{ if(form.elements[key]) form.elements[key].value=value||''; });
-}
-function renderAudit(){
-  const el=document.getElementById('auditList');
-  el.innerHTML=state.audit.length?state.audit.map(a=>`<li><time>${new Date(a.at).toLocaleString()}</time> — ${esc(a.action)}</li>`).join(''):'<li>No audit events yet.</li>';
-}
-function applyLanguage(){
-  document.documentElement.lang=language==='bn'?'bn':'en';
-  document.querySelectorAll('[data-i18n]').forEach(el=>{ const key=el.dataset.i18n; if(translations[language][key]) el.textContent=translations[language][key]; });
-}
-function startSimulation(id){
-  simulation={playbook:playbookTemplates.find(p=>p.id===id),stage:0,active:true};
-  updateSimulation('Concern reported. User notification and waiting rules begin.');
-  saveState(`Simulation started: ${simulation.playbook.title}`);
-}
-function updateSimulation(status){
-  const p=simulation.playbook;
-  document.getElementById('simulationTitle').textContent=p?p.title:'Choose a playbook';
-  document.getElementById('simulationStatus').textContent=status;
-  document.getElementById('simulationSteps').innerHTML=p?p.stages.map((s,i)=>`<li class="${i<simulation.stage?'done':i===simulation.stage?'active':''}">${esc(s)}</li>`).join(''):'';
-  document.getElementById('advanceSimulation').disabled=!simulation.active||simulation.stage>=p.stages.length;
-  document.getElementById('cancelSimulation').disabled=!simulation.active;
+function statusClass(status) {
+  return status === 'ready' || status === 'completed' ? 'good' : status === 'blocked' ? 'danger-badge' : 'warn';
 }
 
-document.addEventListener('click',event=>{
-  const open=event.target.closest('[data-open-dialog]');
-  if(open) document.getElementById(open.dataset.openDialog).showModal();
-  const del=event.target.closest('[data-delete]');
-  if(del){ state[del.dataset.delete]=state[del.dataset.delete].filter(x=>x.id!==del.dataset.id); saveState(`Removed item from ${del.dataset.delete}`); toast('Removed.'); }
-  const accept=event.target.closest('[data-accept-guardian]');
-  if(accept){ const g=state.guardians.find(x=>x.id===accept.dataset.acceptGuardian); if(g){g.status='Accepted'; saveState(`Guardian accepted: ${g.name}`); toast('Guardian marked accepted.');} }
-  const sim=event.target.closest('[data-simulate]');
-  if(sim) startSimulation(sim.dataset.simulate);
+function render() {
+  applyLanguage();
+  const readiness = computeReadiness(state);
+  $('readinessScore').textContent = readiness.score;
+  $('readinessRingText').textContent = `${readiness.score}%`;
+  $('readinessRing').style.setProperty('--score', readiness.score);
+  $('readinessRing').setAttribute('aria-label', `Readiness ${readiness.score} percent`);
+  $('readinessBar').style.width = `${readiness.score}%`;
+  $('nextActionText').textContent = readiness.nextAction?.label || 'Your core plan is ready. Practice a simulation and review it with guardians.';
+  $('nextActionLink').href = readiness.nextAction?.href || '#practice';
+  $('nextActionLink').textContent = readiness.nextAction ? t('continue') : t('modePractice');
+  $('readinessChecklist').innerHTML = readiness.checks.map(check =>
+    `<li class="${check.done?'done':''}"><span class="check" aria-hidden="true">${check.done?'✓':'○'}</span><span>${esc(check.label)}</span></li>`
+  ).join('');
+  $('statDependents').textContent = state.dependents.length;
+  $('statGuardians').textContent = state.guardians.filter(g=>g.status==='Accepted').length;
+  $('statResponsibilities').textContent = state.responsibilities.length;
+  $('statPlaybooks').textContent = playbookTemplates.length;
+  $('guidedButton').textContent = state.onboarding.started && !state.onboarding.completed ? t('resumePlan') : t('guidedButton');
+  renderGraph(); renderDependents(); renderGuardians(); renderResponsibilities();
+  renderPlaybooks(); renderStages(); renderPassport(); renderAudit(); renderOptions();
+}
+
+function renderGraph() {
+  const accepted = state.guardians.filter(g=>g.status==='Accepted').length;
+  const ready = state.responsibilities.filter(r=>responsibilityStatus(r,state)==='ready').length;
+  $('continuityGraph').innerHTML = `
+    <div class="graph-node">${state.dependents.length}<small>${esc(t('dependents'))}</small></div><span class="graph-link" aria-hidden="true">→</span>
+    <div class="graph-node">${ready}/${state.responsibilities.length}<small>Ready responsibilities</small></div><span class="graph-link" aria-hidden="true">→</span>
+    <div class="graph-node">${accepted}<small>${esc(t('statGuardians'))}</small></div><span class="graph-link" aria-hidden="true">→</span>
+    <div class="graph-node">${state.passport.name ? '✓' : '○'}<small>Emergency Passport</small></div>`;
+  $('continuityGraph').setAttribute('aria-label', `${state.dependents.length} dependents, ${ready} of ${state.responsibilities.length} responsibilities ready, ${accepted} accepted guardians`);
+  $('continuityList').innerHTML = state.responsibilities.length
+    ? state.responsibilities.slice(0,8).map(r=>`<li>${esc(r.dependent || 'General')} → ${esc(r.title)} → ${esc(r.owner || 'missing owner')} / backup ${esc(r.backup || 'missing')}</li>`).join('')
+    : '<li>No continuity links yet. Start with a guided scenario or add one responsibility.</li>';
+}
+function empty(message) { return `<div class="empty">${esc(message)}</div>`; }
+function renderDependents() {
+  $('dependentList').innerHTML = state.dependents.length ? state.dependents.map(d=>`
+    <article class="item-card">
+      <h4>${esc(d.name)}</h4><p>${esc(d.note || 'No note yet.')}</p>
+      ${d.routine?`<p><strong>Routine:</strong> ${esc(d.routine)}</p>`:''}
+      ${d.importantNeeds?`<p><strong>Needs:</strong> ${esc(d.importantNeeds)}</p>`:''}
+      <div class="meta"><span class="badge">${esc(d.type)}</span>${d.relationship?`<span class="badge">${esc(d.relationship)}</span>`:''}${d.reviewDate?`<span class="badge">Review ${esc(d.reviewDate)}</span>`:''}</div>
+      <div class="card-actions"><button class="secondary" data-edit="dependents" data-id="${d.id}">${esc(t('edit'))}</button><button class="ghost" data-delete="dependents" data-id="${d.id}">${esc(t('remove'))}</button></div>
+    </article>`).join('') : empty('No dependents yet. Add a child, parent, partner, pet, business, property, or travel plan.');
+}
+function visibilitySummary(guardian) {
+  const v = guardianVisibility(guardian, guardian.disclosureStage);
+  const visible = [
+    v.canSeeRole && 'role', v.canSeeContact && 'contact',
+    v.canSeeAssignedInstructions && 'assigned instructions',
+    v.canSeeSensitivePacket && 'sensitive packet', v.canSeeFinalPacket && 'final packet'
+  ].filter(Boolean);
+  return visible.length ? visible.join(', ') : 'nothing while revoked, declined, or expired';
+}
+function renderGuardians() {
+  const warnings = guardianWarnings(state);
+  $('guardianWarnings').innerHTML = warnings.map(w=>`<p>⚠ ${esc(w)}</p>`).join('');
+  $('guardianList').innerHTML = state.guardians.length ? state.guardians.map(g=>`
+    <article class="item-card">
+      <h4>${esc(g.name)}</h4>
+      <p>${esc(g.scope || 'Scope not recorded yet.')}</p>
+      <p>${esc(g.contact || 'No contact recorded')} · ${esc(g.contactMethod)}</p>
+      <div class="meta">
+        <span class="badge">${esc(g.role)}</span>
+        <span class="badge ${g.status==='Accepted'?'good':['Revoked','Declined','Expired'].includes(g.status)?'danger-badge':'warn'}">${esc(g.status)}</span>
+        <span class="badge">Up to stage ${g.disclosureStage}</span>
+        ${g.reviewDate?`<span class="badge">Review ${esc(g.reviewDate)}</span>`:''}
+      </div>
+      <details><summary>What this guardian can see</summary>
+        <p>At their highest approved stage: ${esc(visibilitySummary(g))}.</p>
+        <p>Assigned: ${esc(g.assignedDependents.join(', ') || 'No dependents assigned')}.</p>
+        ${g.invitationNote?`<p>Invitation draft: ${esc(g.invitationNote)}</p>`:''}
+      </details>
+      <div class="card-actions">
+        ${g.status!=='Accepted' && !['Revoked','Declined'].includes(g.status)?`<button class="secondary" data-guardian-status="Accepted" data-id="${g.id}">Mark accepted</button>`:''}
+        ${g.status==='Accepted'?`<button class="ghost" data-guardian-status="Revoked" data-id="${g.id}">Revoke</button>`:''}
+        <button class="secondary" data-edit="guardians" data-id="${g.id}">${esc(t('edit'))}</button>
+        <button class="ghost" data-delete="guardians" data-id="${g.id}">${esc(t('remove'))}</button>
+      </div>
+    </article>`).join('') : empty('No guardians yet. Invite one emergency coordinator first, then add scoped backup roles.');
+}
+function renderResponsibilities() {
+  const query = ($('responsibilitySearch').value || '').toLowerCase();
+  const statusFilter = $('responsibilityStatusFilter').value;
+  const groupBy = $('responsibilityGroup').value;
+  const duplicates = new Set(duplicateResponsibilities(state.responsibilities));
+  let items = state.responsibilities.map(r=>({...r,_status:responsibilityStatus(r,state)}))
+    .filter(r=>JSON.stringify(r).toLowerCase().includes(query))
+    .filter(r=>!statusFilter || r._status===statusFilter);
+  const warnings = [];
+  if (duplicates.size) warnings.push(`${duplicates.size} possible duplicate responsibility found. Review before relying on it.`);
+  const stale = items.filter(r=>r._status==='stale').length;
+  if (stale) warnings.push(`${stale} responsibility review date has passed.`);
+  $('responsibilityWarnings').innerHTML = warnings.map(w=>`<p>⚠ ${esc(w)}</p>`).join('');
+  const card = r => `
+    <article class="item-card">
+      <h4>${esc(r.title)}</h4><p>${esc(r.instructions || 'No instructions yet.')}</p>
+      <div class="meta">
+        <span class="badge ${statusClass(r._status)}">${esc(statusLabel(r._status))}</span>
+        <span class="badge">${esc(r.category)}</span><span class="badge">${esc(r.dependent || 'General')}</span>
+        <span class="badge">Owner: ${esc(r.owner || 'Missing')}</span><span class="badge">Backup: ${esc(r.backup || 'Missing')}</span>
+        <span class="badge">${esc(r.trigger)} · Stage ${r.disclosureStage}</span>
+        ${r.deadline?`<span class="badge">${esc(r.deadline)}</span>`:''}
+        ${duplicates.has(r.id)?'<span class="badge warn">Possible duplicate</span>':''}
+      </div>
+      <details><summary>Full instructions and safeguards</summary>
+        ${r.documentLocation?`<p><strong>Documents:</strong> ${esc(r.documentLocation)}</p>`:''}
+        ${r.contacts?`<p><strong>Contacts:</strong> ${esc(r.contacts)}</p>`:''}
+        ${r.costResponsibility?`<p><strong>Cost:</strong> ${esc(r.costResponsibility)}</p>`:''}
+        ${r.reviewDate?`<p><strong>Review:</strong> ${esc(r.reviewDate)}</p>`:''}
+        ${r.checklist.length?`<ul>${r.checklist.map(item=>`<li>${item.done?'✓':'○'} ${esc(item.label)}</li>`).join('')}</ul>`:''}
+      </details>
+      <div class="card-actions">
+        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${r.id}">Mark completed</button>`:''}
+        <button class="secondary" data-edit="responsibilities" data-id="${r.id}">${esc(t('edit'))}</button>
+        <button class="ghost" data-delete="responsibilities" data-id="${r.id}">${esc(t('remove'))}</button>
+      </div>
+    </article>`;
+  if (!items.length) { $('responsibilityList').innerHTML = empty('No matching responsibilities. Add the first concrete task someone must complete for you.'); return; }
+  if (!groupBy) { $('responsibilityList').innerHTML = items.map(card).join(''); return; }
+  const groups = new Map();
+  items.forEach(item=>{
+    const key = item[groupBy] || 'Unassigned';
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(item);
+  });
+  $('responsibilityList').innerHTML = [...groups.entries()].map(([name,group]) =>
+    `<section aria-label="${esc(name)}"><h4>${esc(name)} (${group.length})</h4><div class="card-list">${group.map(card).join('')}</div></section>`
+  ).join('');
+}
+function renderPlaybooks() {
+  $('playbookList').innerHTML = playbookTemplates.map(p=>`
+    <article class="item-card">
+      <h4>${esc(p.title)}</h4><p><strong>Trigger:</strong> ${esc(p.trigger)}</p>
+      <div class="meta"><span class="badge">${p.stages.length} stages</span><span class="badge">Safe simulation</span></div>
+      <details><summary>Verification, release, and first actions</summary>
+        <p><strong>Verification:</strong> ${esc(p.verification)}</p>
+        <p><strong>Notified:</strong> ${esc(p.notified)}</p>
+        <p><strong>Released:</strong> ${esc(p.releases)}</p>
+        <p><strong>Immediate:</strong> ${esc(p.immediate)}</p>
+        <p><strong>First 24 hours:</strong> ${esc(p.first24)}</p>
+        <p><strong>First 7 days:</strong> ${esc(p.first7)}</p>
+        <p><strong>Escalation:</strong> ${esc(p.escalation)}</p>
+      </details>
+      <div class="card-actions"><button class="secondary" data-simulate="${p.id}">Run simulation</button></div>
+    </article>`).join('');
+}
+function renderStages() {
+  $('stageList').innerHTML = DISCLOSURE_STAGES.map(stage =>
+    `<li><strong>${esc(stage.label)}</strong><span>${esc(stage.summary)}</span></li>`
+  ).join('');
+}
+function renderPassport() {
+  const labels = [
+    ['name',t('passportName')],['blood',t('blood')],['allergies',t('allergies')],['medicine',t('medicine')],
+    ['conditions',t('conditions')],['communicationNeeds',t('communicationNeeds')],['mobilityNeeds',t('mobilityNeeds')],
+    ['contact',t('emergencyContact')],['coordinator',t('coordinator')],['language',t('preferredLanguage')],
+    ['instructions',t('passportInstructions')],['reviewDate',t('reviewDate')]
+  ];
+  $('passportPreview').innerHTML = labels.map(([key,label])=>`<dt>${esc(label)}</dt><dd>${esc(state.passport[key] || '—')}</dd>`).join('');
+  $('passportVersion').textContent = `v${state.passport.version || 1}`;
+  const form = $('passportForm');
+  labels.forEach(([key])=>{ if (form.elements[key]) form.elements[key].value = state.passport[key] || ''; });
+}
+function renderAudit() {
+  $('auditList').innerHTML = state.audit.length
+    ? state.audit.map(item=>`<li><time datetime="${esc(item.at)}">${esc(new Date(item.at).toLocaleString(language==='bn'?'bn-BD':'en-GB'))}</time> — ${esc(item.action)}</li>`).join('')
+    : '<li>No audit events yet.</li>';
+}
+function renderOptions() {
+  $('guardianRole').innerHTML = GUARDIAN_ROLES.map(role=>`<option>${esc(role)}</option>`).join('');
+  $('dependentOptions').innerHTML = state.dependents.map(d=>`<option value="${esc(d.name)}"></option>`).join('');
+  $('guardianOptions').innerHTML = state.guardians.map(g=>`<option value="${esc(g.name)}"></option>`).join('');
+}
+
+function openDialog(id) {
+  const dialog = $(id);
+  if (!dialog.open) dialog.showModal();
+}
+function fillForm(formId, item, titleKey, addKey) {
+  const form = $(formId);
+  form.reset();
+  Object.entries(item || {}).forEach(([key,value])=>{
+    if (!form.elements[key]) return;
+    form.elements[key].value = key === 'assignedDependents' ? (value || []).join(', ')
+      : key === 'checklist' ? (value || []).map(entry=>entry.label).join('\n') : value ?? '';
+  });
+  const title = form.querySelector('h2');
+  title.textContent = t(item?.id ? titleKey : addKey);
+}
+function openEditor(collection, item=null) {
+  const map = {
+    dependents:['dependentDialog','dependentForm','editDependentTitle','addDependentTitle'],
+    guardians:['guardianDialog','guardianForm','editGuardianTitle','addGuardianTitle'],
+    responsibilities:['responsibilityDialog','responsibilityForm','editResponsibilityTitle','addResponsibilityTitle']
+  };
+  const [dialogId,formId,editKey,addKey] = map[collection];
+  fillForm(formId,item,editKey,addKey);
+  openDialog(dialogId);
+}
+function upsert(collection, data, label) {
+  beginUndo();
+  const index = state[collection].findIndex(item=>item.id===data.id);
+  if (index >= 0) state[collection][index] = {...state[collection][index],...data};
+  else state[collection].push({id:uid(),...data});
+  persist(`${label} ${index>=0?'updated':'added'}: ${data.name || data.title}`, {undo:true});
+  toast(`${label} saved.`);
+}
+
+document.addEventListener('click', event => {
+  const open = event.target.closest('[data-open-dialog]');
+  if (open) {
+    const collection = open.dataset.openDialog.replace('Dialog','s');
+    openEditor(collection === 'responsibilitys' ? 'responsibilities' : collection);
+  }
+  const edit = event.target.closest('[data-edit]');
+  if (edit) openEditor(edit.dataset.edit, state[edit.dataset.edit].find(item=>item.id===edit.dataset.id));
+  const del = event.target.closest('[data-delete]');
+  if (del) {
+    beginUndo();
+    const item = state[del.dataset.delete].find(entry=>entry.id===del.dataset.id);
+    state[del.dataset.delete] = state[del.dataset.delete].filter(entry=>entry.id!==del.dataset.id);
+    persist(`Removed ${item?.name || item?.title || 'item'}`, {undo:true});
+    toast('Removed. Undo is available in Your data.');
+  }
+  const guardianStatus = event.target.closest('[data-guardian-status]');
+  if (guardianStatus) {
+    const guardian = state.guardians.find(g=>g.id===guardianStatus.dataset.id);
+    if (guardian) {
+      beginUndo();
+      guardian.status = guardianStatus.dataset.guardianStatus;
+      guardian.revokedAt = guardian.status === 'Revoked' ? new Date().toISOString() : '';
+      persist(`Guardian ${guardian.status.toLowerCase()}: ${guardian.name}`, {undo:true});
+      toast(`Guardian marked ${guardian.status.toLowerCase()}.`);
+    }
+  }
+  const complete = event.target.closest('[data-complete-responsibility]');
+  if (complete) {
+    const item = state.responsibilities.find(r=>r.id===complete.dataset.completeResponsibility);
+    if (item) {
+      beginUndo();
+      item.completedAt = new Date().toISOString();
+      item.checklist = item.checklist.map(entry=>({...entry,done:true}));
+      persist(`Responsibility completed: ${item.title}`, {undo:true});
+      toast('Responsibility marked completed.');
+    }
+  }
+  const sim = event.target.closest('[data-simulate]');
+  if (sim) startSimulation(sim.dataset.simulate);
 });
 
-function bindForm(id,handler){
-  document.getElementById(id).addEventListener('submit',event=>{
-    const submitter=event.submitter;
-    if(submitter?.value==='cancel') return;
+function bindForm(id, handler) {
+  $(id).addEventListener('submit', event => {
+    if (event.submitter?.value === 'cancel') return;
     event.preventDefault();
     handler(Object.fromEntries(new FormData(event.currentTarget).entries()));
     event.currentTarget.closest('dialog')?.close();
     event.currentTarget.reset();
   });
 }
-bindForm('dependentForm',data=>{state.dependents.push({id:crypto.randomUUID(),...data});saveState(`Dependent added: ${data.name}`);toast('Dependent saved.');});
-bindForm('guardianForm',data=>{state.guardians.push({id:crypto.randomUUID(),...data});saveState(`Guardian added: ${data.name} (${data.role})`);toast('Guardian saved.');});
-bindForm('responsibilityForm',data=>{state.responsibilities.push({id:crypto.randomUUID(),...data});saveState(`Responsibility added: ${data.title}`);toast('Responsibility saved.');});
+bindForm('dependentForm', data => upsert('dependents', data, 'Dependent'));
+bindForm('guardianForm', data => upsert('guardians', {
+  ...data, disclosureStage:Number(data.disclosureStage),
+  assignedDependents:data.assignedDependents.split(',').map(x=>x.trim()).filter(Boolean)
+}, 'Guardian'));
+bindForm('responsibilityForm', data => upsert('responsibilities', {
+  ...data, disclosureStage:Number(data.disclosureStage),
+  checklist:data.checklist.split('\n').map(label=>label.trim()).filter(Boolean).map(label=>({label,done:false}))
+}, 'Responsibility'));
 
-document.getElementById('passportForm').addEventListener('submit',event=>{
+$('passportForm').addEventListener('submit', event => {
   event.preventDefault();
-  state.passport=Object.fromEntries(new FormData(event.currentTarget).entries());
-  saveState('Emergency Passport updated'); toast('Emergency Passport saved in this browser.');
+  const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+  beginUndo();
+  state.passport = {...state.passport,...data,version:(state.passport.version||1)+1};
+  persist('Emergency Passport updated', {undo:true});
+  toast('Emergency Passport saved in this browser.');
 });
-document.getElementById('responsibilitySearch').addEventListener('input',renderResponsibilities);
-document.getElementById('loadDemo').addEventListener('click',()=>{
-  state=JSON.parse(JSON.stringify(demoState));
-  state.audit=[{at:new Date().toISOString(),action:'Demo family loaded'}];
-  saveState(); toast('Demo family loaded. No real people were contacted.');
-  document.getElementById('plan').scrollIntoView({behavior:'smooth'});
+['responsibilitySearch','responsibilityStatusFilter','responsibilityGroup'].forEach(id =>
+  $(id).addEventListener('input', renderResponsibilities));
+$('markReviewed').addEventListener('click', () => {
+  beginUndo();
+  const today = new Date().toISOString();
+  state.responsibilities.forEach(r=>{ r.lastReviewedAt = today; });
+  state.settings.lastReviewedAt = today;
+  persist('All responsibilities reviewed', {undo:true});
+  toast('Responsibilities marked reviewed.');
 });
-document.getElementById('advanceSimulation').addEventListener('click',()=>{
-  if(!simulation.active) return;
-  simulation.stage++;
-  if(simulation.stage>=simulation.playbook.stages.length){
-    simulation.active=false;
-    updateSimulation('Simulation complete. In production, every release and task would be audited.');
-    saveState(`Simulation completed: ${simulation.playbook.title}`);
-  }else{
-    updateSimulation(`Stage ${simulation.stage+1} ready. Scoped instructions only; no extra information released.`);
+
+/* Guided onboarding */
+function renderGuided() {
+  document.querySelectorAll('[data-guided-step]').forEach(section =>
+    section.hidden = Number(section.dataset.guidedStep) !== guided.step);
+  document.querySelectorAll('[data-step-indicator]').forEach(item => {
+    const step = Number(item.dataset.stepIndicator);
+    item.classList.toggle('active', step === guided.step);
+    item.classList.toggle('done', step < guided.step);
+  });
+  $('scenarioList').innerHTML = scenarioTemplates.map(template => `
+    <button class="scenario-card" type="button" role="radio" aria-checked="${guided.scenario===template.id}" data-scenario="${template.id}">
+      <span><strong>${esc(template.title)}</strong><span>${esc(template.description)}</span></span>
+    </button>`).join('');
+  $('guidedBack').disabled = guided.step === 0;
+  $('guidedNext').hidden = guided.step === 2;
+  $('guidedConfirm').hidden = guided.step !== 2;
+  if (guided.step === 2) renderScenarioPreview();
+}
+function renderScenarioPreview() {
+  guided.preview = buildScenarioPlan(guided.scenario);
+  if (!guided.preview) { $('scenarioPreview').innerHTML = empty('Choose a scenario first.'); return; }
+  const list = items => `<ul>${items.map(item=>`<li>${esc(item.name || item.title)}</li>`).join('')}</ul>`;
+  $('scenarioPreview').innerHTML = `
+    <section><h4>${esc(t('dependents'))}</h4>${list(guided.preview.dependents)}</section>
+    <section><h4>Guardians to invite</h4>${list(guided.preview.guardians)}<p class="microcopy">They start as Invited, not Accepted. Confirm consent with each person.</p></section>
+    <section><h4>${esc(t('responsibilities'))}</h4>${list(guided.preview.responsibilities)}</section>
+    <p class="microcopy">Starter items merge with your current plan and remain fully editable. Use Undo in Your data if needed.</p>`;
+}
+function openGuided() {
+  guided.step = state.onboarding.completed ? 0 : Math.min(2, state.onboarding.step || 0);
+  guided.scenario = state.onboarding.scenario || guided.scenario || scenarioTemplates[0].id;
+  $('guidedName').value = state.onboarding.draftName || state.profile.displayName || '';
+  renderGuided(); openDialog('guidedDialog');
+}
+$('startGuided').addEventListener('click', openGuided);
+$('guidedButton').addEventListener('click', openGuided);
+$('scenarioList').addEventListener('click', event => {
+  const card = event.target.closest('[data-scenario]');
+  if (!card) return;
+  guided.scenario = card.dataset.scenario;
+  renderGuided();
+});
+$('guidedBack').addEventListener('click', () => { guided.step = Math.max(0,guided.step-1); renderGuided(); });
+$('guidedNext').addEventListener('click', () => {
+  if (guided.step === 0 && !guided.scenario) { toast('Choose a scenario first.'); return; }
+  guided.step = Math.min(2,guided.step+1);
+  state.onboarding = {...state.onboarding,started:true,completed:false,skipped:false,step:guided.step,scenario:guided.scenario,draftName:$('guidedName').value.trim()};
+  persist();
+  renderGuided();
+});
+function skipGuided() {
+  state.onboarding = {...state.onboarding,started:true,skipped:true,step:guided.step,scenario:guided.scenario,draftName:$('guidedName').value.trim()};
+  persist('Guided plan skipped for now');
+  $('guidedDialog').close();
+  toast('Saved your place. Resume the guided plan anytime.');
+}
+$('guidedSkip').addEventListener('click', skipGuided);
+$('skipGuided').addEventListener('click', skipGuided);
+$('guidedConfirm').addEventListener('click', () => {
+  const preview = guided.preview || buildScenarioPlan(guided.scenario);
+  if (!preview) return;
+  const name = $('guidedName').value.trim();
+  beginUndo();
+  state.dependents.push(...preview.dependents);
+  state.guardians.push(...preview.guardians);
+  state.responsibilities.push(...preview.responsibilities);
+  state.profile = {...state.profile,displayName:name || state.profile.displayName,scenario:guided.scenario};
+  if (name && !state.passport.name) state.passport.name = name;
+  state.onboarding = {started:true,completed:true,skipped:false,step:2,scenario:guided.scenario,draftName:name};
+  persist(`Guided starter plan added: ${scenarioTemplates.find(s=>s.id===guided.scenario)?.title || guided.scenario}`, {undo:true});
+  $('guidedDialog').close();
+  toast('Starter plan added. Invite guardians and edit every item.');
+  $('prepare').scrollIntoView({behavior:'smooth'});
+});
+
+function demoPlan() {
+  const plan = buildScenarioPlan('parent');
+  const names = {'Emergency coordinator':'Sara Rahman','Child guardian':'Imran Chowdhury'};
+  plan.guardians.forEach(g=>{ g.name = names[g.name] || g.name; g.status='Accepted'; g.contact='demo@example.com'; });
+  plan.responsibilities.forEach(r=>{ r.owner = names[r.owner] || r.owner; r.backup = names[r.backup] || r.backup; });
+  plan.dependents[0].name = 'Amina — daughter';
+  plan.responsibilities.forEach(r=>r.dependent='Amina — daughter');
+  plan.guardians.push({id:uid(),name:'Dr. Laila Noor',role:'Medical Guardian',contact:'demo@example.com',contactMethod:'Email',status:'Invited',scope:'Medicine and hospital communication.',assignedDependents:['Amina — daughter'],disclosureStage:3,reviewDate:'',expiresAt:'',invitationNote:'',revokedAt:''});
+  return plan;
+}
+$('loadDemo').addEventListener('click', () => {
+  beginUndo();
+  const demo = demoPlan();
+  state = {...createEmptyState(),...demo,
+    profile:{displayName:'Demo User',country:'Bangladesh',preferredLanguage:language,scenario:'parent'},
+    onboarding:{started:true,completed:true,skipped:false,step:2,scenario:'parent',draftName:'Demo User'},
+    passport:{...createEmptyState().passport,name:'Demo User',blood:'O+',allergies:'Penicillin',medicine:'Asthma inhaler as needed',contact:'Sara Rahman — demo contact',coordinator:'Sara Rahman',language:'English / বাংলা',reviewDate:'',version:1},
+    settings:{language,theme:state.settings.theme,demoMode:true,lastReviewedAt:''},
+    audit:[{at:new Date().toISOString(),action:'Demo family loaded'}]
+  };
+  persist(null,{undo:true});
+  toast('Demo family loaded. No real people were contacted.');
+  $('prepare').scrollIntoView({behavior:'smooth'});
+});
+
+/* Simulation */
+const simulationLabels = {
+  idle:'No case is active.',concern:'Concern reported. Notify the user and start the waiting rule.',
+  verification:'Verification in progress. A trigger is not proof.',
+  'stage-1':'Stage 1: coordinator notified; no sensitive packet released.',
+  'stage-2':'Stage 2: assigned operational instructions released.',
+  'stage-3':'Stage 3: extended assigned instructions may be released.',
+  'stage-4':'Stage 4: final instructions follow the plan and applicable law.',
+  completed:'Simulation complete. Every release and task would be audited.',
+  cancelled:'False alarm cancelled before further release. Guardians would be notified and the case reviewed.'
+};
+function complicationText() {
+  return {
+    disagree:'Complication: guardians disagree. Pause sensitive release, use the coordinator and threshold rule, and record dissent.',
+    missing:'Complication: assigned guardian is unavailable. Escalate to backup and coordinator.',
+    stale:'Complication: contact information is stale. Use alternate channels and mark the plan for urgent review.',
+    incomplete:'Complication: plan is incomplete. Release only verified assigned instructions and record every gap.'
+  }[$('simulationComplication').value] || '';
+}
+function updateSimulation(message) {
+  const playbook = simulation.playbook;
+  $('simulationTitle').textContent = playbook?.title || t('choosePlaybook');
+  $('simulationStatus').textContent = [message || simulationLabels[simulation.state], complicationText()].filter(Boolean).join(' ');
+  const activeIndex = {idle:-1,concern:0,verification:1,'stage-1':2,'stage-2':3,'stage-3':4,'stage-4':5,completed:6,cancelled:-1}[simulation.state];
+  $('simulationSteps').innerHTML = playbook ? playbook.stages.map((stage,index)=>
+    `<li class="${index<activeIndex?'done':index===activeIndex?'active':''}">${esc(stage)}</li>`).join('') : '';
+  $('reportConcern').disabled = !playbook || simulation.state !== 'idle';
+  $('beginVerification').disabled = simulation.state !== 'concern';
+  $('verifyEmergency').disabled = simulation.state !== 'verification';
+  $('advanceSimulation').disabled = !['stage-1','stage-2','stage-3'].includes(simulation.state);
+  $('completeSimulation').disabled = simulation.state !== 'stage-4';
+  $('cancelSimulation').disabled = !['concern','verification','stage-1','stage-2','stage-3','stage-4'].includes(simulation.state);
+}
+function transition(action) {
+  const next = activationTransition(simulation.state, action);
+  if (!next) { toast('That simulation step is not available yet.'); return; }
+  simulation.state = next;
+  simulation.receipts.push({at:new Date().toISOString(),action,state:next});
+  updateSimulation();
+  if (next === 'completed' || next === 'cancelled') {
+    persist(`Simulation ${next}: ${simulation.playbook.title}`);
   }
+}
+function startSimulation(id) {
+  simulation = {playbook:playbookTemplates.find(p=>p.id===id),state:'idle',receipts:[]};
+  updateSimulation('Playbook selected. Report a concern to begin the safe simulation.');
+  persist(`Simulation prepared: ${simulation.playbook.title}`);
+  $('practice').scrollIntoView({behavior:'smooth'});
+}
+$('reportConcern').addEventListener('click',()=>transition('report-concern'));
+$('beginVerification').addEventListener('click',()=>transition('begin-verification'));
+$('verifyEmergency').addEventListener('click',()=>transition('verify'));
+$('advanceSimulation').addEventListener('click',()=>transition('advance'));
+$('completeSimulation').addEventListener('click',()=>transition('complete'));
+$('cancelSimulation').addEventListener('click',()=>transition('cancel-false-alarm'));
+$('resetSimulation').addEventListener('click',()=>{
+  simulation={playbook:null,state:'idle',receipts:[]}; updateSimulation(t('noCase'));
 });
-document.getElementById('cancelSimulation').addEventListener('click',()=>{
-  if(!simulation.playbook) return;
-  const title=simulation.playbook.title;
-  simulation.active=false;
-  updateSimulation('False alarm cancelled before further release. Guardians would be notified and the case reviewed.');
-  saveState(`Simulation cancelled as false alarm: ${title}`);
-});
-document.getElementById('resetSimulation').addEventListener('click',()=>{
-  simulation={playbook:null,stage:-1,active:false};
-  updateSimulation('No case is active. This demo never contacts real people.');
-});
-document.getElementById('exportData').addEventListener('click',()=>{
+$('simulationComplication').addEventListener('change',()=>updateSimulation());
+
+/* Data */
+function download(filename, content, type='application/json') {
+  const blob = new Blob([content],{type});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),0);
+}
+$('exportData').addEventListener('click', () => {
   state.audit.unshift({at:new Date().toISOString(),action:'Plan exported'});
+  state.settings.lastReviewedAt = new Date().toISOString();
   localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-  const blob=new Blob([JSON.stringify({product:'Everhold',protocol:'Continuum Protocol',version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='everhold-plan-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+  download('everhold-plan-backup.json', JSON.stringify(exportPlan(state),null,2));
   render(); toast('Backup exported.');
 });
-document.getElementById('importData').addEventListener('change',async event=>{
-  const file=event.target.files[0]; if(!file) return;
-  try{
-    const parsed=JSON.parse(await file.text());
-    state={...emptyState(),...(parsed.state||parsed)};
-    saveState('Plan imported'); toast('Plan imported.');
-  }catch{ toast('Import failed. Choose a valid Everhold JSON backup.'); }
-  event.target.value='';
+$('exportSummary').addEventListener('click', () => {
+  const readiness = computeReadiness(state);
+  const lines = [
+    'Everhold continuity plan summary','If you cannot act, your life still can.','',
+    `Readiness: ${readiness.score}%`,`Next action: ${readiness.nextAction?.label || 'Practice and review'}`, '',
+    'Dependents',...state.dependents.map(d=>`- ${d.name} (${d.type}): ${d.note || ''}`),'',
+    'Guardians',...state.guardians.map(g=>`- ${g.name} — ${g.role}, ${g.status}, up to stage ${g.disclosureStage}`),'',
+    'Responsibilities',...state.responsibilities.map(r=>`- ${r.title}: owner ${r.owner || 'missing'}, backup ${r.backup || 'missing'}, trigger ${r.trigger}`),'',
+    'Emergency Passport',`- Name: ${state.passport.name || '—'}`,`- Contact: ${state.passport.contact || '—'}`,
+    `- Allergies: ${state.passport.allergies || '—'}`,`- Medicine: ${state.passport.medicine || '—'}`,'',
+    'Demo limitation: stored locally in the browser; not legal, medical, financial, or emergency advice.'
+  ];
+  download('everhold-plan-summary.txt',lines.join('\n'),'text/plain;charset=utf-8');
+  persist('Readable plan summary exported');
+  toast('Readable summary downloaded.');
 });
-document.getElementById('deleteData').addEventListener('click',()=>{
-  if(!confirm('Delete all Everhold demo data from this browser?')) return;
-  state=emptyState(); localStorage.removeItem(STORAGE_KEY); render(); toast('Demo data deleted.');
+$('importData').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const result = parseImport(await file.text());
+  if (!result.ok) {
+    toast(`Import failed: ${result.errors[0] || 'Invalid Everhold backup.'}`);
+  } else if (confirm('Replace the current browser plan with this validated import? Undo will be available.')) {
+    undoSnapshot = clone(state);
+    state = result.state;
+    language = state.settings.language || language;
+    persist('Plan imported');
+    $('undoAction').disabled = false;
+    toast('Plan imported and migrated if needed.');
+  }
+  event.target.value = '';
 });
-document.getElementById('printPassport').addEventListener('click',()=>window.print());
-document.getElementById('themeToggle').addEventListener('click',()=>{
-  document.body.classList.toggle('dark');
-  localStorage.setItem('everhold-theme',document.body.classList.contains('dark')?'dark':'light');
+$('undoAction').addEventListener('click', () => {
+  if (!undoSnapshot) return;
+  const current = clone(state);
+  state = undoSnapshot;
+  undoSnapshot = current;
+  persist('Undo applied');
+  toast('Undo applied. Press Undo again to redo.');
 });
-document.getElementById('languageToggle').addEventListener('click',()=>{
-  language=language==='en'?'bn':'en'; localStorage.setItem('everhold-language',language); applyLanguage();
-  toast(language==='bn'?'বাংলা চালু হয়েছে।':'English enabled.');
+$('deleteData').addEventListener('click', async () => {
+  if (!confirm('Delete all Everhold data from this browser? Export first if you need a backup.')) return;
+  undoSnapshot = clone(state);
+  state = createEmptyState();
+  state.settings.language = language;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LEGACY_KEY);
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith('everhold-')).map(key=>caches.delete(key)));
+  }
+  $('undoAction').disabled = false;
+  render();
+  toast('Browser plan deleted. Undo is available until reload.');
 });
-if(localStorage.getItem('everhold-theme')==='dark') document.body.classList.add('dark');
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+$('printPassport').addEventListener('click',()=>window.print());
+$('passportViewToggle').addEventListener('click', event => {
+  const wallet = $('passportCard').classList.toggle('wallet');
+  event.currentTarget.textContent = wallet ? t('fullView') : t('walletView');
+  event.currentTarget.setAttribute('aria-pressed',String(wallet));
+});
+
+/* Theme and language */
+function applyTheme(theme) {
+  const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.classList.toggle('dark',dark);
+  $('themeToggle').setAttribute('aria-pressed',String(dark));
+  state.settings.theme = theme;
+  localStorage.setItem('everhold-theme',theme);
+}
+$('themeToggle').addEventListener('click', () => {
+  applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+  persist();
+});
+$('languageToggle').addEventListener('click', () => {
+  language = language === 'en' ? 'bn' : 'en';
+  state.settings.language = language;
+  state.profile.preferredLanguage = language;
+  persist();
+  updateSimulation();
+  toast(language === 'bn' ? 'বাংলা চালু হয়েছে।' : 'English enabled.');
+});
+
+applyTheme(state.settings.theme || localStorage.getItem('everhold-theme') || 'system');
+render();
+updateSimulation(t('noCase'));
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 }
-render();
-updateSimulation('No case is active. This demo never contacts real people.');

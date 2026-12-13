@@ -1,65 +1,75 @@
-# Everhold Production Architecture
+# Everhold Architecture
 
-## Principles
+This document separates two things that must never be confused: the
+**v0.2.0 demo architecture that exists today**, and the **production
+architecture principles** a future service would have to meet before real
+sensitive data could be trusted to it.
 
-- Local-first where possible.
-- End-to-end encryption for sensitive packets.
-- Zero-knowledge server design for packet contents.
-- Modular monolith first.
-- Offline-first clients.
-- Explicit activation state machine.
-- Immutable audit events.
-- Export and self-hosting from day one.
-- Boring, proven technology.
+## The demo today
 
-## Recommended stack
+- **Static, local-first web app** served from GitHub Pages (or locally with
+  `npm start`). No Everhold backend, accounts, or database.
+- **State in browser local storage** using the version 2 data format. Earlier
+  demo data is migrated on load; imports of older exports are migrated too.
+- **Core objects:** plan owner profile, dependents, guardians (with scoped
+  permissions and disclosure stage), responsibilities, playbooks, Emergency
+  Passport fields, and an audit history of local changes. Object definitions
+  follow the draft [Continuum Protocol](PROTOCOL.md).
+- **Derived views:** the dashboard computes readiness, gaps, and a suggested
+  next action from local state; responsibilities support search, filters, and
+  completeness warnings; the Emergency Passport renders print and wallet
+  views from user-selected fields only.
+- **Activation is a simulation.** It walks the staged-disclosure states
+  locally (see [ACTIVATION.md](ACTIVATION.md)) and sends nothing to anyone.
+- **Import/export** is plain JSON, unencrypted, under the user's control.
+  Delete removes local data; undo restores recent local changes.
+- **Interface:** responsive English/Bangla UI, dark mode, and an
+  offline-capable PWA shell. Accessibility approach is documented in
+  [ACCESSIBILITY.md](ACCESSIBILITY.md); language approach in
+  [LOCALIZATION.md](LOCALIZATION.md).
 
-- Clients: TypeScript, React/React Native, PWA, native Android/iOS shells.
-- Backend: TypeScript or Go API.
-- Database: PostgreSQL.
-- Queue/cache: Redis or equivalent.
-- Object storage: encrypted blobs only.
-- Notifications: push, email, SMS, voice, webhooks through provider abstraction.
-- Infrastructure: Docker for self-hosting; Kubernetes only at larger scale.
+Because storage is unencrypted and device-bound, the demo is for fictional
+data only. See [../PRIVACY.md](../PRIVACY.md) and
+[../SECURITY.md](../SECURITY.md).
 
-## Services
+## Production principles (future, not yet built)
 
-- Identity and devices.
-- Plans, dependents, guardians, responsibilities, playbooks.
-- Encrypted packet metadata.
-- Activation cases.
-- Notifications.
-- Emergency Passport.
-- Audit log.
-- Institutions and webhooks.
-- Admin and trust operations.
+- Local-first where possible; offline-first clients.
+- End-to-end encryption for sensitive packets, with zero-knowledge server
+  design for packet contents and minimized metadata.
+- Explicit activation state machine; every transition records actor, time,
+  reason, and evidence reference.
+- Scoped, expiring guardian permissions with threshold approval for sensitive
+  release.
+- Tamper-evident audit events that never contain sensitive plaintext.
+- Export, deletion, and self-hosting from day one.
+- Modular monolith first; boring, proven technology; scale infrastructure only
+  when needed.
+
+A production stack would likely include typed web/mobile clients, an API
+service, a relational database, encrypted blob storage, and a notification
+provider abstraction (push, email, SMS, voice, webhooks) — but no stack choice
+substitutes for the security and legal gates in [SECURITY.md](SECURITY.md) and
+[LEGAL_READINESS.md](LEGAL_READINESS.md).
 
 ## Data classification
 
-- Public: marketing, protocol, templates without personal data.
-- Internal: aggregate metrics and operations.
-- Confidential: names, contacts, relationships, schedules.
-- Highly sensitive: medical instructions, child routines, home access, financial inventory, legal documents, final messages, precise location, identity documents.
+| Class | Examples | Handling |
+| --- | --- | --- |
+| Public | Documentation, protocol, templates without personal data | Publishable |
+| Internal | Aggregate metrics, operations | Access-controlled |
+| Confidential | Names, contacts, relationships, schedules | Encrypted in transit and at rest in production |
+| Highly sensitive | Medical instructions, child routines, home access, financial inventory, legal documents, final messages, precise location, identity documents | End-to-end encrypted packets in production; never in the public demo |
 
-Highly sensitive content must be end-to-end encrypted whenever feasible.
-
-## Activation states
+## Activation states (production model)
 
 ```text
-draft
-concern_reported
-notifying_user
-waiting_period
-evidence_review
-guardian_approval
-stage_1_released
-stage_2_released
-stage_3_released
-stage_4_released
-cancelled_false_alarm
-closed_completed
-closed_rejected
-expired
+draft → concern_reported → notifying_user → waiting_period →
+evidence_review → guardian_approval → stage_1_released …
+stage_4_released → closed_completed
 ```
 
-Every transition records actor, time, reason, and evidence reference.
+Terminal alternatives include `cancelled_false_alarm`, `closed_rejected`, and
+`expired`. The demo simulates these states locally; a production system must
+enforce them server-side with the safeguards in
+[ACTIVATION.md](ACTIVATION.md).

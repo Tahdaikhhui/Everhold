@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to Everhold are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, minor
+versions may include breaking changes to the local data format; migrations are
+noted explicitly.
+
+## [0.2.0] — Unreleased
+
+A substantial upgrade of the local-first demo. Still browser-only: no accounts,
+backend, notifications, or encryption, and real sensitive data must not be
+entered in the public demo.
+
+### Added
+
+- Premium responsive interface with a dashboard showing readiness, gaps, and a
+  suggested next action.
+- Guided scenario onboarding for eight starting points: parent, caregiver,
+  migrant worker, chronic illness, small business, pet owner, disaster
+  household, and solo traveler.
+- Dependents management.
+- Guardian Circle with scoped permissions and disclosure stages.
+- Richer responsibilities with search, filters, and warnings for incomplete or
+  unassigned items.
+- Nine continuity playbooks and an activation simulation with false-alarm
+  cancellation.
+- Emergency Passport with print and wallet-sized views.
+- Substantial English/Bangla interface coverage.
+- Accessibility improvements across core flows (see
+  [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
+- Undo for destructive actions.
+- Public documentation set: security and privacy policies, contributing and
+  governance guides, roadmap, architecture, accessibility, localization,
+  activation, and legal-readiness documents.
+
+### Changed
+
+- Local data format upgraded to version 2, with migration of earlier demo data
+  on load and on import.
+- Export/import updated for the version 2 format; exported files remain plain,
+  unencrypted JSON.
+
+## [0.1.0]
+
+### Added
+
+- Initial local-first GitHub Pages demo: readiness score, dependents and
+  responsibilities, Guardian Circle, playbooks, activation simulation,
+  Emergency Passport print view, English/Bangla headline toggle, dark mode,
+  local browser storage, JSON export/import, audit history, and offline PWA
+  shell.
+- Draft Continuum Protocol and initial project documentation.
