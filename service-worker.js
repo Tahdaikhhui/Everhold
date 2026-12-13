@@ -1,4 +1,4 @@
-const CACHE = 'everhold-v3';
+const CACHE = 'everhold-v4';
 const ASSETS = [
   './',
   './index.html',
