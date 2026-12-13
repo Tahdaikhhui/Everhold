@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Everhold — If you cannot act, your life still can</title>
+  <meta name="description" content="Everhold is the open-source Human Continuity platform: guardians, responsibilities, playbooks, staged disclosure, Emergency Passport, and audit history.">
+  <meta name="theme-color" content="#0b1f33">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to Everhold app</a>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Everhold home">
+      <img src="assets/img/icon.svg" alt="" width="42" height="42">
+      <span><strong>Everhold</strong><small>Human Continuity</small></span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#home">Home</a>
+      <a href="#plan">Plan</a>
+      <a href="#guardians">Guardians</a>
+      <a href="#playbooks">Playbooks</a>
+      <a href="#emergency">Emergency</a>
+      <a href="PROMPTS.md">Prompts</a>
+      <a href="SKILLS.md">SKILLS.md</a>
+    </nav>
+    <div class="top-actions">
+      <button class="ghost" id="languageToggle" type="button" aria-label="Toggle English and Bangla">EN / বাংলা</button>
+      <button class="ghost" id="themeToggle" type="button" aria-label="Toggle dark mode">◐</button>
+      <button class="primary" data-open-dialog="responsibilityDialog" type="button">+ Responsibility</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="eyebrow">Open-source Human Continuity</p>
+        <h1 data-i18n="headline">If you cannot act, your life still can.</h1>
+        <p class="lede" data-i18n="lede">Everhold helps you pre-authorize trusted guardians, responsibilities, playbooks, and staged instructions so the people who depend on you are protected during hospital, travel, disaster, disappearance, or death.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#plan" data-i18n="buildPlan">Build my plan</a>
+          <button class="button secondary" id="loadDemo" type="button" data-i18n="loadDemo">Load demo family</button>
+          <a class="button ghost" href="PROMPTS.md" data-i18n="viewPrompts">View total prompts</a>
+        </div>
+        <div class="trust-row" aria-label="Everhold principles">
+          <span>Local-first demo</span><span>No passwords stored</span><span>Staged disclosure</span><span>Exportable</span><span>Self-hostable vision</span>
+        </div>
+      </div>
+      <aside class="readiness-card" aria-labelledby="readinessTitle">
+        <div class="readiness-head">
+          <div>
+            <p class="eyebrow">Family readiness</p>
+            <h2 id="readinessTitle"><span id="readinessScore">0</span>% protected</h2>
+          </div>
+          <div class="ring" id="readinessRing" aria-hidden="true"><span id="readinessRingText">0%</span></div>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="readinessBar"></span></div>
+        <ul class="checklist" id="readinessChecklist"></ul>
+        <p class="microcopy">Demo data stays in this browser. Production Everhold requires end-to-end encrypted packets, passkeys, independent security review, and local legal review.</p>
+      </aside>
+    </section>
+
+    <section class="stats" aria-label="Plan summary">
+      <article><strong id="statDependents">0</strong><span>Dependents</span></article>
+      <article><strong id="statGuardians">0</strong><span>Accepted guardians</span></article>
+      <article><strong id="statResponsibilities">0</strong><span>Responsibilities</span></article>
+      <article><strong id="statPlaybooks">0</strong><span>Playbooks</span></article>
+    </section>
+
+    <section class="section" id="plan">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Plan builder</p>
+          <h2>Who depends on you?</h2>
+          <p>Add dependents and concrete responsibilities. Every responsibility needs an owner, backup, trigger, deadline, and instructions.</p>
+        </div>
+        <div class="section-actions">
+          <button class="secondary" data-open-dialog="dependentDialog" type="button">+ Dependent</button>
+          <button class="primary" data-open-dialog="responsibilityDialog" type="button">+ Responsibility</button>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="panel">
+          <h3>Dependents</h3>
+          <div id="dependentList" class="card-list"></div>
+        </div>
+        <div class="panel">
+          <h3>Responsibilities</h3>
+          <label class="search-label">Search responsibilities
+            <input id="responsibilitySearch" type="search" placeholder="school, medicine, rent, pet…">
+          </label>
+          <div id="responsibilityList" class="card-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="guardians">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Guardian Circle</p>
+          <h2>Trusted humans, scoped roles</h2>
+          <p>Guardians receive only assigned instructions at the correct stage. No single guardian should control everything.</p>
+        </div>
+        <button class="primary" data-open-dialog="guardianDialog" type="button">+ Guardian</button>
+      </div>
+      <div id="guardianList" class="grid three"></div>
+    </section>
+
+    <section class="section" id="playbooks">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Continuity playbooks</p>
+          <h2>What happens, step by step</h2>
+          <p>Run a safe simulation. A trigger is not proof; sensitive release requires scoped human confirmation.</p>
+        </div>
+        <button class="secondary" id="resetSimulation" type="button">Reset simulation</button>
+      </div>
+      <div class="grid two">
+        <div id="playbookList" class="card-list"></div>
+        <aside class="panel simulation" aria-live="polite">
+          <p class="eyebrow">Activation simulation</p>
+          <h3 id="simulationTitle">Choose a playbook</h3>
+          <p id="simulationStatus">No case is active. This demo never contacts real people.</p>
+          <ol id="simulationSteps" class="timeline"></ol>
+          <div class="simulation-actions">
+            <button class="primary" id="advanceSimulation" type="button" disabled>Advance stage</button>
+            <button class="danger" id="cancelSimulation" type="button" disabled>Cancel false alarm</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section alt" id="emergency">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Emergency Passport</p>
+          <h2>Life-critical information, nothing extra</h2>
+          <p>Choose only what a first responder or trusted helper needs. Print it, save it offline, or show it from your phone.</p>
+        </div>
+        <button class="secondary" id="printPassport" type="button">Print passport</button>
+      </div>
+      <div class="grid two">
+        <form class="panel form" id="passportForm">
+          <label>Full name<input name="name" autocomplete="name" placeholder="Your name"></label>
+          <label>Blood group
+            <select name="blood"><option value="">Select</option><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
+          </label>
+          <label>Allergies<textarea name="allergies" rows="2" placeholder="Medicine, food, latex…"></textarea></label>
+          <label>Important medicine<textarea name="medicine" rows="2" placeholder="Medicine and timing"></textarea></label>
+          <label>Emergency contact<input name="contact" autocomplete="tel" placeholder="Name and phone"></label>
+          <label>Preferred language<input name="language" placeholder="English / বাংলা / Español…"></label>
+          <button class="primary" type="submit">Save Emergency Passport</button>
+        </form>
+        <article class="passport" id="passportCard" aria-label="Emergency Passport preview">
+          <div class="passport-top"><img src="assets/img/icon.svg" alt="" width="38" height="38"><div><strong>Everhold Emergency Passport</strong><small>Show only in an emergency</small></div></div>
+          <dl id="passportPreview"></dl>
+          <p class="microcopy">This demo stores the passport only in this browser. Do not enter real sensitive information into a public demo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="data">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Your data</p>
+          <h2>Export, import, delete</h2>
+          <p>Everhold must remain exportable and deletable. This demo uses browser local storage only.</p>
+        </div>
+      </div>
+      <div class="panel data-actions">
+        <button class="primary" id="exportData" type="button">Export JSON backup</button>
+        <label class="button secondary file-button">Import JSON<input id="importData" type="file" accept="application/json"></label>
+        <button class="danger" id="deleteData" type="button">Delete demo data</button>
+      </div>
+      <div class="panel">
+        <h3>Audit history</h3>
+        <ol id="auditList" class="audit-list"></ol>
+      </div>
+    </section>
+
+    <section class="section cta">
+      <p class="eyebrow">Build with us</p>
+      <h2>One open protocol for human continuity.</h2>
+      <p>Read the company blueprint, run the total prompt system, contribute country packs, review security, improve accessibility, or help translate Everhold for your community.</p>
+      <div class="hero-actions center">
+        <a class="button primary" href="SKILLS.md">Read SKILLS.md</a>
+        <a class="button secondary" href="PROMPTS.md">Read PROMPTS.md</a>
+        <a class="button ghost" href="docs/PROTOCOL.md">Continuum Protocol</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Everhold</strong>
+    <span>Hold what matters. Protect who depends on you. Continue with dignity.</span>
+    <span>Demo only — not legal, medical, financial, or emergency advice.</span>
+  </footer>
+
+  <dialog id="dependentDialog">
+    <form method="dialog" class="dialog-form" id="dependentForm">
+      <h2>Add dependent</h2>
+      <label>Name<input name="name" required placeholder="Daughter, father, pet, business…"></label>
+      <label>Type<select name="type"><option>Child</option><option>Parent</option><option>Partner</option><option>Pet</option><option>Business</option><option>Property</option><option>Other</option></select></label>
+      <label>Important note<textarea name="note" rows="3" placeholder="School, medicine, routine, location of documents…"></textarea></label>
+      <div class="dialog-actions"><button class="ghost" value="cancel" formnovalidate>Cancel</button><button class="primary" value="default">Save dependent</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="guardianDialog">
+    <form method="dialog" class="dialog-form" id="guardianForm">
+      <h2>Add guardian</h2>
+      <label>Name<input name="name" required placeholder="Trusted person"></label>
+      <label>Role<select name="role"><option>Emergency Coordinator</option><option>Child Guardian</option><option>Medical Guardian</option><option>Finance Guardian</option><option>Home Guardian</option><option>Pet Guardian</option><option>Business Guardian</option><option>Digital Guardian</option><option>Legal Contact</option></select></label>
+      <label>Contact<input name="contact" placeholder="Phone or email"></label>
+      <label>Status<select name="status"><option>Invited</option><option>Accepted</option><option>Needs review</option></select></label>
+      <div class="dialog-actions"><button class="ghost" value="cancel" formnovalidate>Cancel</button><button class="primary" value="default">Save guardian</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="responsibilityDialog">
+    <form method="dialog" class="dialog-form" id="responsibilityForm">
+      <h2>Add responsibility</h2>
+      <label>Responsibility<input name="title" required placeholder="Collect daughter from school"></label>
+      <label>Dependent<input name="dependent" placeholder="Who or what depends on this?"></label>
+      <label>Owner<input name="owner" required placeholder="Guardian name"></label>
+      <label>Backup<input name="backup" placeholder="Backup guardian"></label>
+      <label>Trigger<select name="trigger"><option>Unreachable</option><option>Hospital</option><option>Travel emergency</option><option>Disaster</option><option>Death</option><option>Business interruption</option></select></label>
+      <label>Deadline<input name="deadline" placeholder="By 4 p.m. / within 24 hours"></label>
+      <label>Instructions<textarea name="instructions" rows="4" placeholder="Exact steps, location, documents, proof of completion…"></textarea></label>
+      <div class="dialog-actions"><button class="ghost" value="cancel" formnovalidate>Cancel</button><button class="primary" value="default">Save responsibility</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
