@@ -659,3 +659,16 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (mark) mark.style.transform = '';
   });
 })();
+
+/* Keep navigation available and location explicit on every viewport. */
+function updateNavigationLocation() {
+  const hash = location.hash || '#dashboard';
+  const links = [...document.querySelectorAll('.topnav a')];
+  const active = links.find(link => link.getAttribute('href') === hash) || links[0];
+  links.forEach(link => {
+    if (link === active) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('hashchange', updateNavigationLocation);
+updateNavigationLocation();

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
 <title id="title">Everhold</title>
-<desc id="desc">An open continuity circle held by three horizontal lines, forming a minimal E.</desc>
-<g fill="none" stroke="#f2efe7" stroke-width="30" stroke-linecap="round">
-  <path d="M372 132a150 150 0 1 0 0 248"/>
-  <path d="M196 166h176"/>
-  <path d="M196 256h132"/>
-  <path d="M196 346h176"/>
+<desc id="desc">Two interlocking open paths form a continuous held thread, with a meeting point.</desc>
+
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
+<path stroke="#f4f7f4" d="M342 136H236c-67 0-121 54-121 120s54 120 121 120h48"/>
+<path stroke="#93dfc4" d="M170 376h106c67 0 121-54 121-120s-54-120-121-120h-48"/>
+<path stroke="#f4f7f4" d="M208 256h96"/>
 </g>
-<circle cx="372" cy="256" r="17" fill="#c8a96a"/>
+<circle cx="304" cy="256" r="20" fill="#93dfc4"/>
 </svg>

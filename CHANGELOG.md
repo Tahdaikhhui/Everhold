@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0 — Harbor experience (proposed)
+- New held-thread logo, slate and seafoam design tokens, clearer cards and forms.
+- Responsive navigation stays available on phones and tablets; location indicator follows hash navigation.
+- Plan-completion wording and explicit unencrypted fictional-demo warning in English and Bangla.
+- Offline cache revision; preserved schema and core simulation logic.
+- Full-suite CI requested for the checked-out revision; browser and accessibility review still required.
+
+
 All notable changes to Everhold are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, minor
