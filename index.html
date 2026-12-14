@@ -7,15 +7,15 @@
   <meta name="description" content="Everhold is the open-source Human Continuity platform: guardians, responsibilities, playbooks, staged disclosure, Emergency Passport, and audit history.">
   <meta name="theme-color" content="#f5f5ef">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'">
-  <link rel="icon" href="assets/img/icon.svg?v=072" type="image/svg+xml">
-  <link rel="manifest" href="manifest.webmanifest?v=072">
-  <link rel="stylesheet" href="assets/css/styles.css?v=072">
+  <link rel="icon" href="assets/img/icon.svg?v=081" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest?v=081">
+  <link rel="stylesheet" href="assets/css/styles.css?v=081">
 </head>
 <body class="light">
   <a class="skip-link" href="#app" data-i18n="skip">Skip to Everhold app</a>
   <header class="topbar">
     <a class="brand" href="#dashboard" aria-label="Everhold home">
-      <span class="brand-mark"><img src="assets/img/icon.svg?v=072" alt="" width="42" height="42"></span>
+      <span class="brand-mark"><img src="assets/img/icon.svg?v=081" alt="" width="42" height="42"></span>
       <span><strong>Everhold</strong><small data-i18n="tagline">Human Continuity</small></span>
     </a>
     <nav class="topnav" aria-label="Primary">
@@ -23,19 +23,19 @@
       <a href="#guide"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-3-6-3-9-2v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 2zM12 6v15"/></svg><span  data-i18n="navGuide">Start here</span></a>
       <a href="#prepare"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h6"/></svg><span  data-i18n="navPrepare">Responsibilities</span></a>
       <a href="#protect"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-6"/></svg><span  data-i18n="navProtect">Guardians</span></a>
-      <a href="#practice"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg><span  data-i18n="navPractice">Practice</span></a>
+      <a href="#practice"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg><span  data-i18n="navPractice">Action library</span></a>
       <a href="#emergency"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9v6M5 12h6M14 10h4M14 14h4"/></svg><span  data-i18n="navEmergency">Emergency</span></a>
       <a href="#data"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v7c0 4 16 4 16 0v-7"/></svg><span  data-i18n="navData">Your data</span></a>
     </nav>
-    <div class="top-actions">
+    <div class="top-actions"><button class="ghost compact vault-indicator" id="vaultAccess" type="button" aria-label="Open private vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 1 1 8 0v4"/><circle cx="12" cy="15" r="1"/></svg><span id="vaultAccessText">Vault</span></button>
       <button class="ghost compact language-trigger" id="languageToggle" type="button" aria-haspopup="dialog" aria-controls="languageDialog" aria-label="Choose language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="languageCurrent">EN</span><span aria-hidden="true">⌄</span></button><button class="ghost compact theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="sr-only" id="themeState">Light</span></button>
       
     </div>
   </header>
 
   <main id="app" tabindex="-1">
-    <div id="workspaceDemo" class="workspace-demo" hidden role="note" data-i18n="globalDemo">Local planning preview · Use fictional information only. No live notifications or encrypted storage.</div>
-    <p id="storageNotice" class="storage-notice" role="status" hidden></p>
+    <div id="workspaceDemo" class="workspace-demo" hidden role="note" data-i18n="globalDemo">Local planning workspace · No live messaging or verified access. Avoid sensitive information until independent review.</div>
+    <p id="vaultStatusTop" class="vault-status-top" role="status" aria-live="polite">Vault locked</p><p id="storageNotice" class="storage-notice" role="status" hidden></p>
     <div id="workspaceBack" class="workspace-back" hidden><a href="#dashboard" class="button ghost" data-i18n="backToOverview">← Back to overview</a></div>
     <section data-workspace="dashboard" class="hero" id="dashboard" aria-labelledby="heroTitle">
       <svg class="continuity-symbols hero-symbols" aria-hidden="true" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
@@ -47,29 +47,29 @@
         </g>
         <g fill="currentColor"><circle cx="930" cy="80" r="4"/><circle cx="1180" cy="330" r="4"/><circle cx="930" cy="580" r="4"/><circle cx="680" cy="330" r="4"/><circle cx="930" cy="330" r="5"/></g>
       </svg>
-      <div class="hero-copy">
+      <div class="hero-copy"><div class="trust-pill">◆ PRIVATE PLANNING · LOCAL VAULT</div>
         <p class="eyebrow" data-i18n="eyebrow">A new way to prepare for life</p>
         <h1 id="heroTitle" data-i18n="headline">Let what matters carry on.</h1>
         <p class="lede" data-i18n="lede">Your life is connected to other lives. Everhold helps you make a thoughtful continuity plan for the people, everyday responsibilities and commitments that depend on you, should you ever be unable to act.</p>
         <div class="hero-actions">
-          <button class="primary" id="startGuided" type="button" data-i18n="startGuided">Create your plan</button>
-          <button class="secondary" id="loadDemo" type="button" data-i18n="loadDemo">Explore an example</button>
+          <button class="primary" id="startGuided" type="button" data-i18n="startGuided">Open your private workspace</button>
+          
           <a class="button ghost" href="#guide" data-i18n="viewGuardians">Discover how it works</a>
         </div>
         <div class="trust-row" aria-label="Everhold principles">
-          <span data-i18n="trustLocal">Local planning workspace</span>
-          <span data-i18n="trustNoPasswords">No passwords stored</span>
-          <span data-i18n="trustStaged">Staged disclosure</span>
-          <span data-i18n="trustExport">Exportable</span>
-          <span data-i18n="trustOffline">Works offline after first load</span>
+          <span data-i18n="trustLocal">Encrypted local vault</span>
+          <span data-i18n="trustNoPasswords">Passphrase stays on device</span>
+          <span data-i18n="trustStaged">No automatic sharing</span>
+          <span data-i18n="trustExport">Encrypted backup</span>
+          <span data-i18n="trustOffline">Offline after initial load</span>
         </div>
-        <p class="safety-note" role="note" data-i18n="demoWarning">Use fictional information only. Data is not encrypted, and Everhold does not contact guardians or emergency services.</p>
+        <p class="safety-note" role="note" data-i18n="demoWarning">Local vault candidate: independent security review pending. Do not enter sensitive personal, medical, financial, identity or access information.</p>
       </div>
 
       <div class="hero-aside">
-        <img class="hero-mark" src="assets/img/logo-mark.svg?v=072" alt="" width="520" height="520" aria-hidden="true">
-        <aside class="readiness-card" aria-labelledby="readinessTitle">
-        <div class="readiness-head"><p class="sr-only" data-i18n="readinessBoard">Your continuity progress</p>
+        <img class="hero-mark" src="assets/img/logo-mark.svg?v=081" alt="" width="520" height="520" aria-hidden="true">
+        <aside class="readiness-card" aria-label="Planning readiness">
+        <div id="readinessLocked" class="readiness-locked"><div class="locked-orbit" aria-hidden="true"><img src="assets/img/logo-mark.svg?v=081" alt="" width="120" height="120"></div><p class="eyebrow">YOUR PRIVATE WORKSPACE</p><h2>Start with what matters.</h2><p>Your planning progress is visible only after you open your local vault. New plans begin empty; you decide what to record.</p><button id="openReadinessVault" class="primary" type="button">Open vault</button></div><div id="readinessDetails" hidden><div class="readiness-head"><p class="sr-only" data-i18n="readinessBoard">Your planning progress</p>
           <div>
             <p class="eyebrow" data-i18n="readiness">Family readiness</p>
             <h2 id="readinessTitle"><span id="readinessScore">0</span>% <span data-i18n="protected">plan complete</span></h2>
@@ -83,55 +83,55 @@
           <a class="button secondary" id="nextActionLink" href="#prepare">Continue</a>
         </div>
         <div class="milestone-heading"><strong data-i18n="readinessChecks">Planning milestones</strong><span id="milestoneCount">0 / 7</span></div><ul class="checklist milestone-grid" id="readinessChecklist"></ul>
-        <p class="microcopy" data-i18n="readinessHelp">This weighted score measures planning progress only. It does not measure real-world safety or protection.</p>
+        <p class="microcopy" data-i18n="readinessHelp">Planning completion only. Consent is owner-recorded, not independently verified; the score does not measure safety.</p></div>
       </aside>
       </div>
     </section>
 
     <section data-workspace="dashboard" class="stats" aria-label="Plan summary">
       <article><strong id="statDependents">0</strong><span data-i18n="statDependents">Dependents</span></article>
-      <article><strong id="statGuardians">0</strong><span data-i18n="statGuardians">Accepted guardians</span></article>
+      <article><strong id="statGuardians">0</strong><span data-i18n="statGuardians">Consent recorded</span></article>
       <article><strong id="statResponsibilities">0</strong><span data-i18n="statResponsibilities">Responsibilities</span></article>
       <article><strong id="statPlaybooks">9</strong><span data-i18n="statPlaybooks">Playbooks</span></article>
     </section>
 
     <section data-workspace="dashboard" class="section mission-section" aria-labelledby="missionTitle">
-<div class="mission-layout"><div class="mission-heading"><p class="eyebrow" data-i18n="introLabel">THE IDEA BEHIND EVERHOLD</p><h2 id="missionTitle" data-i18n="introTitle">Care is more than being present.</h2><svg viewBox="0 0 240 100" class="mission-thread" aria-hidden="true" fill="none" stroke="currentColor"><path d="M10 78C60 78 65 22 120 22s60 56 110 56M10 22c50 0 55 56 110 56s60-56 110-56" stroke-width="2"/><circle cx="120" cy="50" r="6" fill="currentColor"/></svg></div><div class="mission-copy"><p  data-i18n="introP1">Think of the quiet things you do every day: caring for a parent, collecting a child from school, feeding an animal, paying a bill, or keeping a business running. Much of that knowledge lives only in your mind. When illness, travel, a disaster or an unexpected absence interrupts ordinary life, others may have to make decisions without knowing where to begin.</p><p  data-i18n="introP2">Everhold is built around a simple belief: preparation can be an act of care. Human continuity means making responsibilities understandable, naming the people who could help, and leaving clear, appropriately limited instructions. It is not about predicting the future or controlling others. It is about giving people a clearer starting point when life changes.</p><p  data-i18n="introP3">The goal is dignity, cooperation and choice—not a promise of safety. Everhold is an open-source planning workspace in preview. Use fictional details to explore the method; it is not a live emergency service.</p><a class="button secondary" href="#guide" data-i18n="introLink">Read the complete introduction &amp; guide</a></div></div></section>
+<div class="mission-layout"><div class="mission-heading"><p class="eyebrow" data-i18n="introLabel">THE IDEA BEHIND EVERHOLD</p><h2 id="missionTitle" data-i18n="introTitle">Care is more than being present.</h2><svg viewBox="0 0 240 100" class="mission-thread" aria-hidden="true" fill="none" stroke="currentColor"><path d="M10 78C60 78 65 22 120 22s60 56 110 56M10 22c50 0 55 56 110 56s60-56 110-56" stroke-width="2"/><circle cx="120" cy="50" r="6" fill="currentColor"/></svg></div><div class="mission-copy"><p  data-i18n="introP1">Think of the quiet things you do every day: caring for a parent, collecting a child from school, feeding an animal, paying a bill, or keeping a business running. Much of that knowledge lives only in your mind. When illness, travel, a disaster or an unexpected absence interrupts ordinary life, others may have to make decisions without knowing where to begin.</p><p  data-i18n="introP2">Everhold is built around a simple belief: preparation can be an act of care. Human continuity means making responsibilities understandable, naming the people who could help, and leaving clear, appropriately limited instructions. It is not about predicting the future or controlling others. It is about giving people a clearer starting point when life changes.</p><p  data-i18n="introP3">Our goal is dignity, cooperation and choice. Everhold offers a local encrypted planning workspace candidate; it does not yet provide accounts, verified collaboration or emergency services.</p><a class="button secondary" href="#guide" data-i18n="introLink">Read the complete introduction &amp; guide</a></div></div></section>
     <section data-workspace="dashboard" class="section modes" data-index="00" aria-labelledby="modesTitle">
       <div class="section-head compact-head">
         <div>
           <p class="eyebrow">Everhold</p>
           <h2 id="modesTitle" data-i18n="modesTitle">Everything your plan needs</h2>
-          <p data-i18n="modesText">Work through each area at your own pace. Start with the people and tasks that matter, then practice how they would carry on.</p>
+          <p data-i18n="modesText">Work through each area at your own pace. Start with the people and tasks that matter, then organize the real actions that will support them.</p>
         </div>
       </div>
       <div class="mode-grid">
         <a class="mode-card" href="#prepare"><span aria-hidden="true">01</span><strong data-i18n="modePrepare">People &amp; responsibilities</strong><small data-i18n="modePrepareText">Dependents and concrete responsibilities.</small></a>
-        <a class="mode-card" href="#protect"><span aria-hidden="true">02</span><strong data-i18n="modeProtect">Guardian Circle</strong><small data-i18n="modeProtectText">Guardians, consent, scope, and staged disclosure.</small></a>
-        <a class="mode-card" href="#practice"><span aria-hidden="true">03</span><strong data-i18n="modePractice">Practice a plan</strong><small data-i18n="modePracticeText">Playbooks and safe activation simulation.</small></a>
+        <a class="mode-card" href="#protect"><span aria-hidden="true">02</span><strong data-i18n="modeProtect">Guardian Circle</strong><small data-i18n="modeProtectText">Record prospective helpers, consent and intended scope; no live access.</small></a>
+        <a class="mode-card" href="#practice"><span aria-hidden="true">03</span><strong data-i18n="modePractice">Action library</strong><small data-i18n="modePracticeText">Plan concrete work and record real completion.</small></a>
         <a class="mode-card" href="#emergency"><span aria-hidden="true">04</span><strong data-i18n="modeEmergency">Emergency Passport</strong><small data-i18n="modeEmergencyText">Emergency Passport for first responders and trusted helpers.</small></a>
-        <a class="mode-card" href="#data"><span aria-hidden="true">05</span><strong data-i18n="modeData">Your data</strong><small data-i18n="modeDataText">Export, import, review, undo, and delete.</small></a>
+        <a class="mode-card" href="#data"><span aria-hidden="true">05</span><strong data-i18n="modeData">Your data</strong><small data-i18n="modeDataText">Encrypted backups, lock, undo and delete.</small></a>
       </div>
       <div class="guided-banner">
         <div>
-          <h3 data-i18n="guidedTitle">Build a useful plan in minutes</h3>
-          <p data-i18n="guidedText">Choose your situation. Everhold suggests editable starter dependents, guardians, and responsibilities. Nothing is added until you confirm.</p>
+          <h3 data-i18n="guidedTitle">Start with one responsibility</h3>
+          <p data-i18n="guidedText">Record your own planning items. No example records are inserted automatically.</p>
         </div>
         <div class="section-actions">
-          <button class="primary" id="guidedButton" type="button" data-i18n="guidedButton">Choose a scenario</button>
-          <button class="ghost" id="skipGuided" type="button" data-i18n="skipForNow">Skip for now</button>
+          <button class="primary" id="guidedButton" type="button" data-i18n="guidedButton">Open your workspace</button>
+          
         </div>
       </div>
     </section>
 
     <section data-workspace="guide" class="section guide-page" id="guide" aria-labelledby="guideTitle">
-  <div class="guide-heading"><p class="eyebrow" data-i18n="guideEyebrow">YOUR FIRST CONTINUITY PLAN</p><h2 id="guideTitle" data-i18n="guideTitle">A little preparation can mean a great deal.</h2><p class="lede" data-i18n="guideLead">You do not need technical knowledge or a perfect plan to begin. Explore an example and follow these steps at your own pace, using fictional details. Everything you add is editable.</p></div>
-  <div class="guide-introduction"><div><p class="eyebrow" data-i18n="introLabel">THE IDEA BEHIND EVERHOLD</p><h3  data-i18n="introTitle">Care is more than being present.</h3></div><div><p  data-i18n="introP1">Think of the quiet things you do every day: caring for a parent, collecting a child from school, feeding an animal, paying a bill, or keeping a business running. Much of that knowledge lives only in your mind. When illness, travel, a disaster or an unexpected absence interrupts ordinary life, others may have to make decisions without knowing where to begin.</p><p  data-i18n="introP2">Everhold is built around a simple belief: preparation can be an act of care. Human continuity means making responsibilities understandable, naming the people who could help, and leaving clear, appropriately limited instructions. It is not about predicting the future or controlling others. It is about giving people a clearer starting point when life changes.</p><p  data-i18n="introP3">The goal is dignity, cooperation and choice—not a promise of safety. Everhold is an open-source planning workspace in preview. Use fictional details to explore the method; it is not a live emergency service.</p></div></div>
-  <aside class="guide-example"><h3  data-i18n="guideExampleTitle">Imagine a family like this</h3><p  data-i18n="guideExample">A fictional parent travels for work. Their child needs school pickup, their elderly parent needs help with groceries, and a pet needs daily care. The parent records those tasks, identifies two willing helpers, defines what each may know, and practices a missed-check-in scenario. The plan is clearer, but no real helper has been notified or given authority.</p></aside>
+  <div class="guide-heading"><p class="eyebrow" data-i18n="guideEyebrow">YOUR FIRST CONTINUITY PLAN</p><h2 id="guideTitle" data-i18n="guideTitle">A little preparation can mean a great deal.</h2><p class="lede" data-i18n="guideLead">Open your private workspace and build your own plan. Use non-sensitive role labels and general instructions while security review is pending.</p></div>
+  <div class="guide-introduction"><div><p class="eyebrow" data-i18n="introLabel">THE IDEA BEHIND EVERHOLD</p><h3  data-i18n="introTitle">Care is more than being present.</h3></div><div><p  data-i18n="introP1">Think of the quiet things you do every day: caring for a parent, collecting a child from school, feeding an animal, paying a bill, or keeping a business running. Much of that knowledge lives only in your mind. When illness, travel, a disaster or an unexpected absence interrupts ordinary life, others may have to make decisions without knowing where to begin.</p><p  data-i18n="introP2">Everhold is built around a simple belief: preparation can be an act of care. Human continuity means making responsibilities understandable, naming the people who could help, and leaving clear, appropriately limited instructions. It is not about predicting the future or controlling others. It is about giving people a clearer starting point when life changes.</p><p  data-i18n="introP3">Our goal is dignity, cooperation and choice. Everhold offers a local encrypted planning workspace candidate; it does not yet provide accounts, verified collaboration or emergency services.</p></div></div>
+  <aside class="guide-example"><h3  data-i18n="guideExampleTitle">A practical situation</h3><p  data-i18n="guideExample">Before traveling, a parent may discuss school pickup, household responsibilities and backup arrangements. The conversations and agreements happen in real life.</p></aside>
   <h3 class="guide-steps-heading" data-i18n="guideStepsTitle">Your seven-step walkthrough</h3>
-  <ol class="guide-steps"><li><span class="guide-number" aria-hidden="true">01</span><div><h4  data-i18n="guide1Title">Choose your starting point</h4><p  data-i18n="guide1Text">Open Overview and select Create your plan. Choose one of eight situations, review the suggested people and responsibilities, and confirm to add them. Alternatively, explore an example family; replacing your local plan requires confirmation.</p></div><a class="button secondary guide-link" href="#dashboard"><span data-i18n="navDashboard">Overview</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">02</span><div><h4  data-i18n="guide2Title">Identify who and what depends on you</h4><p  data-i18n="guide2Text">Open Responsibilities and add a fictional child, relative, pet, business or other commitment. Record a concrete task, its trigger, timing, practical instructions and review date. Start with a few essential everyday responsibilities.</p></div><a class="button secondary guide-link" href="#prepare"><span data-i18n="navPrepare">Responsibilities</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">03</span><div><h4  data-i18n="guide3Title">Build a Guardian Circle</h4><p  data-i18n="guide3Text">Open Guardians. Add fictional helpers, give each a specific role and limited scope, and choose the highest disclosure stage they may see. Record simulated consent only after understanding what agreement means. No invitation is actually sent.</p></div><a class="button secondary guide-link" href="#protect"><span data-i18n="navProtect">Guardians</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">04</span><div><h4  data-i18n="guide4Title">Assign ownership and backup</h4><p  data-i18n="guide4Text">Return to Responsibilities. Choose an accepted fictional guardian as owner and another as backup. Check that both are appropriate to the task. Review missing assignments and overdue items in the overview; completion is not proof of real safety.</p></div><a class="button secondary guide-link" href="#prepare"><span data-i18n="navPrepare">Responsibilities</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">05</span><div><h4  data-i18n="guide5Title">Practice a what-if situation</h4><p  data-i18n="guide5Text">Open Practice, choose one of the nine playbooks and work through concern, verification and staged release. Try a false-alarm cancellation or unavailable guardian. All actions stay in the simulation.</p></div><a class="button secondary guide-link" href="#practice"><span data-i18n="navPractice">Practice</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">06</span><div><h4  data-i18n="guide6Title">Prepare an Emergency Passport</h4><p  data-i18n="guide6Text">Open Emergency and use sample information to learn what a minimal passport looks like. Enter only fictional essential details, review the card, and explore its wallet or print view. It is not a verified medical record or an emergency alert.</p></div><a class="button secondary guide-link" href="#emergency"><span data-i18n="navEmergency">Emergency</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">07</span><div><h4  data-i18n="guide7Title">Review, export and stay in control</h4><p  data-i18n="guide7Text">Open Your data to review activity, export a readable JSON backup or import a validated backup. You can delete the local plan. Exports are not encrypted; use fictional details only.</p></div><a class="button secondary guide-link" href="#data"><span data-i18n="navData">Your data</span><span aria-hidden="true">→</span></a></li></ol>
-  <section class="guide-explainer"><h3 data-i18n="guideHowTitle">How Everhold connects the pieces</h3><p data-i18n="guideHowText">People and commitments form the foundation. Responsibilities describe specific actions. A Guardian Circle records who could take each role and what they may know. Practice rehearses verification and disclosure; the passport organizes a minimal set of essential details. Backups let you retain a local copy of the plan. None of these records confer authority or trigger real notifications.</p><div class="how-chain" aria-hidden="true"><span>01</span><i></i><span>02</span><i></i><span>03</span><i></i><span>04</span><i></i><span>05</span></div></section><section class="guide-faq"><h3 data-i18n="guideFaqTitle">Common questions</h3><details><summary data-i18n="guideFaq1">Does Everhold contact anyone?</summary><p data-i18n="guideFaq1A">No. All planning, consent records and activation steps are local simulations. Contact the relevant people and emergency services independently when necessary.</p></details><details><summary data-i18n="guideFaq2">Can I enter real medical or financial information?</summary><p data-i18n="guideFaq2A">Not in this release. The browser and exported files are unencrypted; use fictional examples. Never enter passwords, bank credentials or access codes.</p></details><details><summary data-i18n="guideFaq3">How do I keep a copy?</summary><p data-i18n="guideFaq3A">Use Your data to export a JSON backup. Import it to restore a plan in a compatible browser; clearing local browser storage can remove the current plan.</p></details></section><aside class="guide-trust"><h3  data-i18n="guideTrustTitle">What Everhold is—and is not</h3><p  data-i18n="guideTrustText">Everhold currently stores plans in your browser, without accounts, encryption, notifications or verified consent. It is not a will, power of attorney, medical directive or emergency response system. Real sensitive information must wait for a secure, independently reviewed release.</p><a class="button primary" href="#dashboard" data-i18n="guideAction">Go to overview and begin</a></aside>
-  <p class="microcopy" data-i18n="guidePageNote">Fictional information only · Local planning preview · No live activation</p>
+  <ol class="guide-steps"><li><span class="guide-number" aria-hidden="true">01</span><div><h4  data-i18n="guide1Title">Open your private workspace</h4><p  data-i18n="guide1Text">Create a local vault with a strong, unique passphrase. Start with your own items; no example records are inserted.</p></div><a class="button secondary guide-link" href="#dashboard"><span data-i18n="navDashboard">Overview</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">02</span><div><h4  data-i18n="guide2Title">Identify who and what depends on you</h4><p  data-i18n="guide2Text">Identify people or commitments using non-sensitive role labels.</p></div><a class="button secondary guide-link" href="#prepare"><span data-i18n="navPrepare">Responsibilities</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">03</span><div><h4  data-i18n="guide3Title">Build a Guardian Circle</h4><p  data-i18n="guide3Text">Speak directly with prospective helpers. Only record consent after they agree. Everhold does not verify consent, invite anyone or grant access.</p></div><a class="button secondary guide-link" href="#protect"><span data-i18n="navProtect">Guardians</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">04</span><div><h4  data-i18n="guide4Title">Assign ownership and backup</h4><p  data-i18n="guide4Text">Describe concrete responsibilities and prospective owners and backups. Use general instructions only until independent review.</p></div><a class="button secondary guide-link" href="#prepare"><span data-i18n="navPrepare">Responsibilities</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">05</span><div><h4  data-i18n="guide5Title">Prepare real actions</h4><p  data-i18n="guide5Text">Use the action library as planning reference material. Complete tasks outside Everhold and record completion yourself.</p></div><a class="button secondary guide-link" href="#practice"><span data-i18n="navPractice">Action library</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">06</span><div><h4  data-i18n="guide6Title">Prepare an Emergency Passport</h4><p  data-i18n="guide6Text">Prepare a minimal printable planning card with non-sensitive information. It is not a verified medical record.</p></div><a class="button secondary guide-link" href="#emergency"><span data-i18n="navEmergency">Emergency</span><span aria-hidden="true">→</span></a></li><li><span class="guide-number" aria-hidden="true">07</span><div><h4  data-i18n="guide7Title">Review, export and stay in control</h4><p  data-i18n="guide7Text">Export an encrypted backup, review your plan and lock your workspace. Keep the original passphrase safe.</p></div><a class="button secondary guide-link" href="#data"><span data-i18n="navData">Your data</span><span aria-hidden="true">→</span></a></li></ol>
+  <section class="guide-explainer"><h3 data-i18n="guideHowTitle">How Everhold connects the pieces</h3><p data-i18n="guideHowText">Record responsibilities, identify prospective helpers and note consent after real conversations. Use planning references, record completion and review backups. The vault does not confer authority or notify anyone.</p><div class="how-chain" aria-hidden="true"><span>01</span><i></i><span>02</span><i></i><span>03</span><i></i><span>04</span><i></i><span>05</span></div></section><section class="guide-faq"><h3 data-i18n="guideFaqTitle">Common questions</h3><details><summary data-i18n="guideFaq1">Does Everhold contact anyone?</summary><p data-i18n="guideFaq1A">No. Everhold does not contact people or emergency services. Carry out communication directly.</p></details><details><summary data-i18n="guideFaq2">Can I enter real medical or financial information?</summary><p data-i18n="guideFaq2A">Not in this release. Local encryption is implemented, but independent security review is pending. Avoid sensitive information.</p></details><details><summary data-i18n="guideFaq3">How do I keep a copy?</summary><p data-i18n="guideFaq3A">Export an encrypted vault backup from Your data. Restore with its original passphrase; Everhold cannot recover it.</p></details></section><aside class="guide-trust"><h3  data-i18n="guideTrustTitle">What Everhold is—and is not</h3><p  data-i18n="guideTrustText">This local vault candidate encrypts saved plan data with a passphrase. No accounts, cloud sync, verified consent or emergency messaging are provided. Independent security and legal review are required before sensitive information is used.</p><a class="button primary" href="#dashboard" data-i18n="guideAction">Go to overview and begin</a></aside>
+  <p class="microcopy" data-i18n="guidePageNote">Device-local planning · Independent review pending · No live activation</p>
 </section>
     <section data-workspace="prepare" class="section" id="prepare" data-index="01" aria-labelledby="prepareTitle">
       <div class="section-head">
@@ -197,7 +197,7 @@
         <div>
           <p class="eyebrow" data-i18n="protectEyebrow">Protect</p>
           <h2 id="protectTitle" data-i18n="protectTitle">Trusted humans, scoped roles</h2>
-          <p data-i18n="protectText">Guardians receive only assigned instructions at the correct stage. Naming a guardian does not create legal authority.</p>
+          <p data-i18n="protectText">Record prospective helpers and consent after direct conversations. Everhold does not verify consent, send invitations or grant access.</p>
         </div>
         <button class="primary" data-open-dialog="guardianDialog" type="button" data-i18n="addGuardian">+ Guardian</button>
       </div>
@@ -205,54 +205,18 @@
       <div id="guardianList" class="grid three align-start"></div>
       <div class="panel stage-panel">
         <h3 data-i18n="stageTitle">What can be seen at each stage?</h3>
-        <p data-i18n="stageText">Staged disclosure prevents all-or-nothing access. Sensitive and final packets require accepted guardians and higher stages.</p>
+        <p data-i18n="stageText">These are intended disclosure rules for a future verified service, not permissions enforced between users today.</p>
         <ol id="stageList" class="stage-list"></ol>
       </div>
     </section>
 
-    <section data-workspace="practice" class="section" id="practice" data-index="03" aria-labelledby="practiceTitle">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow" data-i18n="practiceEyebrow">Practice</p>
-          <h2 id="practiceTitle" data-i18n="practiceTitle">What happens, step by step</h2>
-          <p data-i18n="practiceText">Rehearse a situation step by step. A trigger is not proof; this simulation models verification and limited disclosure without notifying anyone.</p>
-        </div>
-        <button class="secondary" id="resetSimulation" type="button" data-i18n="resetSimulation">Reset simulation</button>
-      </div>
-      <div class="grid two align-start">
-        <div id="playbookList" class="card-list"></div>
-        <aside class="panel simulation" aria-labelledby="simulationTitle">
-          <p class="eyebrow" data-i18n="simulation">Activation simulation</p>
-          <h3 id="simulationTitle" data-i18n="choosePlaybook">Choose a playbook</h3>
-          <p id="simulationStatus" aria-live="polite" data-i18n="noCase">No case is active. Practice actions do not contact anyone.</p>
-          <label><span data-i18n="complication">Practice complication</span>
-            <select id="simulationComplication">
-              <option value="" data-i18n="complicationNone">No complication</option>
-              <option value="disagree" data-i18n="complicationDisagree">Guardians disagree</option>
-              <option value="missing" data-i18n="complicationMissing">Guardian unavailable</option>
-              <option value="stale" data-i18n="complicationStale">Contact information is stale</option>
-              <option value="incomplete" data-i18n="complicationIncomplete">Plan is incomplete</option>
-            </select>
-          </label>
-          <ol id="simulationSteps" class="timeline"></ol>
-          <div class="simulation-actions">
-            <button class="secondary" id="reportConcern" type="button" disabled data-i18n="reportConcern">Report concern</button>
-            <button class="secondary" id="beginVerification" type="button" disabled data-i18n="beginVerification">Begin verification</button>
-            <button class="secondary" id="verifyEmergency" type="button" disabled data-i18n="verifyEmergency">Verify emergency</button>
-            <button class="primary" id="advanceSimulation" type="button" disabled data-i18n="advanceStage">Advance stage</button>
-            <button class="primary" id="completeSimulation" type="button" disabled data-i18n="completeSimulation">Complete simulation</button>
-            <button class="danger" id="cancelSimulation" type="button" disabled data-i18n="cancelFalseAlarm">Cancel false alarm</button>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section data-workspace="emergency" class="section alt" id="emergency" data-index="04" aria-labelledby="emergencyTitle">
+    <section data-workspace="practice" class="section" id="practice" data-index="03" aria-labelledby="practiceTitle"><div class="section-head"><div><p class="eyebrow" data-i18n="practiceEyebrow">Action library</p><h2 id="practiceTitle" data-i18n="practiceTitle">Prepare real actions</h2><p data-i18n="practiceText">Use planning references to write your own tasks. Mark work completed only after doing it outside Everhold.</p></div><a class="button primary" href="#prepare" data-i18n="navPrepare">Responsibilities</a></div><div class="panel action-boundary"><h3>Human decisions come first</h3><p>These references do not activate emergencies, send messages, verify events, grant access or release information. Contact the relevant people or emergency services directly.</p></div><div id="playbookList" class="card-list action-library"></div></section>
+<section data-workspace="emergency" class="section alt" id="emergency" data-index="04" aria-labelledby="emergencyTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="emergencyEyebrow">Emergency</p>
           <h2 id="emergencyTitle" data-i18n="emergencyTitle">Life-critical information, nothing extra</h2>
-          <p data-i18n="emergencyText">Choose only what a first responder or trusted helper needs. Do not include passwords, bank details, exact home-access codes, or secrets.</p>
+          <p data-i18n="emergencyText">Prepare a minimal non-sensitive reference card. Everhold is not a medical record, emergency service or verified identity system.</p>
         </div>
         <div class="section-actions">
           <button class="ghost" id="passportViewToggle" type="button" aria-pressed="false" data-i18n="walletView">Wallet view</button>
@@ -260,7 +224,7 @@
         </div>
       </div>
       <div class="grid two align-start">
-        <form class="panel form" id="passportForm">
+        <form class="panel form" id="passportForm" method="post">
           <label><span data-i18n="passportName">Full name</span><input name="name" autocomplete="name" placeholder="Example name"></label>
           <div class="form-grid">
             <label><span data-i18n="blood">Blood group</span>
@@ -283,12 +247,12 @@
         </form>
         <article class="passport" id="passportCard" aria-label="Emergency Passport preview">
           <div class="passport-top">
-            <img src="assets/img/icon.svg?v=072" alt="" width="42" height="42">
+            <img src="assets/img/icon.svg?v=081" alt="" width="42" height="42">
             <div><strong data-i18n="passportTitle">Everhold Emergency Passport</strong><small data-i18n="passportSubtitle">Show only in an emergency</small></div>
             <span class="passport-version" id="passportVersion">v1</span>
           </div>
           <dl id="passportPreview"></dl>
-          <p class="microcopy" data-i18n="passportWarning">Local browser storage is unencrypted. Use sample details only; this card is not a verified medical record.</p>
+          <p class="microcopy" data-i18n="passportWarning">Unverified planning card. Avoid sensitive information until independent review. Printing produces an unencrypted paper copy.</p>
         </article>
       </div>
     </section>
@@ -298,15 +262,15 @@
         <div>
           <p class="eyebrow" data-i18n="dataEyebrow">Your data</p>
           <h2 id="dataTitle" data-i18n="dataTitle">Export, import, review, delete</h2>
-          <p data-i18n="dataText">Your plan must remain portable and deletable. Exports are readable JSON. Imports are validated before replacing current data.</p>
+          <p data-i18n="dataText">Saved plans use passphrase-based authenticated encryption. Export and restore encrypted vault backups. A lost passphrase cannot be recovered.</p>
         </div>
       </div>
-      <div class="panel data-actions">
-        <button class="primary" id="exportData" type="button" data-i18n="exportJson">Export JSON backup</button>
-        <button class="secondary" id="exportSummary" type="button" data-i18n="exportSummary">Download readable summary</button>
-        <label class="button secondary file-button"><span data-i18n="importJson">Import JSON</span><input id="importData" type="file" accept="application/json,.json"></label>
+      <div class="panel data-actions"><p class="vault-state" id="vaultSaveStatus" role="status" aria-live="polite">Vault locked</p><button class="secondary" id="lockVault" type="button">Lock vault</button><button class="secondary" id="removeLegacy" type="button" hidden>Remove old unencrypted browser records</button>
+        <button class="primary" id="exportData" type="button" data-i18n="exportJson">Export encrypted backup</button>
+        
+        <button class="secondary" id="restoreVault" type="button">Restore encrypted backup</button>
         <button class="ghost" id="undoAction" type="button" disabled data-i18n="undo">Undo</button>
-        <button class="danger" id="deleteData" type="button" data-i18n="deleteData">Delete local plan</button>
+        <button class="danger" id="deleteData" type="button" data-i18n="deleteData">Delete vault</button>
       </div>
       <div class="panel">
         <h3 data-i18n="auditHistory">Audit history</h3>
@@ -327,46 +291,12 @@
   </main>
 
   <footer>
-    <span class="footer-brand"><img src="assets/img/logo-mark.svg?v=072" alt="" width="28" height="28"><strong>Everhold</strong></span>
+    <span class="footer-brand"><img src="assets/img/logo-mark.svg?v=081" alt="" width="28" height="28"><strong>Everhold</strong></span>
     <span data-i18n="footerMission">Hold what matters. Protect who depends on you. Continue with dignity.</span>
-    <span data-i18n="footerLimit">Local planning preview — not legal, medical, financial or emergency advice.</span>
+    <span data-i18n="footerLimit">Local vault candidate — independent review pending; not legal, medical or emergency advice.</span>
   </footer>
 
-  <dialog id="guidedDialog" aria-labelledby="guidedDialogTitle">
-    <form method="dialog" class="dialog-form guided-form" id="guidedForm">
-      <div class="dialog-head">
-        <div><p class="eyebrow">Everhold</p><h2 id="guidedDialogTitle" data-i18n="guidedTitle">Build a useful plan in minutes</h2></div>
-        <button class="ghost compact" value="cancel" formnovalidate data-i18n="close">Close</button>
-      </div>
-      <ol class="stepper" aria-label="Guided plan progress">
-        <li data-step-indicator="0" data-i18n="chooseScenario">Choose your situation</li>
-        <li data-step-indicator="1" data-i18n="scenarioName">Your name or family label</li>
-        <li data-step-indicator="2" data-i18n="reviewScenario">Review suggested plan</li>
-      </ol>
-      <section data-guided-step="0">
-        <h3 data-i18n="chooseScenario">Choose your situation</h3>
-        <div id="scenarioList" class="scenario-grid" role="radiogroup" aria-label="Scenario"></div>
-      </section>
-      <section data-guided-step="1" hidden>
-        <h3 data-i18n="scenarioName">Your name or family label</h3>
-        <label><span data-i18n="scenarioName">Your name or family label</span>
-          <input id="guidedName" name="guidedName" autocomplete="off" placeholder="Example household">
-        </label>
-        <p class="microcopy" data-i18n="scenarioNameHelp">Use a fictional name or household label, never sensitive personal information.</p>
-      </section>
-      <section data-guided-step="2" hidden>
-        <h3 data-i18n="scenarioPreview">Review starter plan before adding</h3>
-        <div id="scenarioPreview" class="scenario-preview"></div>
-      </section>
-      <div class="dialog-actions split">
-        <button class="ghost" id="guidedBack" type="button" data-i18n="back">Back</button>
-        <span class="spacer"></span>
-        <button class="ghost" id="guidedSkip" type="button" data-i18n="skipForNow">Skip for now</button>
-        <button class="primary" id="guidedNext" type="button" data-i18n="continue">Continue</button>
-        <button class="primary" id="guidedConfirm" type="button" hidden data-i18n="confirmAdd">Confirm and add starter plan</button>
-      </div>
-    </form>
-  </dialog>
+  
 
   <dialog id="dependentDialog" aria-labelledby="dependentDialogTitle">
     <form method="dialog" class="dialog-form" id="dependentForm">
@@ -392,13 +322,13 @@
       <label><span data-i18n="name">Name</span><input name="name" required></label>
       <div class="form-grid">
         <label><span data-i18n="role">Role</span><select name="role" id="guardianRole"></select></label>
-        <label><span data-i18n="status">Status</span><select name="status"><option>Invited</option><option>Accepted</option><option>Needs review</option><option>Declined</option><option>Revoked</option><option>Expired</option></select></label>
+        <label><span data-i18n="status">Status</span><select name="status"><option value="Invited">Proposed — not contacted by Everhold</option><option value="Accepted">Consent recorded by me — not verified</option><option>Needs review</option><option>Declined</option><option>Revoked</option><option>Expired</option></select></label>
       </div>
       <div class="form-grid">
         <label><span data-i18n="contact">Contact</span><input name="contact"></label>
         <label><span data-i18n="contactMethod">Contact method</span><select name="contactMethod"><option>Phone</option><option>WhatsApp</option><option>Email</option><option>In person</option><option>Other</option></select></label>
       </div>
-      <label><span data-i18n="scope">Scope — what this guardian may help with</span><textarea name="scope" rows="2"></textarea></label>
+      <p class="microcopy">Record consent only after speaking directly with the person. This record is not independently verified and grants no access.</p><label><span data-i18n="scope">Scope — what this guardian may help with</span><textarea name="scope" rows="2"></textarea></label>
       <label><span data-i18n="assignedDependents">Assigned dependents</span><input name="assignedDependents" placeholder="Child, Parent"></label>
       <div class="form-grid">
         <label><span data-i18n="disclosureStage">Highest disclosure stage</span>
@@ -448,6 +378,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="languageDialog" class="language-dialog" aria-labelledby="languageTitle"><div class="language-header"><div><h2 id="languageTitle" data-i18n="languageTitle">Choose your language</h2><p data-i18n="languageHelp">32 language choices. Search by native name. Additional language packs cover navigation, common controls and key form labels; untranslated guidance remains in English.</p></div><form method="dialog"><button class="ghost compact" aria-label="Close language picker" type="submit">×</button></form></div><label><span data-i18n="languageSearch">Search languages</span><input type="search" id="languageSearch" autocomplete="off" placeholder="English, 日本語, العربية…"></label><div id="languageList" class="language-grid"></div><label class="system-option"><input type="checkbox" id="systemTheme"><span data-i18n="themeSystem">System</span></label><p id="languageEmpty" hidden role="status">No matching language.</p></dialog>
-<script type="module" src="assets/js/app.js?v=072"></script>
+<dialog id="vaultDialog" class="vault-dialog" aria-labelledby="vaultTitle"><form id="vaultForm" method="dialog"><div class="vault-dialog-head"><div><p class="eyebrow">EVERHOLD · PRIVATE WORKSPACE</p><h2 id="vaultTitle">Open your local vault</h2></div><button class="ghost compact" id="closeVault" type="button" aria-label="Close vault dialog">×</button></div><p id="vaultDescription">Create an encrypted local plan on this device.</p><p class="vault-warning">Independent security review is pending. Do not store sensitive personal, medical, financial, identity or access information. A lost passphrase cannot be recovered.</p><label for="vaultPassphrase">Vault passphrase</label><input id="vaultPassphrase" type="password" minlength="14" maxlength="1024" autocomplete="current-password" required><label id="vaultConfirmLabel" for="vaultConfirm">Repeat passphrase</label><input id="vaultConfirm" type="password" minlength="14" maxlength="1024" autocomplete="new-password"><div id="legacyNotice" hidden><p>Older unencrypted records are present. They are not automatically imported or deleted.</p><label class="legacy-choice"><input id="migrateLegacy" type="checkbox"> Migrate previous non-sensitive records only; review every detail and all consent records. Older copies remain unencrypted until explicitly removed.</label></div><label class="vault-restore">Restore encrypted backup (optional)<input id="vaultRestoreFile" type="file" accept=".json,application/json"></label><p class="microcopy">A backup requires its original passphrase. Restoring over an existing vault requires confirmation.</p><p id="vaultMessage" role="status" aria-live="polite"></p><button class="primary" id="vaultSubmit" type="submit">Open vault</button><a href="docs/overview.html">Learn about Everhold and its limits</a></form></dialog>
+<script type="module" src="assets/js/app.js?v=081"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@ test('index exposes accessible landmarks, dialogs, live regions, and labels', as
   const html = await read('index.html');
   for (const phrase of [
     'class="skip-link"','<main id="app"','aria-label="Primary"','aria-live="polite"',
-    'role="radiogroup"','id="guidedDialog"','id="dependentDialog"','id="guardianDialog"',
+    'id="vaultDialog"','id="vaultPassphrase"','id="dependentDialog"','id="guardianDialog"',
     'id="responsibilityDialog"','aria-pressed="false"'
   ]) assert.match(html, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   const inputs = [...html.matchAll(/<(?:input|select|textarea)\b[^>]*>/g)].map(match => match[0]);

@@ -27,12 +27,28 @@ jobs:
         run: |
           git init --object-format=sha256 .
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --depth=1 origin main
-          git checkout -B main FETCH_HEAD
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify typed public application
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm run build
+          git diff --exit-code -- assets/js/vault.js
+          npm test
+      - name: Assemble public application only
+        run: |
+          mkdir -p public/docs
+          cp index.html manifest.webmanifest service-worker.js public/
+          cp -r assets public/
+          cp docs/overview.html docs/roadmap.html docs/continuum-protocol.html public/docs/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: public
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

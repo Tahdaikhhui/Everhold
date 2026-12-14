@@ -24,6 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build strict TypeScript modules
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm run build
+          git diff --exit-code -- assets/js/vault.js
       - name: Validate JavaScript syntax
         run: |
           for file in assets/js/*.js src/*.mjs service-worker.js tests/*.mjs; do

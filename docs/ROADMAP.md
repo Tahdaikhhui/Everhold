@@ -1,12 +1,14 @@
 # Everhold Roadmap
 
+> **v0.8.0 Sanctuary local vault candidate:** New plan records and exported backups are encrypted in the browser using AES-256-GCM and a passphrase-derived PBKDF2-SHA256 key (600,000 iterations). The passphrase is not transmitted to a server and cannot be recovered by Everhold. An unlocked browser, compromised device, malicious software update, weak passphrase or access to printed material can still expose information. Older plaintext records are not silently imported or removed. No accounts, verified guardian collaboration, notifications or live activation are provided. Prior example insertion and simulation controls are removed. Independent security review is outstanding: do not store sensitive personal, medical, financial, identity or access information.
+
 This roadmap is directional, not a promise of dates. One rule governs every
 phase: **no phase may invite real sensitive data until the security, privacy,
 legal, and accessibility gates for that phase are met** (see
 [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), and
 [LEGAL_READINESS.md](LEGAL_READINESS.md)).
 
-## Now — v0.2.0 local-first demo
+## Historical baseline — v0.2.0 local-first preview
 
 A richer GitHub Pages demonstration of the Human Continuity model, still
 browser-only with fictional data:

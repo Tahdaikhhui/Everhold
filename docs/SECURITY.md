@@ -1,5 +1,7 @@
 # Security Model
 
+> **v0.8.0 Sanctuary local vault candidate:** New plan records and exported backups are encrypted in the browser using AES-256-GCM and a passphrase-derived PBKDF2-SHA256 key (600,000 iterations). The passphrase is not transmitted to a server and cannot be recovered by Everhold. An unlocked browser, compromised device, malicious software update, weak passphrase or access to printed material can still expose information. Older plaintext records are not silently imported or removed. No accounts, verified guardian collaboration, notifications or live activation are provided. Prior example insertion and simulation controls are removed. Independent security review is outstanding: do not store sensitive personal, medical, financial, identity or access information.
+
 Everhold protects families during vulnerable moments; security is a core
 product feature, not a compliance afterthought. This document describes the
 threats the project designs against and the controls a production version
@@ -7,7 +9,7 @@ requires. For reporting vulnerabilities and supported versions, see
 [../SECURITY.md](../SECURITY.md). A fuller analysis lives in
 [THREAT_MODEL.md](THREAT_MODEL.md).
 
-## The demo's security posture, honestly
+## Historical pre-v0.8 security posture
 
 The v0.2.0 demo is a static, local-first web app. It has no accounts, backend,
 notifications, or encryption; data sits unencrypted in browser local storage
