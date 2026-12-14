@@ -79,3 +79,7 @@ enforce them server-side with the safeguards in
 ## Go service candidate (not deployed)
 
 A separate strongly typed service in [backend/](../backend/README.md) implements account-isolated encrypted vault storage and RFC 7662 token introspection. The browser remains a local-first client; there is no network synchronization or configured provider. The initial single-node Linux file adapter uses random revisions, atomic replacement and exclusive ownership of its volume. PostgreSQL and identity integration remain deployment gates, not completed features. This component intentionally excludes guardian access and emergency activation.
+
+## Foundation v0.8.1: TypeScript + Go + PostgreSQL
+
+The browser's vault encryption module is authored in strict TypeScript. The Pages workflow compiles it and runs tests before publishing the static artifact. Other UI modules remain JavaScript while migration proceeds. Go now exposes a storage interface implemented by the existing single-node file adapter and a PostgreSQL adapter using pgx. The PostgreSQL migration forces owner-scoped RLS; the service authenticates each request and uses transaction-local owner context, parameterized SQL and random revision checks. Database configuration must use verified TLS and a dedicated minimally privileged runtime role. The CI workflow provisions a disposable PostgreSQL 17 database and tests isolation and concurrent updates. Neither the database nor the Go service is hosted by GitHub Pages; public browsing remains device-local. No live account, sync or guardian access is claimed.

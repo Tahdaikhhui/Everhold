@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.1 — Foundation
+- Strict TypeScript vault module compiled and verified before GitHub Pages publication.
+- Go PostgreSQL adapter with forced row-level security, transaction-local owner context and conditional updates. Disposable PostgreSQL integration testing in CI; no production database provisioned.
+- Fix SHA-256 checkout for backend workflow. Retain local-only Sanctuary interface and independent-review warning.
+
+
 ## v0.8.0 — Sanctuary local workspace candidate
 - Add a compiled Go backend candidate with external identity introspection, owner-isolated encrypted envelopes, optimistic concurrency and a dedicated backend validation workflow. Not deployed or connected to the browser.
 - Passphrase-derived AES-GCM encrypted local plan storage, explicit lock, encrypted backups and restore. Legacy plaintext remains separate unless explicitly migrated or removed.

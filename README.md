@@ -15,7 +15,7 @@
 [![Everhold CI](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml)
 [![GitHub Pages](https://github.com/Tahdaikhhui/Everhold/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/pages.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-385bad)](LICENSE)
-[![Release: 0.7.2](https://img.shields.io/badge/Version-0.8.0-17665b)](CHANGELOG.md)
+[![Release: 0.7.2](https://img.shields.io/badge/Version-0.8.1-17665b)](CHANGELOG.md)
 
 </div>
 
@@ -42,7 +42,7 @@ Not another password manager. Not a surveillance system. Not a promise that tech
 [**Open Everhold in your browser →**](https://tahdaikhhui.github.io/Everhold/)
 
 > [!IMPORTANT]
-> **Current release: v0.8.0 — Sanctuary | Local encrypted workspace candidate.** Use non-sensitive planning information only. New plan data and backups use local passphrase encryption. The application has no accounts, verified guardian consent or live notifications. Independent security review is pending. This is not a production emergency service or a place to store real sensitive information.
+> **Current release: v0.8.1 — Sanctuary | Local encrypted workspace candidate.** Use non-sensitive planning information only. New plan data and backups use local passphrase encryption. The application has no accounts, verified guardian consent or live notifications. Independent security review is pending. This is not a production emergency service or a place to store real sensitive information.
 
 | Workspace | What you can explore today |
 | :--- | :--- |
@@ -120,6 +120,8 @@ The application uses HTML, CSS, JavaScript modules, browser storage and a servic
 ```bash
 git clone https://github.com/Tahdaikhhui/Everhold.git
 cd Everhold
+npm install
+npm run build
 npm start
 ```
 
@@ -135,7 +137,7 @@ The GitHub CI workflow also exercises Chromium browser interactions using Playwr
 
 ## Typed backend foundation
 
-The repository now includes a separately compiled **Go service candidate** for authenticated, account-isolated encrypted vault storage. It uses external OAuth token introspection, bounded requests, revision-checked writes and a single-node private storage adapter. It is not deployed, has no configured identity provider, and is not connected to the browser application. It does not yet provide verified guardian collaboration or notifications.
+The repository now includes a separately compiled **Go service candidate** with a PostgreSQL adapter, forced row-level security, external token introspection, bounded requests and revision-checked writes. The browser vault module is migrated to strict TypeScript and compiled into JavaScript for GitHub Pages. A single-node private file adapter remains available for development. It is not deployed, has no configured identity provider, and is not connected to the browser application. It does not yet provide verified guardian collaboration or notifications.
 
 [Explore the Go backend, configuration and test instructions](backend/README.md).
 

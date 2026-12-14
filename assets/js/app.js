@@ -3,10 +3,10 @@ import {
   computeReadiness, createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, upsertRecord, resolveWorkspace
-} from './core.js?v=080';
-import { locales, translate } from './locales.js?v=080';
-import {languages,normalizeLanguage} from './languages.js?v=080';
-import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=080';
+} from './core.js?v=081';
+import { locales, translate } from './locales.js?v=081';
+import {languages,normalizeLanguage} from './languages.js?v=081';
+import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=081';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';

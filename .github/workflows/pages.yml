@@ -29,6 +29,15 @@ jobs:
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth=1 origin main
           git checkout -B main FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify typed public application
+        run: |
+          npm install --ignore-scripts --no-package-lock
+          npm run typecheck
+          npm run build
+          npm test
       - name: Assemble public application only
         run: |
           mkdir -p public/docs

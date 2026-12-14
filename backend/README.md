@@ -9,10 +9,12 @@ activation, notification delivery or sensitive-data authorization is provided.
 ## Build and verify
 
 Use a supported Go 1.26 or newer toolchain (the module retains Go 1.23 language
-compatibility). There are no external Go dependencies.
+compatibility). The PostgreSQL adapter uses the pinned pgx v5.13.0 driver. Run go mod tidy and go mod verify before building.
 
 ```sh
 cd backend
+go mod tidy
+go mod verify
 go vet ./...
 go test -race ./...
 go build -trimpath ./cmd/everholdd
@@ -20,8 +22,7 @@ go build -trimpath ./cmd/everholdd
 
 ## Configure a private staging service
 
-The binary refuses to start without an HTTPS OAuth 2.0 token introspection
-provider and a private absolute data directory (mode 0700). Configure these
+The binary refuses to start without an HTTPS OAuth 2.0 token introspection provider and an explicit storage mode. PostgreSQL is the intended service adapter; file mode remains a single-node option. Configure these
 environment variables via your deployment secret manager, not in Git:
 
 | Variable | Purpose |
@@ -31,7 +32,9 @@ environment variables via your deployment secret manager, not in Git:
 | EVERHOLD_AUDIENCE | Exact API audience |
 | EVERHOLD_INTROSPECTION_CLIENT_ID | Confidential introspection client ID |
 | EVERHOLD_INTROSPECTION_CLIENT_SECRET | Confidential client credential |
-| EVERHOLD_DATA_DIR | Dedicated private data directory, absolute path |
+| EVERHOLD_STORAGE | Explicit postgres or file |
+| EVERHOLD_DATABASE_URL | Dedicated PostgreSQL runtime-role DSN, sslmode=verify-full required |
+| EVERHOLD_DATA_DIR | Dedicated private data directory, absolute path, file mode only |
 
 The configured identity provider must return active, iss, sub, aud, exp,
 token_type=Bearer and scopes, with optional nbf. Only verified subject + issuer
@@ -44,6 +47,22 @@ local volume. It binds only to 127.0.0.1:8081. Configure an HTTPS reverse proxy
 with request-size, connection and rate limits, trusted network controls, and
 no token/body logging before even private staging. Do not expose this endpoint
 directly or configure a public registration flow before review.
+
+## PostgreSQL storage
+
+Provision a dedicated database and a minimally privileged LOGIN role named
+everhold_runtime (no superuser, bypass RLS, role creation, database creation
+or membership in the schema owner's role). Supply its password via a secret
+manager. Apply migrations/001_vaults.sql once using a different migration owner.
+The migration creates a private schema with forced RLS and explicit CRUD grants.
+Set EVERHOLD_STORAGE=postgres and a DSN with verified TLS. The API refuses an
+unsafe runtime role, missing schema or disabled row security. The API selects
+the owner from verified identity claims; transaction-local RLS adds defense in
+depth but is not a replacement for authentication.
+
+CI provisions a disposable PostgreSQL 17 database with test-only credentials.
+No real production database, account or user data is used. The Go service is
+not deployed through GitHub Pages.
 
 ## API contract
 
@@ -76,9 +95,7 @@ the service. File deletion is not forensic erasure or removal of backups.
 - Select and provision a dedicated identity provider, secure account creation,
   passkey/recovery policies and operational session revocation. Verify the
   real provider integration with non-sensitive staging data.
-- Replace the single-node adapter with an independently reviewed PostgreSQL
-  storage implementation for multi-instance deployment; test concurrency,
-  backup/restore, retention and disaster recovery.
+- Provision and independently review the dedicated PostgreSQL deployment, backup/restore, retention and disaster recovery; CI tests the new PostgreSQL adapter against a temporary database.
 - Build a reviewed browser authentication and synchronization flow; never
   expose confidential introspection credentials to the client.
 - Add explicit verified guardian consent, revocation, scoped authorization and
