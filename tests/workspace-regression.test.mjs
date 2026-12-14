@@ -10,7 +10,7 @@ test('blank form IDs never overwrite existing records or generated IDs',()=>{
  assert.equal(records.length,2);assert.equal(records[0].name,'Updated');
 });
 test('workspace hash allowlist and skip link',()=>{
- for(const id of ['dashboard','prepare','protect','practice','emergency','data']) assert.equal(resolveWorkspace('#'+id),id);
+ for(const id of ['dashboard','guide','prepare','protect','practice','emergency','data']) assert.equal(resolveWorkspace('#'+id),id);
  assert.equal(resolveWorkspace('#app','practice'),'practice');assert.equal(resolveWorkspace('#unknown'),'dashboard');
 });
 test('guardian maximum disclosure is enforced at every activation stage',()=>{
@@ -33,7 +33,7 @@ test('responsibilities require distinct accepted owner and backup',()=>{
 test('workspace sections and offline cache are explicitly scoped',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
  const sw=await readFile(new URL('../service-worker.js',import.meta.url),'utf8');
- for(const id of ['dashboard','prepare','protect','practice','emergency','data'])assert.ok(html.includes('data-workspace="'+id+'"'));
+ for(const id of ['dashboard','guide','prepare','protect','practice','emergency','data'])assert.ok(html.includes('data-workspace="'+id+'"'));
  assert.match(html,/<progress[^>]+id="readinessBar"/);
  assert.match(sw,/shellUrls\.has/);assert.doesNotMatch(sw,/cache\.put/);
 });

@@ -385,7 +385,7 @@ export function upsertRecord(records, data, makeId = uid) {
 }
 /** Only known workspace hashes are routable; the skip link does not change the view. */
 export function resolveWorkspace(hash, current = 'dashboard') {
-  const known = ['dashboard','prepare','protect','practice','emergency','data'];
+  const known = ['dashboard','guide','prepare','protect','practice','emergency','data'];
   if (hash === '#app') return known.includes(current) ? current : 'dashboard';
   const candidate = String(hash || '').replace(/^#/, '');
   return known.includes(candidate) ? candidate : 'dashboard';

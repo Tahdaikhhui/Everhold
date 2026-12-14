@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.0 — Daybreak light identity
+- Replaced dark appearance with warm ivory, white, evergreen and botanical accents across all workspaces, dialogs and PWA branding.
+- Refined serif headlines, readable text, icon-led responsive navigation, form and card contrast.
+- Added bilingual mission, detailed Start here workspace, seven practical steps, and linked example scenario.
+- Retained demo limits, data schema and continuity logic; added design and guide routing checks, refreshed offline cache.
+
+
 ## v0.5.1 — Focused workspaces and reliability
 - Dedicated hash-routed workspaces, back navigation and keyboard heading focus.
 - Fix blank record IDs and stage ceiling checks; require accepted owners and backups.

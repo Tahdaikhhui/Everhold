@@ -609,11 +609,12 @@ $('passportViewToggle').addEventListener('click', event => {
   event.currentTarget.setAttribute('aria-pressed',String(wallet));
 });
 
-/* Everhold's signature appearance is completely dark. */
+/* The light identity is consistent across all workspaces. */
 function applyTheme() {
-  document.body.classList.add('dark');
-  state.settings.theme = 'dark';
-  writeStorage('everhold-theme','dark');
+  document.body.classList.remove('dark');
+  document.body.classList.add('light');
+  state.settings.theme = 'light';
+  writeStorage('everhold-theme','light');
 }
 $('languageToggle').addEventListener('click', () => {
   language = language === 'en' ? 'bn' : 'en';
@@ -677,6 +678,7 @@ function updateNavigationLocation() {
   document.body.dataset.workspace = workspace;
   document.querySelectorAll('[data-workspace]').forEach(section => { section.hidden = section.dataset.workspace !== workspace; });
   $('workspaceBack').hidden = workspace === 'dashboard';
+  $('workspaceDemo').hidden = workspace === 'dashboard';
   const links = [...document.querySelectorAll('.topnav a')];
   const active = links.find(link => link.getAttribute('href') === '#'+workspace) || links[0];
   links.forEach(link => {

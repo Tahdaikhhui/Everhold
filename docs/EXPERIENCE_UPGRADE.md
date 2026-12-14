@@ -17,3 +17,6 @@ Full tests, browser and accessibility checks, offline update checks, no regressi
 
 ## Phase II implementation
 Focused hash workspaces preserve existing anchors and schema v2. Fixed blank record IDs, escaped record IDs in dynamic HTML attributes, tightened disclosure ceilings and accepted ownership/backup checks. Added explicit demo replacement and removal confirmations, local consent wording, storage failure handling and a shell-only service worker. Regression tests cover these core invariants. The public demo still has no real identity, cryptographic enforcement or external notifications. Remaining: full bilingual dynamic content, browser QA, relationship IDs migration, robust storage recovery and independent security/legal review.
+
+## Phase III: Daybreak light experience
+Replaces the dark signature identity with an editorial, warm light system. Adds a bilingual introduction and first-use guide as a dedicated routed workspace, icon-led navigation and persistent demo scope messaging. No data schema changes. Browser, assistive technology and independent security testing remain outstanding.
