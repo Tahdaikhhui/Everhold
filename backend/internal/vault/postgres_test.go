@@ -3,12 +3,15 @@ package vault
 import(
  "context"
  "encoding/base64"
+ "encoding/json"
  "errors"
  "os"
  "strings"
  "sync"
  "testing"
  "time"
+
+ "github.com/jackc/pgx/v5/pgconn"
 )
 func TestPostgresIntegration(t *testing.T){
  dsn:=os.Getenv("EVERHOLD_TEST_DATABASE_URL")
@@ -29,7 +32,8 @@ func TestPostgresIntegration(t *testing.T){
  if _,e=tx.Exec(ctx,"SELECT set_config('everhold.owner',$1,true)",b);e!=nil{t.Fatal(e)}
  if e=tx.QueryRow(ctx,"SELECT count(*) FROM everhold.vaults").Scan(&count);e!=nil||count!=0{t.Fatal("RLS leaked other owner")}
  if tag,e:=tx.Exec(ctx,"UPDATE everhold.vaults SET revision=$1 WHERE owner_id=$2",first.Revision,a);e!=nil||tag.RowsAffected()!=0{t.Fatal("RLS allowed cross-owner update")}
- if _,e=tx.Exec(ctx,"INSERT INTO everhold.vaults(owner_id,revision,envelope) VALUES($1,$2,\'{\"format\":\"everhold-local-vault-v1\"}\'::jsonb)",strings.Repeat("c",64),first.Revision);e==nil{t.Fatal("RLS allowed cross-owner insert")}
+ raw,e:=json.Marshal(env);if e!=nil{t.Fatal(e)}
+ if _,e=tx.Exec(ctx,"INSERT INTO everhold.vaults(owner_id,revision,envelope) VALUES($1,$2,$3::jsonb)",strings.Repeat("c",64),first.Revision,string(raw));e==nil{t.Fatal("RLS allowed cross-owner insert")}else{var denied *pgconn.PgError;if !errors.As(e,&denied)||denied.Code!="42501"{t.Fatalf("expected RLS denial, got %v",e)}}
  _=tx.Rollback(ctx)
  var wg sync.WaitGroup;errs:=make(chan error,2)
  for i:=0;i<2;i++{wg.Add(1);go func(){defer wg.Done();_,e:=p.Put(a,first.Revision,env);errs<-e}()}
