@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.1 — Focused workspaces and reliability
+- Dedicated hash-routed workspaces, back navigation and keyboard heading focus.
+- Fix blank record IDs and stage ceiling checks; require accepted owners and backups.
+- Confirm demo replacement, removal and guardian consent/revocation actions.
+- Localize readiness checks and status labels; add storage failure notices and native completion meter.
+- Limit offline cache to public app shell; preserve it when deleting plan data.
+- Add regression tests. Browser, complete localization and independent security review remain outstanding.
+
+
 ## v0.5.0 — Harbor experience (proposed)
 - New held-thread logo, slate and seafoam design tokens, clearer cards and forms.
 - Responsive navigation stays available on phones and tablets; location indicator follows hash navigation.

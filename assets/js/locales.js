@@ -151,3 +151,56 @@ export const locales = {
 export function translate(language, key) {
   return locales[language]?.[key] || locales.en[key] || key;
 }
+
+Object.assign(locales.en, {
+  "backToOverview": "← Back to overview",
+  "planCompletion": "Plan completion",
+  "confirmRemove": "Remove this item? You can undo the change in Your data.",
+  "confirmConsent": "Has this fictional guardian explicitly agreed to the recorded role? This does not send an invitation.",
+  "confirmRevoke": "Revoke this fictional guardian's role?",
+  "nameRequired": "Enter a non-empty name or title.",
+  "confirmDemoReplace": "Replace the current local plan with the fictional example? Export a backup first if needed.",
+  "deletedNotice": "Browser plan deleted. Undo is available until reload.",
+  "storageDeleteFailed": "The browser could not confirm deletion. Check browser storage settings.",
+  "backupExported": "Backup exported.",
+  "planReadyNext": "Core plan complete. Practice a simulation and review the plan.",
+  "check_dependent": "Record at least one dependent or responsibility area",
+  "check_coordinator": "Record consent from the emergency coordinator",
+  "check_guardians": "Record two accepted guardian roles",
+  "check_responsibilities": "Assign at least three responsibilities",
+  "check_backups": "Assign accepted owners and distinct accepted backups",
+  "check_passport": "Complete the fictional Emergency Passport",
+  "check_review": "Export or review your plan",
+  "statusReady": "Ready",
+  "statusOwner": "Missing accepted owner",
+  "statusBackup": "Missing accepted backup",
+  "statusStale": "Review overdue",
+  "statusBlocked": "Blocked",
+  "statusCompleted": "Completed"
+});
+Object.assign(locales.bn, {
+  "backToOverview": "← সারসংক্ষেপে ফিরে যান",
+  "planCompletion": "পরিকল্পনার পূর্ণতা",
+  "confirmRemove": "এই তথ্য সরাবেন? আপনার তথ্য বিভাগে পরিবর্তন ফিরিয়ে নিতে পারবেন।",
+  "confirmConsent": "এই কাল্পনিক অভিভাবক কি নির্ধারিত ভূমিকায় সম্মতি দিয়েছেন? কোনো আমন্ত্রণ পাঠানো হবে না।",
+  "confirmRevoke": "এই কাল্পনিক অভিভাবকের ভূমিকা বাতিল করবেন?",
+  "nameRequired": "একটি নাম বা শিরোনাম লিখুন।",
+  "confirmDemoReplace": "বর্তমান স্থানীয় পরিকল্পনার বদলে কাল্পনিক উদাহরণ ব্যবহার করবেন? প্রয়োজনে আগে ব্যাকআপ নিন।",
+  "deletedNotice": "ব্রাউজারের পরিকল্পনা মুছে ফেলা হয়েছে। পৃষ্ঠা পুনরায় লোড করার আগে ফিরিয়ে নিতে পারবেন।",
+  "storageDeleteFailed": "তথ্য মুছে ফেলা নিশ্চিত হয়নি। ব্রাউজারের সেটিংস দেখুন।",
+  "backupExported": "ব্যাকআপ রপ্তানি হয়েছে।",
+  "planReadyNext": "মূল পরিকল্পনা সম্পন্ন। অনুশীলন ও পর্যালোচনা করুন।",
+  "check_dependent": "অন্তত একজন নির্ভরশীল বা একটি দায়িত্বের ক্ষেত্র যোগ করুন",
+  "check_coordinator": "জরুরি সমন্বয়কারীর সম্মতি নথিভুক্ত করুন",
+  "check_guardians": "দুজন সম্মত অভিভাবকের ভূমিকা নথিভুক্ত করুন",
+  "check_responsibilities": "অন্তত তিনটি দায়িত্ব নির্ধারণ করুন",
+  "check_backups": "সম্মত দায়িত্বপ্রাপ্ত এবং পৃথক সম্মত বিকল্প নির্ধারণ করুন",
+  "check_passport": "কাল্পনিক জরুরি পাসপোর্ট সম্পন্ন করুন",
+  "check_review": "পরিকল্পনা রপ্তানি বা পর্যালোচনা করুন",
+  "statusReady": "প্রস্তুত",
+  "statusOwner": "সম্মত দায়িত্বপ্রাপ্ত নেই",
+  "statusBackup": "সম্মত বিকল্প নেই",
+  "statusStale": "পর্যালোচনার সময় পেরিয়েছে",
+  "statusBlocked": "বাধাগ্রস্ত",
+  "statusCompleted": "সম্পন্ন"
+});

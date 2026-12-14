@@ -33,7 +33,9 @@
   </header>
 
   <main id="app" tabindex="-1">
-    <section class="hero" id="dashboard" aria-labelledby="heroTitle">
+    <p id="storageNotice" class="storage-notice" role="status" hidden></p>
+    <div id="workspaceBack" class="workspace-back" hidden><a href="#dashboard" class="button ghost" data-i18n="backToOverview">← Back to overview</a></div>
+    <section data-workspace="dashboard" class="hero" id="dashboard" aria-labelledby="heroTitle">
       <svg class="continuity-symbols hero-symbols" aria-hidden="true" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
         <g fill="none" stroke="currentColor" stroke-width="1">
           <circle cx="930" cy="330" r="250"/><circle cx="930" cy="330" r="178"/>
@@ -72,7 +74,7 @@
           </div>
           <div class="ring" id="readinessRing" role="img" aria-label="Readiness 0 percent"><span id="readinessRingText">0%</span></div>
         </div>
-        <div class="progress" aria-hidden="true"><span id="readinessBar"></span></div>
+        <progress class="progress" id="readinessBar" max="100" value="0" aria-label="Plan completion"></progress>
         <div class="next-action">
           <strong data-i18n="nextBestAction">Next best action</strong>
           <p id="nextActionText">Add your first dependent.</p>
@@ -84,14 +86,14 @@
       </div>
     </section>
 
-    <section class="stats" aria-label="Plan summary">
+    <section data-workspace="dashboard" class="stats" aria-label="Plan summary">
       <article><strong id="statDependents">0</strong><span data-i18n="statDependents">Dependents</span></article>
       <article><strong id="statGuardians">0</strong><span data-i18n="statGuardians">Accepted guardians</span></article>
       <article><strong id="statResponsibilities">0</strong><span data-i18n="statResponsibilities">Responsibilities</span></article>
       <article><strong id="statPlaybooks">9</strong><span data-i18n="statPlaybooks">Playbooks</span></article>
     </section>
 
-    <section class="section modes" data-index="00" aria-labelledby="modesTitle">
+    <section data-workspace="dashboard" class="section modes" data-index="00" aria-labelledby="modesTitle">
       <div class="section-head compact-head">
         <div>
           <p class="eyebrow">Everhold</p>
@@ -118,7 +120,7 @@
       </div>
     </section>
 
-    <section class="section" id="prepare" data-index="01" aria-labelledby="prepareTitle">
+    <section data-workspace="prepare" class="section" id="prepare" data-index="01" aria-labelledby="prepareTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="prepareEyebrow">Prepare</p>
@@ -177,7 +179,7 @@
       </div>
     </section>
 
-    <section class="section alt" id="protect" data-index="02" aria-labelledby="protectTitle">
+    <section data-workspace="protect" class="section alt" id="protect" data-index="02" aria-labelledby="protectTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="protectEyebrow">Protect</p>
@@ -195,7 +197,7 @@
       </div>
     </section>
 
-    <section class="section" id="practice" data-index="03" aria-labelledby="practiceTitle">
+    <section data-workspace="practice" class="section" id="practice" data-index="03" aria-labelledby="practiceTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="practiceEyebrow">Practice</p>
@@ -232,7 +234,7 @@
       </div>
     </section>
 
-    <section class="section alt" id="emergency" data-index="04" aria-labelledby="emergencyTitle">
+    <section data-workspace="emergency" class="section alt" id="emergency" data-index="04" aria-labelledby="emergencyTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="emergencyEyebrow">Emergency</p>
@@ -278,7 +280,7 @@
       </div>
     </section>
 
-    <section class="section" id="data" data-index="05" aria-labelledby="dataTitle">
+    <section data-workspace="data" class="section" id="data" data-index="05" aria-labelledby="dataTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="dataEyebrow">Your data</p>
@@ -299,7 +301,7 @@
       </div>
     </section>
 
-    <section class="section cta" data-index="06" aria-labelledby="buildTitle">
+    <section data-workspace="dashboard" class="section cta" data-index="06" aria-labelledby="buildTitle">
       <p class="eyebrow">Everhold</p>
       <h2 id="buildTitle" data-i18n="buildTitle">One open protocol for human continuity.</h2>
       <p data-i18n="buildText">Contribute country packs, review security, improve accessibility, or help translate Everhold for your community.</p>

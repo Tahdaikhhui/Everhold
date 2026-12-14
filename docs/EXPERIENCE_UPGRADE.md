@@ -14,3 +14,6 @@ Improve the existing local-first Human Continuity demonstration without changing
 4. Independently review threat model, data minimization, legal and accessibility gates; design guardian consent, revocation, recovery, encryption and abuse resistance before real-data pilots. No real notifications or sensitive data in the public demo.
 ## Release gate
 Full tests, browser and accessibility checks, offline update checks, no regressions to schema or activation; review before merge. Production data remains prohibited until security and legal gates are independently met.
+
+## Phase II implementation
+Focused hash workspaces preserve existing anchors and schema v2. Fixed blank record IDs, escaped record IDs in dynamic HTML attributes, tightened disclosure ceilings and accepted ownership/backup checks. Added explicit demo replacement and removal confirmations, local consent wording, storage failure handling and a shell-only service worker. Regression tests cover these core invariants. The public demo still has no real identity, cryptographic enforcement or external notifications. Remaining: full bilingual dynamic content, browser QA, relationship IDs migration, robust storage recovery and independent security/legal review.
