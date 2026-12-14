@@ -23,7 +23,7 @@ test('persistent navigation, honest completion language and offline revision', a
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /@media print/);
   assert.match(js, /updateNavigationLocation/);
-  assert.match(sw, /everhold-v11/);
+  assert.match(sw, /everhold-v12/);
   assert.equal(JSON.parse(manifest).theme_color,'#f5f5ef');
 });
 
