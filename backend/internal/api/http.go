@@ -13,8 +13,8 @@ import(
  "github.com/Tahdaikhhui/Everhold/backend/internal/vault"
 )
 var etagPattern=regexp.MustCompile(`^"[a-f0-9]{32}"$`)
-type API struct{store *vault.Store;verifier auth.Verifier;slots chan struct{}}
-func New(store *vault.Store,verifier auth.Verifier)*API{return &API{store:store,verifier:verifier,slots:make(chan struct{},32)}}
+type API struct{store vault.Repository;verifier auth.Verifier;slots chan struct{}}
+func New(store vault.Repository,verifier auth.Verifier)*API{return &API{store:store,verifier:verifier,slots:make(chan struct{},32)}}
 func send(w http.ResponseWriter,status int,body any){w.Header().Set("Content-Type","application/json");w.WriteHeader(status);if body!=nil{_ = json.NewEncoder(w).Encode(body)}}
 func fail(w http.ResponseWriter,status int,code string){send(w,status,map[string]string{"error":code})}
 func(a *API)ServeHTTP(w http.ResponseWriter,r *http.Request){
