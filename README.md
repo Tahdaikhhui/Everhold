@@ -30,7 +30,7 @@ Everhold is an open-source initiative to make continuity planning more accessibl
 | Responsibilities | Organize dependents, dated responsibilities, priorities, recurring tasks, calendar, owners, backups and interactive checklists |
 | Guardian Circle | Record trusted helpers, intended scope and self-reported consent |
 | Action library | Prepare real responsibilities without simulated activation |
-| Planning card | Create a minimal printable reference |
+| Planning card | Create a non-sensitive printable reference without dedicated medical/contact fields |
 | Personal workspace | Track actual task completion, due dates and reviews; lock, restore or delete your plan |
 
 Responsive interface · Light and dark appearance · 32 language choices (partial localization) · Offline-capable application shell.

@@ -228,30 +228,17 @@
       </div>
       <div class="grid two align-start">
         <form class="panel form" id="passportForm" method="post">
-          <label><span data-i18n="passportName">Full name</span><input name="name" autocomplete="name" placeholder="Example name"></label>
-          <div class="form-grid">
-            <label><span data-i18n="blood">Blood group</span>
-              <select name="blood"><option value="" data-i18n="select">Select</option><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
-            </label>
-            <label><span data-i18n="preferredLanguage">Preferred language</span><input name="language" placeholder="English / বাংলা"></label>
-          </div>
-          <label><span data-i18n="allergies">Allergies</span><textarea name="allergies" rows="2"></textarea></label>
-          <label><span data-i18n="medicine">Important medicine</span><textarea name="medicine" rows="2"></textarea></label>
-          <label><span data-i18n="conditions">Conditions to disclose</span><textarea name="conditions" rows="2"></textarea></label>
-          <div class="form-grid">
-            <label><span data-i18n="communicationNeeds">Communication needs</span><input name="communicationNeeds"></label>
-            <label><span data-i18n="mobilityNeeds">Mobility needs</span><input name="mobilityNeeds"></label>
-          </div>
-          <label><span data-i18n="emergencyContact">Emergency contact</span><input name="contact" autocomplete="tel"></label>
-          <label><span data-i18n="coordinator">Guardian coordinator</span><input name="coordinator"></label>
-          <label><span data-i18n="passportInstructions">Important instructions</span><textarea name="instructions" rows="3"></textarea></label>
-          <label><span data-i18n="reviewDate">Review date</span><input name="reviewDate" type="date"></label>
-          <button class="primary" type="submit" data-i18n="savePassport">Save Emergency Passport</button>
-        </form>
+<p class="microcopy" data-i18n="cardSafeHelp">Use a non-identifying role label and general instructions only. Medical, identity and contact fields are not collected by this card.</p>
+<label><span data-i18n="cardRole">Role label (not a real name)</span><input name="name" autocomplete="off" maxlength="100"></label>
+<label><span data-i18n="preferredLanguage">Preferred language</span><input name="language" maxlength="80"></label>
+<label><span data-i18n="cardGeneral">General planning instructions (no sensitive details)</span><textarea name="instructions" rows="4" maxlength="1200"></textarea></label>
+<label><span data-i18n="reviewDate">Review date</span><input name="reviewDate" type="date"></label>
+<button class="primary" type="submit" data-i18n="savePassport">Save planning card</button>
+</form>
         <article class="passport" id="passportCard" aria-label="Emergency Passport preview">
           <div class="passport-top">
             <img src="assets/img/icon.svg?v=092" alt="" width="42" height="42">
-            <div><strong data-i18n="passportTitle">Everhold Emergency Passport</strong><small data-i18n="passportSubtitle">Show only in an emergency</small></div>
+            <div><strong data-i18n="passportTitle">Everhold Emergency Passport</strong><small data-i18n="passportSubtitle">Local reference only</small></div>
             <span class="passport-version" id="passportVersion">v1</span>
           </div>
           <dl id="passportPreview"></dl>
@@ -303,7 +290,7 @@
     <form method="dialog" class="dialog-form" id="dependentForm">
       <h2 id="dependentDialogTitle" data-i18n="addDependentTitle">Add dependent</h2>
       <input type="hidden" name="id">
-      <label><span data-i18n="name">Name</span><input name="name" required></label>
+      <label><span data-i18n="name">Name</span><input name="name" required autocomplete="off" placeholder="Non-identifying role label"></label>
       <div class="form-grid">
         <label><span data-i18n="type">Type</span><select name="type"><option>Child</option><option>Parent</option><option>Partner</option><option>Family</option><option>Pet</option><option>Business</option><option>Property</option><option>Self</option><option>Travel</option><option>Other</option></select></label>
         <label><span data-i18n="relationship">Relationship</span><input name="relationship"></label>
@@ -326,10 +313,10 @@
         <label><span data-i18n="status">Status</span><select name="status"><option value="Invited">Proposed — not contacted by Everhold</option><option value="Accepted">Consent recorded by me — not verified</option><option>Needs review</option><option>Declined</option><option>Revoked</option><option>Expired</option></select></label>
       </div>
       <div class="form-grid">
-        <label><span data-i18n="contact">Contact</span><input name="contact"></label>
+        <label><span data-i18n="contact">Contact</span><input name="contact" autocomplete="off" placeholder="General contact method; no private address or number"></label>
         <label><span data-i18n="contactMethod">Contact method</span><select name="contactMethod"><option>Phone</option><option>WhatsApp</option><option>Email</option><option>In person</option><option>Other</option></select></label>
       </div>
-      <p class="microcopy">Record consent only after speaking directly with the person. This record is not independently verified and grants no access.</p><label><span data-i18n="scope">Scope — what this guardian may help with</span><textarea name="scope" rows="2"></textarea></label>
+      <label><span data-i18n="consentExpiry">Recorded consent expiry (optional)</span><input type="date" name="expiresAt"></label><p class="microcopy">Record consent only after speaking directly with the person. This record is not independently verified and grants no access.</p><label><span data-i18n="scope">Scope — what this guardian may help with</span><textarea name="scope" rows="2"></textarea></label>
       <label><span data-i18n="assignedDependents">Assigned dependents</span><input name="assignedDependents" placeholder="Child, Parent"></label>
       <div class="form-grid">
         <label><span data-i18n="disclosureStage">Highest disclosure stage</span>

@@ -130,3 +130,6 @@ Before merging or releasing, maintainers verify:
       resolve.
 - [ ] Security-sensitive changes reviewed by a second maintainer; releases
       follow [GOVERNANCE.md](GOVERNANCE.md).
+
+## Release evidence
+For planner and UI changes, include deterministic unit tests, real browser interactions and responsive evidence at desktop, tablet and phone sizes. Use only test records. Do not interpret passing automation as independent security, accessibility or legal approval.

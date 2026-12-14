@@ -43,6 +43,13 @@ jobs:
           npx playwright install chromium
       - name: Exercise real browser interactions
         run: node tests/browser-smoke.mjs
+      - name: Upload public layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: everhold-layout-evidence
+          path: qa-screenshots/
+          if-no-files-found: ignore
       - name: Verify static entry points
         run: |
           test -f index.html

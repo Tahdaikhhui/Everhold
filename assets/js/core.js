@@ -188,7 +188,7 @@ export function responsibilityStatus(responsibility, state = createEmptyState(),
   const r = asObject(responsibility);
   if (r.completedAt) return 'completed';
   if (r.blockedReason) return 'blocked';
-  const acceptedNames = new Set(asArray(state.guardians).filter(g=>g.status==='Accepted').map(g=>clean(g.name).toLowerCase()));
+  const acceptedNames = new Set(asArray(state.guardians).filter(g=>g.status==='Accepted'&&(!g.expiresAt||new Date(g.expiresAt+'T23:59:59')>=now)).map(g=>clean(g.name).toLowerCase()));
   if (!clean(r.owner) || !acceptedNames.has(clean(r.owner).toLowerCase())) return 'missing-owner';
   if (!clean(r.backup) || clean(r.backup).toLowerCase() === clean(r.owner).toLowerCase() || !acceptedNames.has(clean(r.backup).toLowerCase())) return 'missing-backup';
   if (r.reviewDate && new Date(`${r.reviewDate}T23:59:59`) < now) return 'stale';
@@ -197,7 +197,7 @@ export function responsibilityStatus(responsibility, state = createEmptyState(),
 
 export function computeReadiness(stateInput, now = new Date()) {
   const state = migrateState(stateInput);
-  const accepted = state.guardians.filter(g=>g.status==='Accepted');
+  const accepted = state.guardians.filter(g=>g.status==='Accepted'&&(!g.expiresAt||new Date(g.expiresAt+'T23:59:59')>=now));
   const statuses = state.responsibilities.map(r=>responsibilityStatus(r,state,now));
   const passportReady = Boolean(state.passport.name && state.passport.contact && (state.passport.allergies || state.passport.medicine || state.passport.conditions));
   const reviewed = Boolean(state.settings.lastReviewedAt) || state.audit.some(a=>/export|review/i.test(a.action));
