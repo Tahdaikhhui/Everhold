@@ -1,74 +1,190 @@
+<div align="center">
+
+<img src="assets/img/icon.svg" alt="Everhold — a person held within interconnected paths of care" width="112" />
+
 # Everhold
 
-## If you cannot act, your life still can.
+**HUMAN CONTINUITY · OPEN SOURCE**
 
-Everhold is an open-source **Human Continuity** project. It helps a person plan, in advance, who should do what for the people, animals, responsibilities, and commitments that depend on them if they are hospitalized, unreachable while travelling, affected by disaster, incapacitated, or die.
+### Let what matters carry on.
 
-It coordinates trusted guardians, dependents, responsibilities, playbooks, staged instructions, an Emergency Passport, and an audit history. It is not a password manager, digital will, SOS app, document vault, or family tracker.
+*Because the people who depend on us should not have to start from nothing when we can no longer be there.*
 
-**Live demo:** <https://tahdaikhhui.github.io/Everhold/>
+[**Explore Everhold**](https://tahdaikhhui.github.io/Everhold/) · [**Become a contributor**](#build-with-us) · [**Read the roadmap**](docs/ROADMAP.md)
 
-> **Status: v0.7.2 local-first demo.** This is a GitHub Pages demonstration, not a production service. Data is stored only in your browser's local storage. There are no accounts, no backend, no notifications, and no encryption. **Do not enter real sensitive data in the public demo** — use fictional examples only.
+[![Everhold CI](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml)
+[![GitHub Pages](https://github.com/Tahdaikhhui/Everhold/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/pages.yml)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-385bad)](LICENSE)
+[![Release: 0.7.2](https://img.shields.io/badge/Version-0.7.2-17665b)](CHANGELOG.md)
 
-<!-- Screenshots will be added here once the v0.7.2 interface is final. No placeholder image is shown so the README never depicts a UI that does not exist. -->
+</div>
 
-## What the v0.7.2 demo includes
+---
 
-- **Horizon visual identity** with warm ivory, evergreen, a held-thread continuity mark, readable forms, icon-led navigation, a bilingual mission and seven-step guide, dedicated hash-routed workspaces and a print-friendly Emergency Passport.
+## A human problem worth solving
 
-- **Dashboard** with a readiness summary, gaps that need attention, and a suggested next action.
-- **Guided scenario onboarding** for eight starting points: parent, caregiver, migrant worker, person living with chronic illness, small-business owner, pet owner, disaster-prone household, and solo traveler.
-- **Dependents** — children, elders, partners, pets, a business, or other commitments that rely on you.
-- **Guardian Circle** — trusted people with scoped permissions and disclosure stages, so each guardian is planned to see only what their role requires, only when it is needed.
-- **Responsibilities** with search, filters, owners/backups, due dates, and warnings for incomplete or unassigned items.
-- **Nine continuity playbooks** plus an **activation simulation** for rehearsing a plan, including false-alarm cancellation. The simulation sends nothing to anyone.
-- **Emergency Passport** with print and wallet-sized views containing only the minimal information you choose.
-- **32 language choices** (English/Bangla broader existing interface; 30 additional core interface packs, English fallback for untranslated content) across the main flows, responsive layout for phone and desktop, light, dark and system appearance choices, and accessibility support (see [Accessibility](docs/ACCESSIBILITY.md)).
-- **Your data, locally:** version 2 data format with migration from earlier demo data, JSON export/import, delete, and undo. Exported files are plain JSON — store them as carefully as the information inside them.
-- **Audit history** of changes made in the demo, and an offline-capable PWA shell.
+Every family has knowledge that never makes it into a document.
 
-## Honest limitations
+Who collects a child from school? Who knows the routine of an elderly parent? Who looks after an animal, keeps a small business running, or remembers which commitments cannot wait?
 
-The demo deliberately does **not** provide:
+We spend much of our lives building relationships and accepting responsibilities. Yet the knowledge that keeps those relationships and responsibilities going often resides in just one person. When illness, travel, disaster or an unexpected absence interrupts ordinary life, the people closest to us may not know where to begin.
 
-- Accounts, sign-in, sync, or a server — clearing browser storage deletes the plan unless you exported it.
-- Notifications to guardians or anyone else; activation is a simulation only.
-- Encryption — local storage and exported JSON are readable by anyone with access to the device or file.
-- Legal, medical, or emergency authority. Everhold does not replace a will, medical directive, power of attorney, lawyer, doctor, bank, court, insurer, or emergency service, and nothing entered in the demo creates a legally binding instruction.
-- Identity verification of guardians or institutions, or any guarantee that a plan will be found or acted on.
+**Everhold starts with a simple belief: preparation can be an act of care.**
 
-A production version would require, at minimum, strong authentication and account recovery, end-to-end encrypted packets, threshold guardian approval, independent security review, and country-specific legal review. See the [roadmap](docs/ROADMAP.md) and [security model](docs/SECURITY.md).
+We are building an open-source foundation for **Human Continuity** — a way to organize the people, responsibilities and instructions that help life continue when someone cannot act for themselves.
 
-## Run locally
+Not another password manager. Not a surveillance system. Not a promise that technology can prevent loss. A thoughtful planning model designed around human dignity, informed consent and cooperation.
 
-Requires Node.js 20 or later. There are no dependencies to install.
+> Our aspiration is a world in which an unexpected absence does not leave a family without a starting point, and the knowledge needed to care for others is not lost with the person who holds it.
 
-```bash
-npm start   # serves the demo at http://localhost:8080
-npm test    # runs the test suite and syntax checks
+## Explore the experience
+
+[**Open Everhold in your browser →**](https://tahdaikhhui.github.io/Everhold/)
+
+> [!IMPORTANT]
+> **Current release: v0.7.2 — Spectrum | Local planning preview.** Explore with fictional information only. The public application has no accounts, encryption, verified guardian consent or live notifications. Data stays in local browser storage; exported files are unencrypted. This is not a production emergency service or a place to store real sensitive information.
+
+| Workspace | What you can explore today |
+| :--- | :--- |
+| **Overview** | A dimensional Family Readiness board, planning milestones and a suggested next action. |
+| **Start here** | An introduction to Human Continuity, seven guided planning steps, a fictional family example and practical FAQs. |
+| **Responsibilities** | Identify dependents, organize everyday commitments, assign prospective owners and backups, and review gaps. |
+| **Guardian Circle** | Model trusted helpers, their roles, consent status, and limits on staged information disclosure. |
+| **Practice** | Explore nine continuity playbooks and rehearse verification, staged activation and cancellation without notifying anyone. |
+| **Emergency Passport** | Assemble a fictional, minimal emergency-information card in print and wallet views. |
+| **Your data** | Export, import, review, undo and delete local plans using a portable JSON format. |
+
+The Spectrum interface includes a sculpted SVG identity, seven coordinated workspace colors, light/dark/system appearance, compact responsive navigation, and a searchable **32-language library**. English and Bangla have broader existing translations; the other 30 language packs cover core navigation and common controls, with English fallback for untranslated guidance.
+
+## How Human Continuity works
+
+```mermaid
+flowchart TD
+    A["Identify who depends on you"] --> B["Document responsibilities"]
+    B --> C["Choose trusted people and backups"]
+    C --> D["Define consent, scope and information limits"]
+    D --> E["Rehearse a continuity playbook"]
+    E --> F["Review, update and export your plan"]
+    F --> A
 ```
 
-## Documentation
+Start with one person, one responsibility and one clear instruction. Everhold provides eight guided starting scenarios, including parents, caregivers, migrant workers, people living with chronic illness, small-business owners, pet owners, disaster-prone households and solo travelers.
 
-- [Roadmap](docs/ROADMAP.md) — where the project is going and what must happen before real data is safe.
-- [Architecture](docs/ARCHITECTURE.md) — how the demo works today and the principles for a production system.
-- [Continuum Protocol](docs/PROTOCOL.md) — the draft open standard behind Everhold.
-- [Activation and staged disclosure](docs/ACTIVATION.md)
-- [Security](SECURITY.md) and [security model](docs/SECURITY.md)
-- [Privacy](PRIVACY.md) and [privacy principles](docs/PRIVACY.md)
-- [Accessibility](docs/ACCESSIBILITY.md) · [Localization and country packs](docs/LOCALIZATION.md) · [Legal readiness](docs/LEGAL_READINESS.md)
-- [Changelog](CHANGELOG.md) · [Governance](GOVERNANCE.md)
+Readiness is a measure of **planning completion**, not a guarantee of real-world safety. The present application models the process locally; it does not deliver instructions to anyone.
 
-## Contributing
+## The open standard behind the project
 
-Contributions are welcome — especially accessibility testing, Bangla and other translations, country-specific guidance, and careful review of safety-critical wording. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), never in a public issue.
+Everhold is more than a user interface. The [**Continuum Protocol**](docs/PROTOCOL.md) is a draft open specification for representing continuity plans, guardians, responsibilities, playbooks, activation cases, disclosure stages and audit receipts.
+
+The long-term goal is a portable, interoperable foundation that can support independent clients and self-hosted implementations without locking families into a single service. The specification is not finalized and requires community, security, accessibility and legal review.
+
+**Explore the [draft protocol](docs/PROTOCOL.md), [JSON schema](protocol/continuum.schema.json) and [fictional example plan](protocol/examples/family-plan.json).**
+
+## Build with us
+
+### Open source is how this idea can become bigger than one person.
+
+Human Continuity is not a problem any single developer, company or country can fully understand alone. Every language, community, household and legal system brings different needs. That is why Everhold needs people with different experiences, not just more code.
+
+Whether you are a seasoned engineer, a student making your first contribution, a designer, a translator, a researcher or a professional who understands the realities of care, there is meaningful work here.
+
+| If you are a… | Help us build… |
+| :--- | :--- |
+| Software engineer | Reliable local storage, data migration, portable formats, offline resilience and test coverage. |
+| Security or privacy specialist | Threat-model reviews, safe consent mechanisms, scoped disclosure and secure architecture proposals. |
+| Designer or accessibility advocate | Clearer onboarding, accessible controls, low-literacy and under-stress user journeys. |
+| Translator or localization reviewer | Natural translations, regional terminology, RTL support and complete language coverage. |
+| Researcher, caregiver or community advocate | Fictional scenarios and thoughtful feedback reflecting real planning needs. |
+| Legal or healthcare professional | Reviewed, jurisdiction-aware guidance and safety boundaries, without providing individual advice. |
+| Open-source newcomer | Documentation improvements, reproducible bug reports, keyboard testing and small, well-scoped fixes. |
+
+**Ready to make a contribution?**
+
+1. [Read the contributor guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md).
+2. [Explore open issues](https://github.com/Tahdaikhhui/Everhold/issues), or [propose an improvement](https://github.com/Tahdaikhhui/Everhold/issues/new/choose).
+3. [Fork the repository](https://github.com/Tahdaikhhui/Everhold/fork), implement a focused change, and run the tests.
+4. Open a pull request describing the user problem, the change, and its privacy, accessibility and testing implications.
+
+Not ready to write code? [Star the repository](https://github.com/Tahdaikhhui/Everhold), share the project with someone who might contribute, or tell us where the planning experience could be clearer.
+
+**Even one carefully reviewed translation, one accessibility improvement, or one well-described bug can make a meaningful contribution.**
+
+Security vulnerabilities must be reported privately via the [security policy](SECURITY.md), not in public issues. Use fictional information in all contributions, including screenshots and test fixtures.
+
+## Run Everhold locally
+
+The application uses HTML, CSS, JavaScript modules, browser storage and a service worker. It has no runtime package dependencies.
+
+**Requirements:** Git and Node.js 20 or later.
+
+```bash
+git clone https://github.com/Tahdaikhhui/Everhold.git
+cd Everhold
+npm start
+```
+
+Open **http://localhost:8080** in your browser.
+
+Run the automated test suite:
+
+```bash
+npm test
+```
+
+The GitHub CI workflow also exercises Chromium browser interactions using Playwright, including theme switching, language selection, preference persistence, mobile navigation and offline reload. See the [test documentation](tests/README.md) and [CI workflow](.github/workflows/ci.yml).
+
+## From an idea to responsible infrastructure
+
+| Direction | Focus |
+| :--- | :--- |
+| **Now — local planning preview** | Improve the planning experience, accessibility, translations, portability and offline reliability. |
+| **Trust foundation** | Research with diverse communities, independent threat-model review, accessibility audits and country-pack foundations. |
+| **Production candidate** | Secure authentication and recovery, encrypted information, verified guardian consent, revocation, human-confirmed activation and independent review. |
+| **Long-term ecosystem** | Open protocol interoperability, self-hosted deployments and carefully governed institutional integrations. |
+
+These are development goals, not shipped features or promised dates. Real sensitive information must not be invited until the applicable security, privacy, legal and accessibility requirements are met.
+
+[**Read the full development roadmap →**](docs/ROADMAP.md)
+
+## Principles we will not compromise
+
+- **Human dignity:** people are participants in their own continuity, not objects of surveillance.
+- **Consent and limited access:** trusted relationships never imply unlimited authority.
+- **Privacy by design:** no hidden tracking, no unnecessary collection, no advertising-based model.
+- **Accessibility and inclusion:** the experience must serve people across languages, abilities and devices.
+- **Portability and transparency:** users should be able to understand, export and delete their information.
+- **Honesty about limitations:** software must never claim protections, legal authority or emergency capabilities it does not provide.
+
+Everhold does not replace wills, powers of attorney, medical directives, qualified professionals or emergency services.
+
+## Project library
+
+| Area | Documentation |
+| :--- | :--- |
+| Product and design | [Product requirements](docs/PRODUCT_REQUIREMENTS.md) · [Brand](docs/BRAND.md) · [Changelog](CHANGELOG.md) |
+| Engineering | [Architecture](docs/ARCHITECTURE.md) · [Protocol](docs/PROTOCOL.md) · [Activation](docs/ACTIVATION.md) · [Tests](tests/README.md) |
+| Trust and safety | [Security policy](SECURITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Privacy](PRIVACY.md) · [Legal readiness](docs/LEGAL_READINESS.md) |
+| Global inclusion | [Accessibility](docs/ACCESSIBILITY.md) · [Localization](docs/LOCALIZATION.md) · [Research plan](docs/RESEARCH_PLAN.md) |
+| Community | [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Code of Conduct](CODE_OF_CONDUCT.md) |
 
 ## License
 
-Core project: AGPL-3.0-or-later. See [LICENSE](LICENSE).
-Protocol specification: CC BY 4.0 unless otherwise stated.
-SDKs and integration libraries may use Apache-2.0 when added and marked accordingly.
+The core project is licensed under **AGPL-3.0-or-later**. The protocol specification is licensed under **CC BY 4.0**, unless otherwise stated. Future SDKs and integration libraries may use Apache-2.0 when explicitly marked.
 
-## Mission
+See [LICENSE](LICENSE) and the [contribution policy](CONTRIBUTING.md).
 
-**Hold what matters. Protect who depends on you. Continue with dignity.**
+---
+
+<div align="center">
+
+<img src="assets/img/logo-mark.svg" alt="" width="64" />
+
+### Hold what matters. Protect who depends on you. Continue with dignity.
+
+*We cannot control every interruption in life. We can choose to prepare for one another.*
+
+[**Explore Everhold**](https://tahdaikhhui.github.io/Everhold/) · [**Contribute to the mission**](#build-with-us) · [**Star the project**](https://github.com/Tahdaikhhui/Everhold)
+
+**Built in the open. Designed for human continuity.**
+
+</div>
