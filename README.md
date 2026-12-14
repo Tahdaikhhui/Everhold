@@ -8,13 +8,13 @@ It coordinates trusted guardians, dependents, responsibilities, playbooks, stage
 
 **Live demo:** <https://tahdaikhhui.github.io/Everhold/>
 
-> **Status: v0.4.0 local-first demo.** This is a GitHub Pages demonstration, not a production service. Data is stored only in your browser's local storage. There are no accounts, no backend, no notifications, and no encryption. **Do not enter real sensitive data in the public demo** — use fictional examples only.
+> **Status: v0.6.0 local-first demo.** This is a GitHub Pages demonstration, not a production service. Data is stored only in your browser's local storage. There are no accounts, no backend, no notifications, and no encryption. **Do not enter real sensitive data in the public demo** — use fictional examples only.
 
-<!-- Screenshots will be added here once the v0.4.0 interface is final. No placeholder image is shown so the README never depicts a UI that does not exist. -->
+<!-- Screenshots will be added here once the v0.6.0 interface is final. No placeholder image is shown so the README never depicts a UI that does not exist. -->
 
-## What the v0.4.0 demo includes
+## What the v0.6.0 demo includes
 
-- **Matte-black editorial interface** with a minimal continuity-E logo, faint human-continuity symbols, hairline rules, generous whitespace, and a quiet Emergency Passport card. Motion is limited to gentle reveals and a barely perceptible symbol drift, respecting reduced-motion and touch devices.
+- **Daybreak visual identity** with warm ivory, evergreen, a held-thread continuity mark, readable forms, icon-led navigation, a bilingual mission and seven-step guide, dedicated hash-routed workspaces and a print-friendly Emergency Passport.
 
 - **Dashboard** with a readiness summary, gaps that need attention, and a suggested next action.
 - **Guided scenario onboarding** for eight starting points: parent, caregiver, migrant worker, person living with chronic illness, small-business owner, pet owner, disaster-prone household, and solo traveler.
@@ -23,7 +23,7 @@ It coordinates trusted guardians, dependents, responsibilities, playbooks, stage
 - **Responsibilities** with search, filters, owners/backups, due dates, and warnings for incomplete or unassigned items.
 - **Nine continuity playbooks** plus an **activation simulation** for rehearsing a plan, including false-alarm cancellation. The simulation sends nothing to anyone.
 - **Emergency Passport** with print and wallet-sized views containing only the minimal information you choose.
-- **English and Bangla interface** across the main flows, responsive layout for phone and desktop, a completely dark signature appearance, and accessibility support (see [Accessibility](docs/ACCESSIBILITY.md)).
+- **English and Bangla interface** across the main flows, responsive layout for phone and desktop, a refined light appearance, and accessibility support (see [Accessibility](docs/ACCESSIBILITY.md)).
 - **Your data, locally:** version 2 data format with migration from earlier demo data, JSON export/import, delete, and undo. Exported files are plain JSON — store them as carefully as the information inside them.
 - **Audit history** of changes made in the demo, and an offline-capable PWA shell.
 

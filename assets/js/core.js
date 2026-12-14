@@ -172,8 +172,8 @@ export function guardianVisibility(guardian, stage = 0) {
   const accepted = guardian?.status === 'Accepted';
   return {
     canSeeRole: !blocked,
-    canSeeContact: !blocked && current >= 1,
-    canSeeAssignedInstructions: !blocked && accepted && current >= 2 && current >= Math.min(allowedStage,2),
+    canSeeContact: !blocked && current >= 1 && allowedStage >= 1,
+    canSeeAssignedInstructions: !blocked && accepted && current >= 2 && allowedStage >= 2,
     canSeeSensitivePacket: !blocked && accepted && current >= 3 && allowedStage >= 3,
     canSeeFinalPacket: !blocked && accepted && current >= 4 && allowedStage >= 4
   };
@@ -184,8 +184,8 @@ export function responsibilityStatus(responsibility, state = createEmptyState(),
   if (r.completedAt) return 'completed';
   if (r.blockedReason) return 'blocked';
   const acceptedNames = new Set(asArray(state.guardians).filter(g=>g.status==='Accepted').map(g=>clean(g.name).toLowerCase()));
-  if (!clean(r.owner) || (acceptedNames.size && !acceptedNames.has(clean(r.owner).toLowerCase()))) return 'missing-owner';
-  if (!clean(r.backup) || clean(r.backup).toLowerCase() === clean(r.owner).toLowerCase()) return 'missing-backup';
+  if (!clean(r.owner) || !acceptedNames.has(clean(r.owner).toLowerCase())) return 'missing-owner';
+  if (!clean(r.backup) || clean(r.backup).toLowerCase() === clean(r.owner).toLowerCase() || !acceptedNames.has(clean(r.backup).toLowerCase())) return 'missing-backup';
   if (r.reviewDate && new Date(`${r.reviewDate}T23:59:59`) < now) return 'stale';
   return 'ready';
 }
@@ -374,4 +374,19 @@ export function guardianWarnings(stateInput, now = new Date()) {
     if (g.status==='Accepted' && !g.contact) warnings.push(`${g.name} has no contact method recorded.`);
   });
   return warnings;
+}
+
+/** Insert or update records without allowing a blank form ID to replace a generated one. */
+export function upsertRecord(records, data, makeId = uid) {
+  const id = clean(data.id);
+  const index = id ? records.findIndex(item => item.id === id) : -1;
+  if (index >= 0) return records.map((item,i)=>i===index ? {...item,...data,id} : item);
+  return [...records,{...data,id:makeId()}];
+}
+/** Only known workspace hashes are routable; the skip link does not change the view. */
+export function resolveWorkspace(hash, current = 'dashboard') {
+  const known = ['dashboard','guide','prepare','protect','practice','emergency','data'];
+  if (hash === '#app') return known.includes(current) ? current : 'dashboard';
+  const candidate = String(hash || '').replace(/^#/, '');
+  return known.includes(candidate) ? candidate : 'dashboard';
 }

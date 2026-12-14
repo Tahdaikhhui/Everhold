@@ -2,7 +2,7 @@ import {
   DISCLOSURE_STAGES, GUARDIAN_ROLES, activationTransition, buildScenarioPlan,
   computeReadiness, createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
-  responsibilityStatus, scenarioTemplates
+  responsibilityStatus, scenarioTemplates, upsertRecord, resolveWorkspace
 } from './core.js';
 import { locales, translate } from './locales.js';
 
@@ -13,8 +13,13 @@ const esc = value => String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;'
 const clone = value => JSON.parse(JSON.stringify(value));
 const uid = () => crypto.randomUUID();
 
+let storageFailed = false;
+function readStorage(key) { try { return localStorage.getItem(key); } catch { storageFailed=true; return null; } }
+function writeStorage(key,value) { try { localStorage.setItem(key,value); return true; } catch { storageFailed=true; return false; } }
+function removeStorage(key) { try { localStorage.removeItem(key); return true; } catch { storageFailed=true; showStorageNotice(); return false; } }
+function showStorageNotice() { const notice=$('storageNotice'); if (!notice) return; notice.hidden=!storageFailed; notice.textContent=language === 'bn' ? 'ব্রাউজারে তথ্য সংরক্ষণ বা মুছতে সমস্যা হয়েছে। পৃষ্ঠা বন্ধ করার আগে ব্যাকআপ নিন।' : 'Browser storage is unavailable or an operation failed. Export a backup before closing this page.'; }
 let state = loadState();
-let language = state.settings.language || localStorage.getItem('everhold-language') || 'en';
+let language = state.settings.language || readStorage('everhold-language') || 'en';
 let undoSnapshot = null;
 let pendingUndoSnapshot = null;
 function beginUndo() { pendingUndoSnapshot = clone(state); }
@@ -24,13 +29,13 @@ let toastTimer;
 
 function loadState() {
   try {
-    const current = localStorage.getItem(STORAGE_KEY);
+    const current = readStorage(STORAGE_KEY);
     if (current) return migrateState(JSON.parse(current));
-    const legacy = localStorage.getItem(LEGACY_KEY);
+    const legacy = readStorage(LEGACY_KEY);
     if (legacy) {
       const migrated = migrateState(JSON.parse(legacy));
       migrated.audit.unshift({at:new Date().toISOString(), action:'Plan migrated to schema version 2'});
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      writeStorage(STORAGE_KEY, JSON.stringify(migrated));
       return migrated;
     }
   } catch { /* fall through to empty */ }
@@ -41,7 +46,7 @@ function persist(action, {undo=false} = {}) {
   if (action) state.audit.unshift({at:new Date().toISOString(), action});
   state.audit = state.audit.slice(0,100);
   state.settings.language = language;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  writeStorage(STORAGE_KEY, JSON.stringify(state));
   $('undoAction').disabled = !undoSnapshot;
   render();
 }
@@ -58,12 +63,12 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   $('languageToggle').setAttribute('aria-pressed', String(language === 'bn'));
-  localStorage.setItem('everhold-language', language);
+  writeStorage('everhold-language', language);
 }
 function statusLabel(status) {
   return {
-    ready:'Ready','missing-owner':'Missing accepted owner','missing-backup':'Missing backup',
-    stale:'Review overdue',blocked:'Blocked',completed:'Completed'
+    ready:t('statusReady'),'missing-owner':t('statusOwner'),'missing-backup':t('statusBackup'),
+    stale:t('statusStale'),blocked:t('statusBlocked'),completed:t('statusCompleted')
   }[status] || status;
 }
 function statusClass(status) {
@@ -72,17 +77,20 @@ function statusClass(status) {
 
 function render() {
   applyLanguage();
+  showStorageNotice();
   const readiness = computeReadiness(state);
   $('readinessScore').textContent = readiness.score;
   $('readinessRingText').textContent = `${readiness.score}%`;
+  $('readinessRing').dataset.score = String(readiness.score);
   $('readinessRing').style.setProperty('--score', readiness.score);
-  $('readinessRing').setAttribute('aria-label', `Readiness ${readiness.score} percent`);
-  $('readinessBar').style.width = `${readiness.score}%`;
-  $('nextActionText').textContent = readiness.nextAction?.label || 'Your core plan is ready. Practice a simulation and review it with guardians.';
+  $('readinessRing').setAttribute('aria-label', `${t('planCompletion')} ${readiness.score}%`);
+  $('readinessBar').value = readiness.score;
+  $('readinessBar').setAttribute('aria-label', t('planCompletion'));
+  $('nextActionText').textContent = readiness.nextAction ? t('check_'+readiness.nextAction.id) : t('planReadyNext');
   $('nextActionLink').href = readiness.nextAction?.href || '#practice';
   $('nextActionLink').textContent = readiness.nextAction ? t('continue') : t('modePractice');
   $('readinessChecklist').innerHTML = readiness.checks.map(check =>
-    `<li class="${check.done?'done':''}"><span class="check" aria-hidden="true">${check.done?'✓':'○'}</span><span>${esc(check.label)}</span></li>`
+    `<li class="${check.done?'done':''}"><span class="check" aria-hidden="true">${check.done?'✓':'○'}</span><span>${esc(t('check_'+check.id))}</span></li>`
   ).join('');
   $('statDependents').textContent = state.dependents.length;
   $('statGuardians').textContent = state.guardians.filter(g=>g.status==='Accepted').length;
@@ -114,7 +122,7 @@ function renderDependents() {
       ${d.routine?`<p><strong>Routine:</strong> ${esc(d.routine)}</p>`:''}
       ${d.importantNeeds?`<p><strong>Needs:</strong> ${esc(d.importantNeeds)}</p>`:''}
       <div class="meta"><span class="badge">${esc(d.type)}</span>${d.relationship?`<span class="badge">${esc(d.relationship)}</span>`:''}${d.reviewDate?`<span class="badge">Review ${esc(d.reviewDate)}</span>`:''}</div>
-      <div class="card-actions"><button class="secondary" data-edit="dependents" data-id="${d.id}">${esc(t('edit'))}</button><button class="ghost" data-delete="dependents" data-id="${d.id}">${esc(t('remove'))}</button></div>
+      <div class="card-actions"><button class="secondary" data-edit="dependents" data-id="${esc(d.id)}">${esc(t('edit'))}</button><button class="ghost" data-delete="dependents" data-id="${esc(d.id)}">${esc(t('remove'))}</button></div>
     </article>`).join('') : empty('No dependents yet. Add a child, parent, partner, pet, business, property, or travel plan.');
 }
 function visibilitySummary(guardian) {
@@ -146,15 +154,15 @@ function renderGuardians() {
         ${g.invitationNote?`<p>Invitation draft: ${esc(g.invitationNote)}</p>`:''}
       </details>
       <div class="card-actions">
-        ${g.status!=='Accepted' && !['Revoked','Declined'].includes(g.status)?`<button class="secondary" data-guardian-status="Accepted" data-id="${g.id}">Mark accepted</button>`:''}
-        ${g.status==='Accepted'?`<button class="ghost" data-guardian-status="Revoked" data-id="${g.id}">Revoke</button>`:''}
-        <button class="secondary" data-edit="guardians" data-id="${g.id}">${esc(t('edit'))}</button>
-        <button class="ghost" data-delete="guardians" data-id="${g.id}">${esc(t('remove'))}</button>
+        ${g.status!=='Accepted' && !['Revoked','Declined'].includes(g.status)?`<button class="secondary" data-guardian-status="Accepted" data-id="${esc(g.id)}">Mark accepted</button>`:''}
+        ${g.status==='Accepted'?`<button class="ghost" data-guardian-status="Revoked" data-id="${esc(g.id)}">Revoke</button>`:''}
+        <button class="secondary" data-edit="guardians" data-id="${esc(g.id)}">${esc(t('edit'))}</button>
+        <button class="ghost" data-delete="guardians" data-id="${esc(g.id)}">${esc(t('remove'))}</button>
       </div>
     </article>`).join('') : empty('No guardians yet. Invite one emergency coordinator first, then add scoped backup roles.');
 }
 function renderResponsibilities() {
-  const query = ($('responsibilitySearch').value || '').toLowerCase();
+  const query = ($('responsibilitySearch').value || '').trim().toLowerCase();
   const statusFilter = $('responsibilityStatusFilter').value;
   const groupBy = $('responsibilityGroup').value;
   const duplicates = new Set(duplicateResponsibilities(state.responsibilities));
@@ -185,9 +193,9 @@ function renderResponsibilities() {
         ${r.checklist.length?`<ul>${r.checklist.map(item=>`<li>${item.done?'✓':'○'} ${esc(item.label)}</li>`).join('')}</ul>`:''}
       </details>
       <div class="card-actions">
-        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${r.id}">Mark completed</button>`:''}
-        <button class="secondary" data-edit="responsibilities" data-id="${r.id}">${esc(t('edit'))}</button>
-        <button class="ghost" data-delete="responsibilities" data-id="${r.id}">${esc(t('remove'))}</button>
+        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${esc(r.id)}">Mark completed</button>`:''}
+        <button class="secondary" data-edit="responsibilities" data-id="${esc(r.id)}">${esc(t('edit'))}</button>
+        <button class="ghost" data-delete="responsibilities" data-id="${esc(r.id)}">${esc(t('remove'))}</button>
       </div>
     </article>`;
   if (!items.length) { $('responsibilityList').innerHTML = empty('No matching responsibilities. Add the first concrete task someone must complete for you.'); return; }
@@ -274,9 +282,8 @@ function openEditor(collection, item=null) {
 }
 function upsert(collection, data, label) {
   beginUndo();
-  const index = state[collection].findIndex(item=>item.id===data.id);
-  if (index >= 0) state[collection][index] = {...state[collection][index],...data};
-  else state[collection].push({id:uid(),...data});
+  const index = data.id ? state[collection].findIndex(item=>item.id===data.id) : -1;
+  state[collection] = upsertRecord(state[collection],data,uid);
   persist(`${label} ${index>=0?'updated':'added'}: ${data.name || data.title}`, {undo:true});
   toast(`${label} saved.`);
 }
@@ -291,6 +298,7 @@ document.addEventListener('click', event => {
   if (edit) openEditor(edit.dataset.edit, state[edit.dataset.edit].find(item=>item.id===edit.dataset.id));
   const del = event.target.closest('[data-delete]');
   if (del) {
+    if (!confirm(t('confirmRemove'))) return;
     beginUndo();
     const item = state[del.dataset.delete].find(entry=>entry.id===del.dataset.id);
     state[del.dataset.delete] = state[del.dataset.delete].filter(entry=>entry.id!==del.dataset.id);
@@ -301,6 +309,7 @@ document.addEventListener('click', event => {
   if (guardianStatus) {
     const guardian = state.guardians.find(g=>g.id===guardianStatus.dataset.id);
     if (guardian) {
+      if (!confirm(t(guardianStatus.dataset.guardianStatus === 'Accepted' ? 'confirmConsent' : 'confirmRevoke'))) return;
       beginUndo();
       guardian.status = guardianStatus.dataset.guardianStatus;
       guardian.revokedAt = guardian.status === 'Revoked' ? new Date().toISOString() : '';
@@ -327,7 +336,9 @@ function bindForm(id, handler) {
   $(id).addEventListener('submit', event => {
     if (event.submitter?.value === 'cancel') return;
     event.preventDefault();
-    handler(Object.fromEntries(new FormData(event.currentTarget).entries()));
+    const data=Object.fromEntries(new FormData(event.currentTarget).entries());
+    if (('name' in data && !data.name.trim()) || ('title' in data && !data.title.trim())) { toast(t('nameRequired')); return; }
+    handler(data);
     event.currentTarget.closest('dialog')?.close();
     event.currentTarget.reset();
   });
@@ -368,6 +379,7 @@ function renderGuided() {
   document.querySelectorAll('[data-step-indicator]').forEach(item => {
     const step = Number(item.dataset.stepIndicator);
     item.classList.toggle('active', step === guided.step);
+    if (step === guided.step) item.setAttribute('aria-current','step'); else item.removeAttribute('aria-current');
     item.classList.toggle('done', step < guided.step);
   });
   $('scenarioList').innerHTML = scenarioTemplates.map(template => `
@@ -402,6 +414,7 @@ $('scenarioList').addEventListener('click', event => {
   if (!card) return;
   guided.scenario = card.dataset.scenario;
   renderGuided();
+  [...$('scenarioList').querySelectorAll('[data-scenario]')].find(el=>el.dataset.scenario===guided.scenario)?.focus();
 });
 $('guidedBack').addEventListener('click', () => { guided.step = Math.max(0,guided.step-1); renderGuided(); });
 $('guidedNext').addEventListener('click', () => {
@@ -414,7 +427,7 @@ $('guidedNext').addEventListener('click', () => {
 function skipGuided() {
   state.onboarding = {...state.onboarding,started:true,skipped:true,step:guided.step,scenario:guided.scenario,draftName:$('guidedName').value.trim()};
   persist('Guided plan skipped for now');
-  $('guidedDialog').close();
+  if ($('guidedDialog').open) $('guidedDialog').close();
   toast('Saved your place. Resume the guided plan anytime.');
 }
 $('guidedSkip').addEventListener('click', skipGuided);
@@ -433,7 +446,7 @@ $('guidedConfirm').addEventListener('click', () => {
   persist(`Guided starter plan added: ${scenarioTemplates.find(s=>s.id===guided.scenario)?.title || guided.scenario}`, {undo:true});
   $('guidedDialog').close();
   toast('Starter plan added. Invite guardians and edit every item.');
-  $('prepare').scrollIntoView({behavior:'smooth'});
+  navigateWorkspace('prepare');
 });
 
 function demoPlan() {
@@ -447,6 +460,7 @@ function demoPlan() {
   return plan;
 }
 $('loadDemo').addEventListener('click', () => {
+  if ((state.dependents.length || state.guardians.length || state.responsibilities.length || state.passport.name) && !confirm(t('confirmDemoReplace'))) return;
   beginUndo();
   const demo = demoPlan();
   state = {...createEmptyState(),...demo,
@@ -458,7 +472,7 @@ $('loadDemo').addEventListener('click', () => {
   };
   persist(null,{undo:true});
   toast('Demo family loaded. No real people were contacted.');
-  $('prepare').scrollIntoView({behavior:'smooth'});
+  navigateWorkspace('prepare');
 });
 
 /* Simulation */
@@ -508,7 +522,7 @@ function startSimulation(id) {
   simulation = {playbook:playbookTemplates.find(p=>p.id===id),state:'idle',receipts:[]};
   updateSimulation('Playbook selected. Report a concern to begin the safe simulation.');
   persist(`Simulation prepared: ${simulation.playbook.title}`);
-  $('practice').scrollIntoView({behavior:'smooth'});
+  navigateWorkspace('practice');
 }
 $('reportConcern').addEventListener('click',()=>transition('report-concern'));
 $('beginVerification').addEventListener('click',()=>transition('begin-verification'));
@@ -532,7 +546,7 @@ function download(filename, content, type='application/json') {
 $('exportData').addEventListener('click', () => {
   state.audit.unshift({at:new Date().toISOString(),action:'Plan exported'});
   state.settings.lastReviewedAt = new Date().toISOString();
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  writeStorage(STORAGE_KEY,JSON.stringify(state));
   download('everhold-plan-backup.json', JSON.stringify(exportPlan(state),null,2));
   render(); toast('Backup exported.');
 });
@@ -581,15 +595,12 @@ $('deleteData').addEventListener('click', async () => {
   undoSnapshot = clone(state);
   state = createEmptyState();
   state.settings.language = language;
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem(LEGACY_KEY);
-  if ('caches' in window) {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key=>key.startsWith('everhold-')).map(key=>caches.delete(key)));
-  }
+  const removedCurrent=removeStorage(STORAGE_KEY);
+  const removedLegacy=removeStorage(LEGACY_KEY);
+  // The service worker caches public shell assets, not plan data. Preserve offline access.
   $('undoAction').disabled = false;
   render();
-  toast('Browser plan deleted. Undo is available until reload.');
+  toast(t(removedCurrent && removedLegacy ? 'deletedNotice' : 'storageDeleteFailed'));
 });
 $('printPassport').addEventListener('click',()=>window.print());
 $('passportViewToggle').addEventListener('click', event => {
@@ -598,11 +609,12 @@ $('passportViewToggle').addEventListener('click', event => {
   event.currentTarget.setAttribute('aria-pressed',String(wallet));
 });
 
-/* Everhold's signature appearance is completely dark. */
+/* The light identity is consistent across all workspaces. */
 function applyTheme() {
-  document.body.classList.add('dark');
-  state.settings.theme = 'dark';
-  localStorage.setItem('everhold-theme','dark');
+  document.body.classList.remove('dark');
+  document.body.classList.add('light');
+  state.settings.theme = 'light';
+  writeStorage('everhold-theme','light');
 }
 $('languageToggle').addEventListener('click', () => {
   language = language === 'en' ? 'bn' : 'en';
@@ -659,3 +671,21 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (mark) mark.style.transform = '';
   });
 })();
+
+/* Keep navigation available and location explicit on every viewport. */
+function updateNavigationLocation() {
+  const workspace = resolveWorkspace(location.hash, document.body.dataset.workspace);
+  document.body.dataset.workspace = workspace;
+  document.querySelectorAll('[data-workspace]').forEach(section => { section.hidden = section.dataset.workspace !== workspace; });
+  $('workspaceBack').hidden = workspace === 'dashboard';
+  $('workspaceDemo').hidden = workspace === 'dashboard';
+  const links = [...document.querySelectorAll('.topnav a')];
+  const active = links.find(link => link.getAttribute('href') === '#'+workspace) || links[0];
+  links.forEach(link => {
+    if (link === active) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+function navigateWorkspace(workspace) { if (location.hash !== '#'+workspace) location.hash=workspace; else updateNavigationLocation(); }
+window.addEventListener('hashchange', () => { updateNavigationLocation(); if (location.hash !== '#app') { const heading=document.querySelector('[data-workspace="'+document.body.dataset.workspace+'"] h1, [data-workspace="'+document.body.dataset.workspace+'"] h2'); if (heading) { heading.tabIndex=-1; heading.focus({preventScroll:true}); } window.scrollTo({top:0,behavior:'instant'}); } });
+updateNavigationLocation();
