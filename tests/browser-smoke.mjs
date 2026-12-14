@@ -9,7 +9,8 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1
 const browser=await chromium.launch({headless:true});try{
  const context=await browser.newContext({viewport:{width:1280,height:800}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.waitForFunction(()=>document.body.dataset.workspace==='dashboard');
- await page.locator('#themeToggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');assert.equal(await page.locator('#themeToggle').getAttribute('aria-pressed'),'true');
+ const accents=await page.locator('.topnav a').evaluateAll(els=>els.map(e=>getComputedStyle(e).getPropertyValue('--tone').trim()));assert.equal(new Set(accents).size,7);assert.notEqual(await page.locator('.brand strong').evaluate(el=>getComputedStyle(el).textShadow),'none');
+ await page.locator('#themeToggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');assert.equal(await page.locator('#themeToggle').getAttribute('aria-pressed'),'true');assert.equal(new Set(await page.locator('.topnav a').evaluateAll(els=>els.map(e=>getComputedStyle(e).getPropertyValue('--tone').trim()))).size,7);
  await page.locator('#languageToggle').click();assert.equal(await page.locator('#languageList [data-language]').count(),32);
  await page.locator('#languageSearch').fill('日本語');await page.locator('[data-language="ja"]').click();assert.equal(await page.locator('.topnav [data-i18n="navDashboard"]').textContent(),'概要');assert.equal(await page.locator('#heroTitle').textContent(),'大切なことを、未来へ。');
  await page.reload();await page.waitForFunction(()=>document.body.dataset.workspace==='dashboard');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');assert.equal(await page.locator('#languageCurrent').textContent(),'JA');

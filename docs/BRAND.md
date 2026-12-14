@@ -15,3 +15,6 @@ The introductory language centers preparation as care, dignity and informed cons
 
 ## Horizon v0.7
 A person encircled by open, interlocking protective paths symbolizes care and continuity without claiming guaranteed safety. Light/dark/system appearances share the same semantic hierarchy. The weighted planning score has a dimensional SVG gauge, milestone count and textual checks. Use professional planning terminology; preserve the clear unencrypted, fictional-data-only boundary. Language library includes 32 native-name choices, of which 30 are navigation previews, not full translations. Untranslated content stays in English and is identified in the picker.
+
+## Spectrum v0.7.2
+A sculpted blue, teal and violet care mark and dimensional wordmark. Each workspace carries a distinct accent with a corresponding dark-theme tint; semantic warning/success states remain independent. No external fonts or artwork. Keep text solid, compact controls accessible, and printed passports unstyled by screen-only effects.

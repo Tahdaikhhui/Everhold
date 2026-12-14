@@ -1,15 +1,15 @@
-const CACHE = 'everhold-v12';
+const CACHE = 'everhold-v13';
 const ASSETS = [
   './',
   './index.html',
-  './assets/css/styles.css?v=071',
-  './assets/js/app.js?v=071',
-  './assets/js/core.js?v=071',
-  './assets/js/locales.js?v=071',
-  './assets/js/languages.js?v=071',
-  './assets/img/icon.svg',
-  './assets/img/logo-mark.svg',
-  './manifest.webmanifest?v=071'
+  './assets/css/styles.css?v=072',
+  './assets/js/app.js?v=072',
+  './assets/js/core.js?v=072',
+  './assets/js/locales.js?v=072',
+  './assets/js/languages.js?v=072',
+  './assets/img/icon.svg?v=072',
+  './assets/img/logo-mark.svg?v=072',
+  './manifest.webmanifest?v=072'
 ];
 
 const scope = new URL(self.registration.scope);

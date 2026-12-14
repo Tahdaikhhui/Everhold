@@ -1,4 +1,4 @@
-import {navigationPacks} from './languages.js?v=071';
+import {navigationPacks} from './languages.js?v=072';
 export const locales = {
   en: {
     skip:'Skip to Everhold app', tagline:'Human Continuity', navDashboard:'Dashboard', navPrepare:'Prepare',

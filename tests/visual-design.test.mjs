@@ -23,7 +23,7 @@ test('persistent navigation, honest completion language and offline revision', a
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /@media print/);
   assert.match(js, /updateNavigationLocation/);
-  assert.match(sw, /everhold-v12/);
+  assert.match(sw, /everhold-v13/);
   assert.equal(JSON.parse(manifest).theme_color,'#f5f5ef');
 });
 
@@ -33,3 +33,5 @@ test('Horizon light identity and bilingual guide are wired into the application'
  assert.match(html,/id="guide"/);assert.match(html,/href="#guide"/);assert.match(html,/data-i18n="guide7Text"/);
  assert.match(js,/classList.toggle\('light'/);assert.match(css,/\.nav-icon/);assert.match(css,/repeat\(4,minmax\(0,1fr\)\)/);
 });
+
+test('Spectrum workspace colors and dimensional wordmark are included',async()=>{const css=await read('../assets/css/styles.css');const html=await read('../index.html');for(const route of ['dashboard','guide','prepare','protect','practice','emergency','data'])assert.ok(css.includes('.topnav a[href="#'+route+'"]'));assert.match(css,/\.brand strong,\.footer-brand strong\{[^}]*text-shadow:/);assert.match(html,/icon\.svg\?v=072/);});

@@ -3,9 +3,9 @@ import {
   computeReadiness, createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, scenarioTemplates, upsertRecord, resolveWorkspace
-} from './core.js?v=071';
-import { locales, translate } from './locales.js?v=071';
-import {languages,normalizeLanguage} from './languages.js?v=071';
+} from './core.js?v=072';
+import { locales, translate } from './locales.js?v=072';
+import {languages,normalizeLanguage} from './languages.js?v=072';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
