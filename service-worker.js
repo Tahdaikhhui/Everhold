@@ -1,4 +1,4 @@
-const CACHE = 'everhold-v9';
+const CACHE = 'everhold-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './assets/js/app.js',
   './assets/js/core.js',
   './assets/js/locales.js',
+  './assets/js/languages.js',
   './assets/img/icon.svg',
   './assets/img/logo-mark.svg',
   './manifest.webmanifest'

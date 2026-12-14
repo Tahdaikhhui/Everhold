@@ -1,3 +1,4 @@
+import {normalizeLanguage} from './languages.js';
 export const SCHEMA_VERSION = 2;
 export const GUARDIAN_ROLES = [
   'Emergency Coordinator','Child Guardian','Medical Guardian','Finance Guardian','Home Guardian',
@@ -106,7 +107,7 @@ export function migrateState(input) {
     profile: {
       displayName: clean(profile.displayName || source.passport?.name),
       country: clean(profile.country) || 'Bangladesh',
-      preferredLanguage: ['en','bn'].includes(profile.preferredLanguage) ? profile.preferredLanguage : 'en',
+      preferredLanguage: normalizeLanguage(profile.preferredLanguage),
       scenario: clean(profile.scenario)
     },
     onboarding: {
@@ -122,7 +123,7 @@ export function migrateState(input) {
       at: clean(item?.at) || new Date().toISOString(), action: clean(item?.action)
     })).filter(item => item.action).slice(0,100),
     settings: {
-      language:['en','bn'].includes(settings.language) ? settings.language : 'en',
+      language:normalizeLanguage(settings.language),
       theme:['system','light','dark'].includes(settings.theme) ? settings.theme : 'system',
       demoMode:Boolean(settings.demoMode), lastReviewedAt:clean(settings.lastReviewedAt)
     }

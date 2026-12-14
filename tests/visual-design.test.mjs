@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-test('Daybreak logo uses a self-contained held-thread mark', async () => {
+test('Horizon logo uses a self-contained held-thread mark', async () => {
   for (const path of ['../assets/img/icon.svg','../assets/img/logo-mark.svg']) {
     const svg=await read(path);
     assert.match(svg, /<title id="title">Everhold<\/title>/);
@@ -23,13 +23,13 @@ test('persistent navigation, honest completion language and offline revision', a
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /@media print/);
   assert.match(js, /updateNavigationLocation/);
-  assert.match(sw, /everhold-v9/);
+  assert.match(sw, /everhold-v10/);
   assert.equal(JSON.parse(manifest).theme_color,'#f5f5ef');
 });
 
-test('Daybreak light identity and bilingual guide are wired into the application', async()=>{
+test('Horizon light identity and bilingual guide are wired into the application', async()=>{
  const [html,css,js]=await Promise.all(['../index.html','../assets/css/styles.css','../assets/js/app.js'].map(read));
- assert.match(html, /<body class="light">/);assert.match(css,/color-scheme:light/);assert.doesNotMatch(css,/color-scheme:dark/);
+ assert.match(html, /<body class="light">/);assert.match(css,/color-scheme:light/);assert.match(css,/color-scheme:dark/);
  assert.match(html,/id="guide"/);assert.match(html,/href="#guide"/);assert.match(html,/data-i18n="guide7Text"/);
- assert.match(js,/classList.add\('light'\)/);assert.match(css,/\.nav-icon/);assert.match(css,/repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(js,/classList.toggle\('light'/);assert.match(css,/\.nav-icon/);assert.match(css,/repeat\(4,minmax\(0,1fr\)\)/);
 });
