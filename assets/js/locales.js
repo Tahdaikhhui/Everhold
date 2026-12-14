@@ -1,4 +1,4 @@
-import {navigationPacks} from './languages.js';
+import {navigationPacks} from './languages.js?v=071';
 export const locales = {
   en: {
     skip:'Skip to Everhold app', tagline:'Human Continuity', navDashboard:'Dashboard', navPrepare:'Prepare',
@@ -396,3 +396,6 @@ Object.assign(locales.bn,{
   "guideFaq3A": "আপনার তথ্য বিভাগ থেকে JSON ব্যাকআপ রপ্তানি করুন। সামঞ্জস্যপূর্ণ ব্রাউজারে আমদানি করে পরিকল্পনা ফিরিয়ে আনুন।"
 });
 for (const [code,pack] of Object.entries(navigationPacks)) locales[code]=pack;
+
+Object.assign(locales.en,{languageHelp:"32 language choices. Search by native name. Additional language packs cover navigation, common controls and key form labels; untranslated guidance remains in English."});
+Object.assign(locales.bn,{languageHelp:"৩২টি ভাষা। নিজস্ব নাম দিয়ে খুঁজুন। অতিরিক্ত ভাষায় নেভিগেশন, সাধারণ নিয়ন্ত্রণ ও প্রধান ফর্ম লেবেল অনূদিত; বাকি নির্দেশনা ইংরেজিতে।"});

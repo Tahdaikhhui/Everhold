@@ -1,40 +1,54 @@
-const CACHE = 'everhold-v10';
+const CACHE = 'everhold-v12';
 const ASSETS = [
   './',
   './index.html',
-  './assets/css/styles.css',
-  './assets/js/app.js',
-  './assets/js/core.js',
-  './assets/js/locales.js',
-  './assets/js/languages.js',
+  './assets/css/styles.css?v=071',
+  './assets/js/app.js?v=071',
+  './assets/js/core.js?v=071',
+  './assets/js/locales.js?v=071',
+  './assets/js/languages.js?v=071',
   './assets/img/icon.svg',
   './assets/img/logo-mark.svg',
-  './manifest.webmanifest'
+  './manifest.webmanifest?v=071'
 ];
 
+const scope = new URL(self.registration.scope);
+const entry = new URL('index.html', scope);
+const shellUrls = new Set(ASSETS.map(path => new URL(path, scope).href));
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Fetch a coherent release, not HTTP-cache copies of a previous build.
+    await cache.addAll(ASSETS.map(path => new Request(new URL(path, scope), {cache:'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key.startsWith('everhold-') && key !== CACHE).map(key => caches.delete(key))
-    ))
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith('everhold-') && key!==CACHE).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  const shellUrls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
-  if (event.request.mode === 'navigate' && shellUrls.has(url.href)) {
-    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+  if (url.origin !== scope.origin) return;
+  // Workspace hashes and query strings must not defeat offline entry navigation.
+  if (event.request.mode === 'navigate' && (url.pathname === scope.pathname || url.pathname === entry.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      // Serve the HTML paired with this worker's cached modules. The browser
+      // independently checks for a new worker on navigation and app startup.
+      const cached = await cache.match(entry.href);
+      return cached || fetch(event.request);
+    })());
     return;
   }
+  url.hash = '';
   if (!shellUrls.has(url.href)) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
+  event.respondWith(caches.open(CACHE).then(cache=>cache.match(url.href)).then(cached=>cached || fetch(event.request)));
 });

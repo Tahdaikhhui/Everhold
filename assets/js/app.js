@@ -3,9 +3,9 @@ import {
   computeReadiness, createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, scenarioTemplates, upsertRecord, resolveWorkspace
-} from './core.js';
-import { locales, translate } from './locales.js';
-import {languages,normalizeLanguage} from './languages.js';
+} from './core.js?v=071';
+import { locales, translate } from './locales.js?v=071';
+import {languages,normalizeLanguage} from './languages.js?v=071';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
@@ -63,7 +63,9 @@ function applyLanguage() {
   document.documentElement.lang = language === 'bn' ? 'bn' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => { const key=el.dataset.i18n; el.textContent=t(key); const actual=locales[language]?.[key] ? language : 'en'; el.lang=actual; el.dir=languages.find(item=>item.code===actual)?.dir || 'ltr'; });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-  $('languageCurrent').textContent = languages.find(item=>item.code===language)?.name || 'English';
+  $('languageCurrent').textContent = language.toUpperCase();
+  $('languageToggle').title = languages.find(item=>item.code===language)?.name || 'English';
+  $('languageToggle').setAttribute('aria-label', t('languageTitle')+' — '+(languages.find(item=>item.code===language)?.name || 'English'));
   $('languageCurrent').lang=language;
   $('languageCurrent').dir=languages.find(item=>item.code===language)?.dir || 'ltr';
   writeStorage('everhold-language', language);
@@ -623,15 +625,20 @@ function applyTheme() {
   document.body.classList.toggle('light',!dark);
   document.documentElement.dataset.theme=dark?'dark':'light';
   document.querySelector('meta[name="theme-color"]').content=dark?'#101e2b':'#f5f5ef';
-  $('themeSelect').value=theme;
+  $('themeToggle').setAttribute('aria-pressed',String(dark));
+  $('themeToggle').setAttribute('aria-label',dark?t('themeLight'):t('themeDark'));
+  $('themeToggle').title=dark?t('themeLight'):t('themeDark');
+  $('themeState').textContent=dark?t('themeDark'):t('themeLight');
+  $('systemTheme').checked=theme==='system';
   state.settings.theme=theme;
 }
-$('themeSelect').addEventListener('change',()=>{theme=$('themeSelect').value;writeStorage('everhold-theme',theme);applyTheme();persist();});
+$('themeToggle').addEventListener('click',()=>{theme=document.documentElement.dataset.theme==='dark'?'light':'dark';writeStorage('everhold-theme',theme);applyTheme();persist();});
+$('systemTheme').addEventListener('change',()=>{theme=$('systemTheme').checked?'system':document.documentElement.dataset.theme;writeStorage('everhold-theme',theme);applyTheme();persist();});
 mediaTheme.addEventListener?.('change',()=>{if(theme==='system')applyTheme();});
 function renderLanguagePicker(){
   const query=$('languageSearch').value.trim().toLocaleLowerCase();
   const filtered=languages.filter(item=>[item.name,item.english,item.code].some(s=>s.toLocaleLowerCase().includes(query)));
-  $('languageList').innerHTML=filtered.map(item=>`<button class="language-card" type="button" data-language="${esc(item.code)}" aria-pressed="${item.code===language}"><span class="language-code" aria-hidden="true">${esc(item.code.toUpperCase())}</span><span><strong lang="${esc(item.code)}" dir="${item.dir}">${esc(item.name)}</strong><small>${esc(item.english)} · ${item.coverage==='existing'?'Broader interface':'Navigation preview'}</small></span><span aria-hidden="true">${item.code===language?'✓':'→'}</span></button>`).join('');
+  $('languageList').innerHTML=filtered.map(item=>`<button class="language-card" type="button" data-language="${esc(item.code)}" aria-pressed="${item.code===language}"><span class="language-code" aria-hidden="true">${esc(item.code.toUpperCase())}</span><span><strong lang="${esc(item.code)}" dir="${item.dir}">${esc(item.name)}</strong><small>${esc(item.english)} · ${item.coverage==='existing'?'Broader interface':'Core interface'}</small></span><span aria-hidden="true">${item.code===language?'✓':'→'}</span></button>`).join('');
   $('languageEmpty').hidden=filtered.length>0;
 }
 $('languageToggle').addEventListener('click',()=>{$('languageSearch').value='';renderLanguagePicker();openDialog('languageDialog');$('languageSearch').focus();});
@@ -640,14 +647,14 @@ $('languageList').addEventListener('click',event=>{
   const button=event.target.closest('[data-language]');if(!button)return;
   language=normalizeLanguage(button.dataset.language);
   state.settings.language=language;state.profile.preferredLanguage=language;
-  persist();updateSimulation();$('languageDialog').close();$('languageToggle').focus();
+  persist();applyTheme();updateSimulation();$('languageDialog').close();$('languageToggle').focus();
 });
 
 applyTheme();
 render();
 updateSimulation(t('noCase'));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  navigator.serviceWorker.register('service-worker.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
 }
 
 /* Quiet editorial motion: section reveals and a barely perceptible

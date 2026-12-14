@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#f5f5ef">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'">
   <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="manifest" href="manifest.webmanifest?v=071">
+  <link rel="stylesheet" href="assets/css/styles.css?v=071">
 </head>
 <body class="light">
   <a class="skip-link" href="#app" data-i18n="skip">Skip to Everhold app</a>
@@ -28,8 +28,8 @@
       <a href="#data"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v7c0 4 16 4 16 0v-7"/></svg><span  data-i18n="navData">Your data</span></a>
     </nav>
     <div class="top-actions">
-      <button class="ghost compact language-trigger" id="languageToggle" type="button" aria-haspopup="dialog" aria-controls="languageDialog" aria-label="Choose language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="languageCurrent">English</span><span aria-hidden="true">⌄</span></button><label class="theme-control"><span class="sr-only" data-i18n="themeLabel">Appearance</span><select id="themeSelect"><option value="light" data-i18n="themeLight">Light</option><option value="dark" data-i18n="themeDark">Dark</option><option value="system" data-i18n="themeSystem">System</option></select></label>
-      <button class="primary compact" data-open-dialog="responsibilityDialog" type="button" data-i18n="addResponsibility">+ Responsibility</button>
+      <button class="ghost compact language-trigger" id="languageToggle" type="button" aria-haspopup="dialog" aria-controls="languageDialog" aria-label="Choose language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="languageCurrent">EN</span><span aria-hidden="true">⌄</span></button><button class="ghost compact theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="sr-only" id="themeState">Light</span></button>
+      
     </div>
   </header>
 
@@ -447,7 +447,7 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <dialog id="languageDialog" class="language-dialog" aria-labelledby="languageTitle"><div class="language-header"><div><h2 id="languageTitle" data-i18n="languageTitle">Choose your language</h2><p data-i18n="languageHelp">Search by language or native name. English and Bangla have the existing broader interface translations; other languages currently translate navigation and key planning labels. Detailed guidance remains in English.</p></div><form method="dialog"><button class="ghost compact" aria-label="Close language picker" type="submit">×</button></form></div><label><span data-i18n="languageSearch">Search languages</span><input type="search" id="languageSearch" autocomplete="off" placeholder="English, 日本語, العربية…"></label><div id="languageList" class="language-grid"></div><p id="languageEmpty" hidden role="status">No matching language.</p></dialog>
-<script type="module" src="assets/js/app.js"></script>
+  <dialog id="languageDialog" class="language-dialog" aria-labelledby="languageTitle"><div class="language-header"><div><h2 id="languageTitle" data-i18n="languageTitle">Choose your language</h2><p data-i18n="languageHelp">32 language choices. Search by native name. Additional language packs cover navigation, common controls and key form labels; untranslated guidance remains in English.</p></div><form method="dialog"><button class="ghost compact" aria-label="Close language picker" type="submit">×</button></form></div><label><span data-i18n="languageSearch">Search languages</span><input type="search" id="languageSearch" autocomplete="off" placeholder="English, 日本語, العربية…"></label><div id="languageList" class="language-grid"></div><label class="system-option"><input type="checkbox" id="systemTheme"><span data-i18n="themeSystem">System</span></label><p id="languageEmpty" hidden role="status">No matching language.</p></dialog>
+<script type="module" src="assets/js/app.js?v=071"></script>
 </body>
 </html>
