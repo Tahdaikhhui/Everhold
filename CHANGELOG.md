@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.0 — Horizon
+- New symbolic logo, persistent light/dark/system appearance, dimensional readiness gauge and milestone cards.
+- Searchable language library with 32 choices and 30 navigation-only translation previews, English fallback.
+- Professional planning copy, expanded bilingual guide and FAQ; preserve explicit privacy and fictional-data-only scope.
+- Added language migration and offline asset tests. Full translations and browser/accessibility/security reviews remain outstanding.
+
+
 ## v0.6.0 — Daybreak light identity
 - Replaced dark appearance with warm ivory, white, evergreen and botanical accents across all workspaces, dialogs and PWA branding.
 - Refined serif headlines, readable text, icon-led responsive navigation, form and card contrast.

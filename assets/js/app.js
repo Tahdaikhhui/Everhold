@@ -5,6 +5,7 @@ import {
   responsibilityStatus, scenarioTemplates, upsertRecord, resolveWorkspace
 } from './core.js';
 import { locales, translate } from './locales.js';
+import {languages,normalizeLanguage} from './languages.js';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
@@ -19,7 +20,7 @@ function writeStorage(key,value) { try { localStorage.setItem(key,value); return
 function removeStorage(key) { try { localStorage.removeItem(key); return true; } catch { storageFailed=true; showStorageNotice(); return false; } }
 function showStorageNotice() { const notice=$('storageNotice'); if (!notice) return; notice.hidden=!storageFailed; notice.textContent=language === 'bn' ? 'ব্রাউজারে তথ্য সংরক্ষণ বা মুছতে সমস্যা হয়েছে। পৃষ্ঠা বন্ধ করার আগে ব্যাকআপ নিন।' : 'Browser storage is unavailable or an operation failed. Export a backup before closing this page.'; }
 let state = loadState();
-let language = state.settings.language || readStorage('everhold-language') || 'en';
+let language = normalizeLanguage(readStorage('everhold-language') || state.settings.language);
 let undoSnapshot = null;
 let pendingUndoSnapshot = null;
 function beginUndo() { pendingUndoSnapshot = clone(state); }
@@ -60,9 +61,11 @@ function toast(message) {
 function t(key) { return translate(language, key); }
 function applyLanguage() {
   document.documentElement.lang = language === 'bn' ? 'bn' : 'en';
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n]').forEach(el => { const key=el.dataset.i18n; el.textContent=t(key); const actual=locales[language]?.[key] ? language : 'en'; el.lang=actual; el.dir=languages.find(item=>item.code===actual)?.dir || 'ltr'; });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-  $('languageToggle').setAttribute('aria-pressed', String(language === 'bn'));
+  $('languageCurrent').textContent = languages.find(item=>item.code===language)?.name || 'English';
+  $('languageCurrent').lang=language;
+  $('languageCurrent').dir=languages.find(item=>item.code===language)?.dir || 'ltr';
   writeStorage('everhold-language', language);
 }
 function statusLabel(status) {
@@ -82,7 +85,8 @@ function render() {
   $('readinessScore').textContent = readiness.score;
   $('readinessRingText').textContent = `${readiness.score}%`;
   $('readinessRing').dataset.score = String(readiness.score);
-  $('readinessRing').style.setProperty('--score', readiness.score);
+  $('dialProgress').setAttribute('stroke-dasharray', `${readiness.score} ${100-readiness.score}`);
+  $('milestoneCount').textContent = `${readiness.checks.filter(c=>c.done).length} / ${readiness.checks.length}`;
   $('readinessRing').setAttribute('aria-label', `${t('planCompletion')} ${readiness.score}%`);
   $('readinessBar').value = readiness.score;
   $('readinessBar').setAttribute('aria-label', t('planCompletion'));
@@ -90,7 +94,7 @@ function render() {
   $('nextActionLink').href = readiness.nextAction?.href || '#practice';
   $('nextActionLink').textContent = readiness.nextAction ? t('continue') : t('modePractice');
   $('readinessChecklist').innerHTML = readiness.checks.map(check =>
-    `<li class="${check.done?'done':''}"><span class="check" aria-hidden="true">${check.done?'✓':'○'}</span><span>${esc(t('check_'+check.id))}</span></li>`
+    `<li class="${check.done?'done':''}"><span class="check" aria-hidden="true">${check.done?'✓':'○'}</span><span>${esc(t('check_'+check.id))}</span><span class="sr-only">${esc(t(check.done?'readinessComplete':'readinessRemaining'))}</span></li>`
   ).join('');
   $('statDependents').textContent = state.dependents.length;
   $('statGuardians').textContent = state.guardians.filter(g=>g.status==='Accepted').length;
@@ -464,14 +468,14 @@ $('loadDemo').addEventListener('click', () => {
   beginUndo();
   const demo = demoPlan();
   state = {...createEmptyState(),...demo,
-    profile:{displayName:'Demo User',country:'Bangladesh',preferredLanguage:language,scenario:'parent'},
-    onboarding:{started:true,completed:true,skipped:false,step:2,scenario:'parent',draftName:'Demo User'},
-    passport:{...createEmptyState().passport,name:'Demo User',blood:'O+',allergies:'Penicillin',medicine:'Asthma inhaler as needed',contact:'Sara Rahman — demo contact',coordinator:'Sara Rahman',language:'English / বাংলা',reviewDate:'',version:1},
+    profile:{displayName:'Example household',country:'Bangladesh',preferredLanguage:language,scenario:'parent'},
+    onboarding:{started:true,completed:true,skipped:false,step:2,scenario:'parent',draftName:'Example household'},
+    passport:{...createEmptyState().passport,name:'Example household',blood:'O+',allergies:'Penicillin',medicine:'Asthma inhaler as needed',contact:'Sara Rahman — demo contact',coordinator:'Sara Rahman',language:'English / বাংলা',reviewDate:'',version:1},
     settings:{language,theme:state.settings.theme,demoMode:true,lastReviewedAt:''},
-    audit:[{at:new Date().toISOString(),action:'Demo family loaded'}]
+    audit:[{at:new Date().toISOString(),action:'Example family loaded'}]
   };
   persist(null,{undo:true});
-  toast('Demo family loaded. No real people were contacted.');
+  toast('Example family loaded. No real people were contacted.');
   navigateWorkspace('prepare');
 });
 
@@ -560,7 +564,7 @@ $('exportSummary').addEventListener('click', () => {
     'Responsibilities',...state.responsibilities.map(r=>`- ${r.title}: owner ${r.owner || 'missing'}, backup ${r.backup || 'missing'}, trigger ${r.trigger}`),'',
     'Emergency Passport',`- Name: ${state.passport.name || '—'}`,`- Contact: ${state.passport.contact || '—'}`,
     `- Allergies: ${state.passport.allergies || '—'}`,`- Medicine: ${state.passport.medicine || '—'}`,'',
-    'Demo limitation: stored locally in the browser; not legal, medical, financial, or emergency advice.'
+    'Local planning preview: stored in the browser; not legal, medical, financial, or emergency advice.'
   ];
   download('everhold-plan-summary.txt',lines.join('\n'),'text/plain;charset=utf-8');
   persist('Readable plan summary exported');
@@ -609,20 +613,34 @@ $('passportViewToggle').addEventListener('click', event => {
   event.currentTarget.setAttribute('aria-pressed',String(wallet));
 });
 
-/* The light identity is consistent across all workspaces. */
+/* Appearance is a persistent preference; system follows the OS. */
+const mediaTheme=matchMedia('(prefers-color-scheme: dark)');
+let theme=['light','dark','system'].includes(readStorage('everhold-theme')) ? readStorage('everhold-theme') : state.settings.theme;
 function applyTheme() {
-  document.body.classList.remove('dark');
-  document.body.classList.add('light');
-  state.settings.theme = 'light';
-  writeStorage('everhold-theme','light');
+  if(!['light','dark','system'].includes(theme)) theme='system';
+  const dark=theme==='dark'||(theme==='system'&&mediaTheme.matches);
+  document.body.classList.toggle('dark',dark);
+  document.body.classList.toggle('light',!dark);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.querySelector('meta[name="theme-color"]').content=dark?'#101e2b':'#f5f5ef';
+  $('themeSelect').value=theme;
+  state.settings.theme=theme;
 }
-$('languageToggle').addEventListener('click', () => {
-  language = language === 'en' ? 'bn' : 'en';
-  state.settings.language = language;
-  state.profile.preferredLanguage = language;
-  persist();
-  updateSimulation();
-  toast(language === 'bn' ? 'বাংলা চালু হয়েছে।' : 'English enabled.');
+$('themeSelect').addEventListener('change',()=>{theme=$('themeSelect').value;writeStorage('everhold-theme',theme);applyTheme();persist();});
+mediaTheme.addEventListener?.('change',()=>{if(theme==='system')applyTheme();});
+function renderLanguagePicker(){
+  const query=$('languageSearch').value.trim().toLocaleLowerCase();
+  const filtered=languages.filter(item=>[item.name,item.english,item.code].some(s=>s.toLocaleLowerCase().includes(query)));
+  $('languageList').innerHTML=filtered.map(item=>`<button class="language-card" type="button" data-language="${esc(item.code)}" aria-pressed="${item.code===language}"><span class="language-code" aria-hidden="true">${esc(item.code.toUpperCase())}</span><span><strong lang="${esc(item.code)}" dir="${item.dir}">${esc(item.name)}</strong><small>${esc(item.english)} · ${item.coverage==='existing'?'Broader interface':'Navigation preview'}</small></span><span aria-hidden="true">${item.code===language?'✓':'→'}</span></button>`).join('');
+  $('languageEmpty').hidden=filtered.length>0;
+}
+$('languageToggle').addEventListener('click',()=>{$('languageSearch').value='';renderLanguagePicker();openDialog('languageDialog');$('languageSearch').focus();});
+$('languageSearch').addEventListener('input',renderLanguagePicker);
+$('languageList').addEventListener('click',event=>{
+  const button=event.target.closest('[data-language]');if(!button)return;
+  language=normalizeLanguage(button.dataset.language);
+  state.settings.language=language;state.profile.preferredLanguage=language;
+  persist();updateSimulation();$('languageDialog').close();$('languageToggle').focus();
 });
 
 applyTheme();

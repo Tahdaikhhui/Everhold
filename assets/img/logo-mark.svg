@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">Everhold</title>
-<desc id="desc">Two interlocking open paths form a continuous held thread, with a meeting point.</desc>
-
-<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
-<path stroke="#183b37" d="M342 136H236c-67 0-121 54-121 120s54 120 121 120h48"/>
-<path stroke="#17665b" d="M170 376h106c67 0 121-54 121-120s-54-120-121-120h-48"/>
-<path stroke="#183b37" d="M208 256h96"/>
-</g>
-<circle cx="304" cy="256" r="20" fill="#17665b"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc"><title id="title">Everhold</title><desc id="desc">A person held within two protective, interlocking open paths, symbolizing care and continuity.</desc><defs><linearGradient id="tile" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e7f5ef"/><stop offset="1" stop-color="#b8ded2"/></linearGradient><linearGradient id="ribbon" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#2b927b"/><stop offset="1" stop-color="#17665b"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M105 248C105 145 177 105 256 105c80 0 151 62 151 143" stroke="#183b37" stroke-width="32"/><path d="M407 248c0 90-61 151-151 158-90-7-151-68-151-158" stroke="url(#ribbon)" stroke-width="32"/><path d="M144 248c35 0 77 42 112 81 35-39 77-81 112-81" stroke="#17665b" stroke-width="30"/><path d="M256 329v49" stroke="#183b37" stroke-width="26"/></g><circle cx="256" cy="204" r="35" fill="#183b37"/><circle cx="407" cy="248" r="13" fill="#e7f5ef"/><circle cx="105" cy="248" r="13" fill="#e7f5ef"/></svg>
