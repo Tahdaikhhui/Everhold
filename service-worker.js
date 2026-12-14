@@ -1,15 +1,15 @@
-const CACHE = 'everhold-v10';
+const CACHE = 'everhold-v11';
 const ASSETS = [
   './',
   './index.html',
-  './assets/css/styles.css',
-  './assets/js/app.js',
-  './assets/js/core.js',
-  './assets/js/locales.js',
-  './assets/js/languages.js',
+  './assets/css/styles.css?v=071',
+  './assets/js/app.js?v=071',
+  './assets/js/core.js?v=071',
+  './assets/js/locales.js?v=071',
+  './assets/js/languages.js?v=071',
   './assets/img/icon.svg',
   './assets/img/logo-mark.svg',
-  './manifest.webmanifest'
+  './manifest.webmanifest?v=071'
 ];
 
 self.addEventListener('install', event => {
@@ -36,5 +36,5 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!shellUrls.has(url.href)) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(event.request)).then(cached => cached || fetch(event.request)));
 });

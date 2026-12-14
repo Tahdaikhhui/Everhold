@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.1 — Compact interface and release coherence
+- Compact icon navigation and one-click theme switch, searchable 32-language library with expanded translated controls and labels.
+- Versioned HTML entry assets and module dependencies prevent stale cached scripts from mixing with new markup.
+- Browser interaction checks for theme, language selection, persistence, mobile navigation and offline reload. Full long-form and sensitive-content translations remain outstanding.
+
+
 ## v0.7.0 — Horizon
 - New symbolic logo, persistent light/dark/system appearance, dimensional readiness gauge and milestone cards.
 - Searchable language library with 32 choices and 30 navigation-only translation previews, English fallback.
