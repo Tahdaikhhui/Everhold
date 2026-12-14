@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.1 — Atlas
+- Replace scroll-dependent content reveals with always-visible sections; add six practical planning paths and three useful documentation cards with contributor links.
+- Display the public release version, align PWA shortcuts and assets, prefer matching fresh online HTML and offer a safe reload on service-worker change.
+- Test the deployed GitHub Pages subpath, documentation routes and visible public sections. No live collaboration or sensitive-data approval.
+
+
 ## v0.9.0 — Continuity
 - Real action agenda, due dates and review queue, checklist editing, explicit completion and reopening, and task-count progress instead of weighted readiness scoring.
 - Strict TypeScript calendar and checklist domain module; existing encrypted format retained. No cloud collaboration or live emergency activation; independent review remains outstanding.

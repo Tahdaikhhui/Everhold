@@ -4,8 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
 const root=process.cwd();const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
-const server=createServer(async(req,res)=>{try{let path=new URL(req.url,'http://localhost').pathname;if(path==='/')path='/index.html';const file=resolve(root,'.'+path);if(!file.startsWith(root+'/'))throw Error('path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.statusCode=404;res.end('Not found');}});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+const server=createServer(async(req,res)=>{try{let path=new URL(req.url,'http://localhost').pathname;if(path.startsWith('/Everhold/'))path=path.slice('/Everhold'.length);if(path==='/')path='/index.html';const file=resolve(root,'.'+path);if(!file.startsWith(root+'/'))throw Error('path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.statusCode=404;res.end('Not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/Everhold/';
 const browser=await chromium.launch({headless:true});try{
  const context=await browser.newContext({viewport:{width:1280,height:800}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.waitForFunction(()=>document.body.dataset.workspace==='dashboard');
@@ -15,9 +15,13 @@ const browser=await chromium.launch({headless:true});try{
  await page.locator('#languageSearch').fill('日本語');await page.locator('[data-language="ja"]').click();assert.equal(await page.locator('.topnav [data-i18n="navDashboard"]').textContent(),'概要');assert.equal(await page.locator('#heroTitle').textContent(),'大切なことを、未来へ。');
  await page.reload();await page.waitForFunction(()=>document.body.dataset.workspace==='dashboard');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');assert.equal(await page.locator('#languageCurrent').textContent(),'JA');
  await page.locator('#languageToggle').click();await page.locator('#languageSearch').fill('English');await page.locator('[data-language="en"]').click();await page.locator('#themeToggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+ // Verify the new public content remains visible without a scroll animation.
+ assert.equal(await page.locator('.atlas-use-card').count(),6);assert.equal(await page.locator('.atlas-doc-card').count(),3);
+ assert.equal(await page.locator('.atlas-use').evaluate(el=>getComputedStyle(el).opacity),'1');assert.equal(await page.locator('.atlas-community').evaluate(el=>getComputedStyle(el).opacity),'1');
+ assert.equal(await page.locator('meta[name="everhold-release"]').getAttribute('content'),'0.9.1');
  // Follow each actual project button, verify rendered HTML and return navigation.
  for(const [key,route] of [['projectOverview','overview'],['roadmap','roadmap'],['protocol','continuum-protocol']]){
-   await page.locator('a[data-i18n="'+key+'"]').click();
+   await page.locator('.atlas-doc-card').filter({has:page.locator('[data-i18n="'+key+'"]')}).click();
    await page.waitForURL('**/docs/'+route+'.html');
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('.doc-section').count()>=4,true);
