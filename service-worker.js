@@ -1,4 +1,4 @@
-const CACHE = 'everhold-v13';
+const CACHE = 'everhold-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,12 @@ const ASSETS = [
   './assets/js/languages.js?v=072',
   './assets/img/icon.svg?v=072',
   './assets/img/logo-mark.svg?v=072',
-  './manifest.webmanifest?v=072'
+  './manifest.webmanifest?v=072',
+  './docs/overview.html',
+  './docs/roadmap.html',
+  './docs/continuum-protocol.html',
+  './assets/css/documentation.css?v=1',
+  './assets/js/documentation.js?v=1'
 ];
 
 const scope = new URL(self.registration.scope);

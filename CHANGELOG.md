@@ -1,5 +1,10 @@
 # Changelog
 
+## Documentation website refinement
+- Replace raw Markdown project links with three responsive, branded documentation pages, shared appearance preference, cross-navigation and offline caching.
+- Keep canonical repository Markdown and link to it from each public reading page; add browser and link regression checks.
+
+
 ## v0.7.2 — Spectrum
 - Seven workspace accent palettes, coordinated light and dark surfaces, differentiated dashboard cards, sculpted SVG logo and dimensional text wordmark.
 - Compact navigation and all existing planning controls preserved. Release-versioned brand assets and browser checks for palette variety and wordmark depth.
