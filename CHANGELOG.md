@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.2 — Compass
+- Two-week local calendar, priority filters and sorting, explicit recurring task scheduling and bounded completion history. No automated task creation or notifications.
+- Clear available/future capability boundaries and local-lock guidance. New planner controls localized in English and Bangla.
+- Existing encrypted envelope and schema compatibility retained; no verified collaboration or sensitive-data approval.
+
+
 ## v0.9.1 — Atlas
 - Replace scroll-dependent content reveals with always-visible sections; add six practical planning paths and three useful documentation cards with contributor links.
 - Display the public release version, align PWA shortcuts and assets, prefer matching fresh online HTML and offer a safe reload on service-worker change.

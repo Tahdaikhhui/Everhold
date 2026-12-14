@@ -3,11 +3,11 @@ import {
   createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, upsertRecord, resolveWorkspace
-} from './core.js?v=091';
-import { locales, translate } from './locales.js?v=091';
-import {languages,normalizeLanguage} from './languages.js?v=091';
-import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=091';
-import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay} from './planner.js?v=091';
+} from './core.js?v=092';
+import { locales, translate } from './locales.js?v=092';
+import {languages,normalizeLanguage} from './languages.js?v=092';
+import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=092';
+import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay,calendarDay,calendarDays,nextDueDate} from './planner.js?v=092';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
@@ -194,7 +194,20 @@ function renderGuardians() {
       </div>
     </article>`).join('') : empty('No helpers recorded. Speak directly with prospective helpers before recording consent.');
 }
+let calendarOffset=0;
+function renderCalendar(){
+  const start=new Date();start.setDate(start.getDate()+calendarOffset);
+  const days=calendarDays(calendarDay(start));const items=state.responsibilities.filter(r=>!r.completedAt);
+  $('calendarRange').textContent=days[0]+' — '+days.at(-1);
+  $('taskCalendar').innerHTML=days.map(day=>{
+    const due=items.filter(r=>r.dueDate===day),reviews=items.filter(r=>r.reviewDate===day&&(!r.lastReviewedAt||calendarDay(new Date(r.lastReviewedAt))<day));
+    const date=new Date(day+'T12:00:00');const label=new Intl.DateTimeFormat(language,{weekday:'short',month:'short',day:'numeric'}).format(date);
+    const entry=(r,kind)=>`<button class="calendar-item" type="button" data-edit="responsibilities" data-id="${esc(r.id)}"><span>${esc(kind)}</span> ${esc(r.title)}</button>`;
+    return `<div class="calendar-day" data-today="${day===calendarDay()}"><strong>${esc(label)}</strong>${due.map(r=>entry(r,t('calendarTask'))).join('')}${reviews.map(r=>entry(r,t('calendarReview'))).join('')}${!due.length&&!reviews.length?'<span class="calendar-empty">—</span>':''}</div>`;
+  }).join('');
+}
 function renderWorkBoard(summary=taskSummary(state.responsibilities)){
+  renderCalendar();
   $('workMetrics').innerHTML=[['Open',summary.open,'open'],['Due today',summary.today,'today'],['Overdue',summary.overdue,'overdue'],['Reviews due',summary.review,'review'],['Completed',summary.completed,'completed']].map(([label,count,tone])=>`<div class="work-metric" data-tone="${tone}"><strong>${count}</strong><span>${label}</span></div>`).join('');
   const items=state.responsibilities.filter(r=>!r.completedAt&&(taskTiming(r)==='overdue'||taskTiming(r)==='today'||reviewDue(r))).sort((a,b)=>(a.dueDate||a.reviewDate||'9999').localeCompare(b.dueDate||b.reviewDate||'9999'));
   $('workAgenda').innerHTML=items.length?items.slice(0,8).map(r=>`<div class="agenda-row"><div><strong>${esc(r.title)}</strong><small>${esc([taskTiming(r)==='overdue'?'Overdue':taskTiming(r)==='today'?'Due today':'',reviewDue(r)?'Review due':'',r.dueDate||r.reviewDate].filter(Boolean).join(' · '))}</small></div><button type="button" class="secondary compact" data-edit="responsibilities" data-id="${esc(r.id)}">Review task</button></div>`).join('')+(items.length>8?`<p class="microcopy">Showing 8 of ${items.length}. Use the task filters below for the full list.</p>`:''):empty(summary.total?'No due or overdue items on this device today.':'No tasks yet. Create your own responsibilities to start.');
@@ -208,7 +221,8 @@ function renderResponsibilities() {
     .filter(r=>JSON.stringify(r).toLowerCase().includes(query))
     .filter(r=>!statusFilter || r._status===statusFilter)
     .filter(r=>!$('taskTimingFilter').value||taskTiming(r)===$('taskTimingFilter').value)
-    .sort((a,b)=>Number(!!a.completedAt)-Number(!!b.completedAt)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+    .filter(r=>!$('priorityFilter').value||(r.priority||'normal')===$('priorityFilter').value)
+    .sort((a,b)=>{const rank={high:0,normal:1,low:2};const sort=$('taskSort').value;return Number(!!a.completedAt)-Number(!!b.completedAt)||(sort==='priority'?rank[a.priority||'normal']-rank[b.priority||'normal']:sort==='title'?a.title.localeCompare(b.title):0)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999');});
   const warnings = [];
   if (duplicates.size) warnings.push(`${duplicates.size} possible duplicate responsibility found. Review before relying on it.`);
   const stale = items.filter(r=>reviewDue(r)).length;
@@ -219,7 +233,7 @@ function renderResponsibilities() {
       <h4>${esc(r.title)}</h4><p>${esc(r.instructions || 'No instructions yet.')}</p>
       <div class="meta">
         <span class="badge ${statusClass(r._status)}">${esc(statusLabel(r._status))}</span>
-        <span class="badge">${esc(r.category)}</span><span class="badge">${esc(r.dependent || 'General')}</span>
+        <span class="badge">${esc(t(r.priority==='high'?'priorityHigh':r.priority==='low'?'priorityLow':'priorityNormal'))}</span><span class="badge">${esc(r.category)}</span><span class="badge">${esc(r.dependent || 'General')}</span>
         <span class="badge">Owner: ${esc(r.owner || 'Missing')}</span><span class="badge">Backup: ${esc(r.backup || 'Missing')}</span>
         <span class="badge">${esc(r.trigger)} · Stage ${r.disclosureStage}</span>
         ${r.dueDate?`<span class="badge ${taskTiming(r)==='overdue'?'warn':''}">Due ${esc(r.dueDate)} · ${esc(taskTiming(r))}</span>`:''}
@@ -234,9 +248,12 @@ function renderResponsibilities() {
         ${r.reviewDate?`<p><strong>Review:</strong> ${esc(r.reviewDate)}</p>`:''}
         ${r.checklist.length?`<div class="task-checklist">${r.checklist.map((item,index)=>`<label><input type="checkbox" data-task-check="${esc(r.id)}" data-check-index="${index}" ${item.done?'checked':''} ${r.completedAt?'disabled':''}><span>${esc(item.label)}</span></label>`).join('')}</div>`:''}
         ${r.lastReviewedAt?`<p>Last reviewed: ${esc(r.lastReviewedAt.slice(0,10))}</p>`:''}
+        ${r.repeatRule?`<p>${esc(t('repeatSchedule'))}: ${esc(t({daily:'repeatDaily',weekly:'repeatWeekly',monthly:'repeatMonthly'}[r.repeatRule]))}</p>`:''}
+        ${r.blockedReason?`<p><strong>${esc(t('blockedReason'))}:</strong> ${esc(r.blockedReason)}</p>`:''}
+        ${r.completionHistory?.length?`<details><summary>${esc(t('completionHistory'))} (${r.completionHistory.length})</summary><ul>${r.completionHistory.slice(0,20).map(entry=>`<li>${esc(t(entry.event==='reopened'?'historyReopened':'historyCompleted'))} · ${esc(entry.at.slice(0,10))}${entry.dueDate?' · '+esc(entry.dueDate):''}</li>`).join('')}</ul></details>`:''}
       </details>
       <div class="card-actions">
-        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${esc(r.id)}">Mark completed</button><button class="ghost" data-review-task="${esc(r.id)}">Record review</button>`:`<button class="secondary" data-reopen-task="${esc(r.id)}">Reopen task</button>`}
+        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${esc(r.id)}">Mark completed</button><button class="ghost" data-review-task="${esc(r.id)}">Record review</button>`:`<button class="secondary" data-reopen-task="${esc(r.id)}">Reopen task</button>${r.repeatRule&&nextDueDate(r.dueDate,r.repeatRule,r.repeatAnchor)?`<button class="primary" data-next-task="${esc(r.id)}">${esc(t('scheduleNext'))}</button>`:''}`}
         <button class="secondary" data-edit="responsibilities" data-id="${esc(r.id)}">${esc(t('edit'))}</button>
         <button class="ghost" data-delete="responsibilities" data-id="${esc(r.id)}">${esc(t('remove'))}</button>
       </div>
@@ -350,7 +367,17 @@ document.addEventListener('click', event => {
   const review=event.target.closest('[data-review-task]'),reopen=event.target.closest('[data-reopen-task]');
   if(vaultKey&&(review||reopen)){
     const item=state.responsibilities.find(r=>r.id===(review?.dataset.reviewTask||reopen?.dataset.reopenTask));
-    if(item){if(!confirm(review?'Confirm you reviewed the actual arrangement.':'Reopen this completed task?'))return;beginUndo();if(review)item.lastReviewedAt=new Date().toISOString();else item.completedAt='';persist(review?'Responsibility reviewed':'Responsibility reopened',{undo:true});}
+    if(item){if(!confirm(review?'Confirm you reviewed the actual arrangement.':'Reopen this completed task?'))return;beginUndo();if(review)item.lastReviewedAt=new Date().toISOString();else {item.completionHistory=[{at:new Date().toISOString(),dueDate:item.dueDate||'',event:'reopened'},...(item.completionHistory||[])].slice(0,200);item.completedAt='';}persist(review?'Responsibility reviewed':'Responsibility reopened',{undo:true});}
+  }
+  const next=event.target.closest('[data-next-task]');
+  if(next&&vaultKey){
+    const item=state.responsibilities.find(r=>r.id===next.dataset.nextTask);
+    if(!item?.completedAt)return;
+    const date=nextDueDate(item.dueDate,item.repeatRule,item.repeatAnchor);
+    if(!date||!confirm('Schedule the next occurrence for '+date+'? Checklist items will reset. Prior completion history is retained.'))return;
+    beginUndo();
+    if(!(item.completionHistory||[]).some(e=>e.event==='completed'&&e.at===item.completedAt))item.completionHistory=[{at:item.completedAt,dueDate:item.dueDate||'',event:'completed'},...(item.completionHistory||[])].slice(0,200);
+    item.repeatAnchor=item.repeatAnchor||Number(item.dueDate.slice(8,10));item.dueDate=date;item.completedAt='';item.checklist=item.checklist.map(entry=>({...entry,done:false}));item.blockedReason='';persist('Next responsibility occurrence scheduled',{undo:true});
   }
   const complete = event.target.closest('[data-complete-responsibility]');
   if (complete) {
@@ -360,6 +387,7 @@ document.addEventListener('click', event => {
       if(!confirm('Confirm that this responsibility was actually completed.'))return;
       beginUndo();
       item.completedAt = new Date().toISOString();
+      item.completionHistory=[{at:item.completedAt,dueDate:item.dueDate||'',event:'completed'},...(item.completionHistory||[])].slice(0,200);
       persist(`Responsibility completed: ${item.title}`, {undo:true});
       toast('Responsibility marked completed.');
     }
@@ -397,7 +425,9 @@ bindForm('responsibilityForm', data => {
   const existing=state.responsibilities.find(r=>r.id===data.id);
   if(data.dueDate&&!validDay(data.dueDate)){toast('Invalid due date.');return false;}
   if(existing?.completedAt){toast('Reopen this task before changing its details.');return false;}
-  upsert('responsibilities',{...data,disclosureStage:Number(data.disclosureStage),checklist:mergeChecklist(existing?.checklist||[],data.checklist.split('\n').map(label=>label.trim()).filter(Boolean))},'Responsibility');
+  if(data.repeatRule&&!validDay(data.dueDate)){toast('Choose a due date for recurring responsibilities.');return false;}
+  const repeatAnchor=data.repeatRule?(existing?.dueDate===data.dueDate&&existing?.repeatRule===data.repeatRule?existing.repeatAnchor||Number(data.dueDate.slice(8,10)):Number(data.dueDate.slice(8,10))):0;
+  upsert('responsibilities',{...data,repeatAnchor,completionHistory:existing?.completionHistory||[],disclosureStage:Number(data.disclosureStage),checklist:mergeChecklist(existing?.checklist||[],data.checklist.split('\n').map(label=>label.trim()).filter(Boolean))},'Responsibility');
 });
 
 $('passportForm').addEventListener('submit', event => {
@@ -409,8 +439,11 @@ $('passportForm').addEventListener('submit', event => {
   persist('Emergency Passport updated', {undo:true});
   toast('Card changes recorded; check encrypted save status.');
 });
-['responsibilitySearch','responsibilityStatusFilter','responsibilityGroup','taskTimingFilter'].forEach(id =>
+['responsibilitySearch','responsibilityStatusFilter','responsibilityGroup','taskTimingFilter','priorityFilter','taskSort'].forEach(id =>
   $(id).addEventListener('input', renderResponsibilities));
+$('calendarPrev').addEventListener('click',()=>{calendarOffset=Math.max(-3650,calendarOffset-14);renderCalendar();});
+$('calendarNext').addEventListener('click',()=>{calendarOffset=Math.min(3650,calendarOffset+14);renderCalendar();});
+$('calendarToday').addEventListener('click',()=>{calendarOffset=0;renderCalendar();});
 $('markReviewed').addEventListener('click', () => {
   if(!vaultKey||!confirm('Confirm you have actually reviewed every recorded responsibility.'))return;
   beginUndo();

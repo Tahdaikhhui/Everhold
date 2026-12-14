@@ -1,4 +1,4 @@
-import {normalizeLanguage} from './languages.js?v=091';
+import {normalizeLanguage} from './languages.js?v=092';
 export const SCHEMA_VERSION = 2;
 export const GUARDIAN_ROLES = [
   'Emergency Coordinator','Child Guardian','Medical Guardian','Finance Guardian','Home Guardian',
@@ -72,6 +72,10 @@ function normalizeResponsibility(input = {}) {
     dependent: clean(r.dependent), owner: clean(r.owner), backup: clean(r.backup),
     trigger: clean(r.trigger) || 'Unreachable',
     disclosureStage: Number.isInteger(r.disclosureStage) ? Math.min(4, Math.max(0, r.disclosureStage)) : 2,
+    priority: ['low','normal','high'].includes(r.priority) ? r.priority : 'normal',
+    repeatRule: ['daily','weekly','monthly'].includes(r.repeatRule) ? r.repeatRule : '',
+    repeatAnchor: Number.isInteger(r.repeatAnchor) && r.repeatAnchor>=1 && r.repeatAnchor<=31 ? r.repeatAnchor : 0,
+    completionHistory: asArray(r.completionHistory).filter(item=>item && typeof item==='object' && typeof item.at==='string' && Number.isFinite(Date.parse(item.at))).slice(0,200).map(item=>({at:clean(item.at),dueDate:dateOnly(item.dueDate),event:item.event==='reopened'?'reopened':'completed'})),
     dueDate: dateOnly(r.dueDate), deadline: clean(r.deadline), recurrence: clean(r.recurrence), instructions: clean(r.instructions),
     documentLocation: clean(r.documentLocation), contacts: clean(r.contacts),
     costResponsibility: clean(r.costResponsibility), reviewDate: dateOnly(r.reviewDate),
