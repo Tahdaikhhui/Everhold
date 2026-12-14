@@ -16,7 +16,7 @@ export function taskTiming(task, now = new Date()) {
     const today = calendarDay(now);
     return task.dueDate < today ? 'overdue' : task.dueDate === today ? 'today' : 'upcoming';
 }
-export function reviewDue(task: Task, now = new Date()) {
+export function reviewDue(task, now = new Date()) {
     if (task.completedAt || !validDay(task.reviewDate) || task.reviewDate > calendarDay(now))
         return false;
     const reviewed = new Date(task.lastReviewedAt || '');

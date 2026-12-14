@@ -211,7 +211,7 @@ function renderResponsibilities() {
     .sort((a,b)=>Number(!!a.completedAt)-Number(!!b.completedAt)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
   const warnings = [];
   if (duplicates.size) warnings.push(`${duplicates.size} possible duplicate responsibility found. Review before relying on it.`);
-  const stale = items.filter(r=>r._status==='stale').length;
+  const stale = items.filter(r=>reviewDue(r)).length;
   if (stale) warnings.push(`${stale} responsibility review date has passed.`);
   $('responsibilityWarnings').innerHTML = warnings.map(w=>`<p>⚠ ${esc(w)}</p>`).join('');
   const card = r => `
@@ -383,20 +383,20 @@ function bindForm(id, handler) {
     if(!vaultKey)return;
     const data=Object.fromEntries(new FormData(event.currentTarget).entries());
     if (('name' in data && !data.name.trim()) || ('title' in data && !data.title.trim())) { toast(t('nameRequired')); return; }
-    handler(data);
+    if(handler(data)===false)return;
     event.currentTarget.closest('dialog')?.close();
     event.currentTarget.reset();
   });
 }
 bindForm('dependentForm', data => upsert('dependents', data, 'Dependent'));
-bindForm('guardianForm', data => {if(data.status==='Accepted'&&!confirm('Confirm that you personally discussed this role and the person agreed. Everhold cannot independently verify consent.'))return;upsert('guardians', {
+bindForm('guardianForm', data => {if(data.status==='Accepted'&&!confirm('Confirm that you personally discussed this role and the person agreed. Everhold cannot independently verify consent.'))return false;upsert('guardians', {
   ...data, disclosureStage:Number(data.disclosureStage),
   assignedDependents:data.assignedDependents.split(',').map(x=>x.trim()).filter(Boolean)
 }, 'Guardian');});
 bindForm('responsibilityForm', data => {
   const existing=state.responsibilities.find(r=>r.id===data.id);
-  if(data.dueDate&&!validDay(data.dueDate)){toast('Invalid due date.');return;}
-  if(existing?.completedAt){toast('Reopen this task before changing its details.');return;}
+  if(data.dueDate&&!validDay(data.dueDate)){toast('Invalid due date.');return false;}
+  if(existing?.completedAt){toast('Reopen this task before changing its details.');return false;}
   upsert('responsibilities',{...data,disclosureStage:Number(data.disclosureStage),checklist:mergeChecklist(existing?.checklist||[],data.checklist.split('\n').map(label=>label.trim()).filter(Boolean))},'Responsibility');
 });
 
