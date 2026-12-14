@@ -1,4 +1,3 @@
-// Calendar dates use the user's local day, not a UTC date conversion.
 export function calendarDay(now = new Date()) {
     return String(now.getFullYear()).padStart(4, '0') + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 }
