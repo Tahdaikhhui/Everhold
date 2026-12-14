@@ -21,7 +21,7 @@ const browser=await chromium.launch({headless:true});try{
  assert.equal(await page.locator('meta[name="everhold-release"]').getAttribute('content'),'0.9.1');
  // Follow each actual project button, verify rendered HTML and return navigation.
  for(const [key,route] of [['projectOverview','overview'],['roadmap','roadmap'],['protocol','continuum-protocol']]){
-   await page.locator('a[data-i18n="'+key+'"]').click();
+   await page.locator('.atlas-doc-card').filter({has:page.locator('[data-i18n="'+key+'"]')}).click();
    await page.waitForURL('**/docs/'+route+'.html');
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('.doc-section').count()>=4,true);
