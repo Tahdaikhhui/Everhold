@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.2 — Spectrum
+- Seven workspace accent palettes, coordinated light and dark surfaces, differentiated dashboard cards, sculpted SVG logo and dimensional text wordmark.
+- Compact navigation and all existing planning controls preserved. Release-versioned brand assets and browser checks for palette variety and wordmark depth.
+
+
 ## v0.7.1 — Compact interface and release coherence
 - Compact icon navigation and one-click theme switch, searchable 32-language library with expanded translated controls and labels.
 - Versioned HTML entry assets and module dependencies prevent stale cached scripts from mixing with new markup.

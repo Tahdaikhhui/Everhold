@@ -8,11 +8,11 @@ It coordinates trusted guardians, dependents, responsibilities, playbooks, stage
 
 **Live demo:** <https://tahdaikhhui.github.io/Everhold/>
 
-> **Status: v0.7.1 local-first demo.** This is a GitHub Pages demonstration, not a production service. Data is stored only in your browser's local storage. There are no accounts, no backend, no notifications, and no encryption. **Do not enter real sensitive data in the public demo** — use fictional examples only.
+> **Status: v0.7.2 local-first demo.** This is a GitHub Pages demonstration, not a production service. Data is stored only in your browser's local storage. There are no accounts, no backend, no notifications, and no encryption. **Do not enter real sensitive data in the public demo** — use fictional examples only.
 
-<!-- Screenshots will be added here once the v0.7.1 interface is final. No placeholder image is shown so the README never depicts a UI that does not exist. -->
+<!-- Screenshots will be added here once the v0.7.2 interface is final. No placeholder image is shown so the README never depicts a UI that does not exist. -->
 
-## What the v0.7.1 demo includes
+## What the v0.7.2 demo includes
 
 - **Horizon visual identity** with warm ivory, evergreen, a held-thread continuity mark, readable forms, icon-led navigation, a bilingual mission and seven-step guide, dedicated hash-routed workspaces and a print-friendly Emergency Passport.
 
