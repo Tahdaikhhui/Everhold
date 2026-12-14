@@ -1,6 +1,6 @@
 {
   "background_color": "#f5f5ef",
-  "description": "A thoughtful Human Continuity planning demonstration.",
+  "description": "A device-local Human Continuity planning workspace.",
   "display": "standalone",
   "icons": [
     {
@@ -16,13 +16,13 @@
   "short_name": "Everhold",
   "shortcuts": [
     {
-      "description": "Open the Emergency Passport",
-      "name": "Emergency Passport",
-      "url": "./index.html#emergency"
+      "name": "Responsibilities",
+      "description": "Open your action agenda",
+      "url": "./index.html#prepare"
     },
     {
-      "description": "Run a safe continuity simulation",
-      "name": "Practice playbooks",
+      "name": "Action library",
+      "description": "Explore planning references",
       "url": "./index.html#practice"
     }
   ],

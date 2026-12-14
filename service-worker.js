@@ -1,19 +1,18 @@
-const CACHE = 'everhold-v17';
+const CACHE = 'everhold-v18';
 const ASSETS = [
   './',
   './index.html',
-  './assets/css/styles.css?v=090',
-  './assets/js/app.js?v=090',
-  './assets/js/core.js?v=090',
-  './assets/js/locales.js?v=090',
-  './assets/js/languages.js?v=090',
-  './assets/js/vault.js?v=090',
-  './assets/js/planner.js?v=090',
-  './assets/img/icon.svg?v=090',
-  './assets/img/icon.svg?v=072',
-  './assets/img/logo-mark.svg?v=072',
-  './assets/img/logo-mark.svg?v=090',
-  './manifest.webmanifest?v=090',
+  './assets/css/styles.css?v=091',
+  './assets/js/app.js?v=091',
+  './assets/js/core.js?v=091',
+  './assets/js/locales.js?v=091',
+  './assets/js/languages.js?v=091',
+  './assets/js/vault.js?v=091',
+  './assets/js/planner.js?v=091',
+  './assets/img/icon.svg?v=091',
+  './assets/img/icon.svg',
+  './assets/img/logo-mark.svg?v=091',
+  './manifest.webmanifest?v=091',
   './docs/overview.html',
   './docs/roadmap.html',
   './docs/continuum-protocol.html',
@@ -53,6 +52,10 @@ self.addEventListener('fetch', event => {
       // Serve the HTML paired with this worker's cached modules. The browser
       // independently checks for a new worker on navigation and app startup.
       const cached = await cache.match(entry.href);
+      try {
+        const fresh=await fetch(event.request,{cache:'no-store'});
+        if(fresh.ok&&(await fresh.clone().text()).includes('<meta name="everhold-release" content="0.9.1">'))return fresh;
+      } catch {}
       return cached || fetch(event.request);
     })());
     return;

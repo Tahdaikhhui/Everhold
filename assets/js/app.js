@@ -3,11 +3,11 @@ import {
   createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, upsertRecord, resolveWorkspace
-} from './core.js?v=090';
-import { locales, translate } from './locales.js?v=090';
-import {languages,normalizeLanguage} from './languages.js?v=090';
-import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=090';
-import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay} from './planner.js?v=090';
+} from './core.js?v=091';
+import { locales, translate } from './locales.js?v=091';
+import {languages,normalizeLanguage} from './languages.js?v=091';
+import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=091';
+import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay} from './planner.js?v=091';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
@@ -483,49 +483,13 @@ applyTheme();
 render();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  let hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)$('releaseNotice').hidden=false;hadController=true;});
   navigator.serviceWorker.register('service-worker.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
+  $('reloadRelease').addEventListener('click',()=>{if(vaultKey||pendingSaves||saveFailed){toast('Save or export your changes and lock the vault before reloading.');return;}location.reload();});
 }
 
-/* Quiet editorial motion: section reveals and a barely perceptible
-   drift of the background continuity symbols. Disabled for
-   reduced-motion and coarse/touch pointers. */
-(() => {
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const revealTargets = document.querySelectorAll('.section, .stats article, .mode-card, .panel, .passport, .guided-banner');
-  if (reducedMotion || !('IntersectionObserver' in window)) {
-    revealTargets.forEach(el => el.classList.add('is-visible'));
-  } else {
-    revealTargets.forEach(el => el.classList.add('reveal'));
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      }
-    }, { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
-    revealTargets.forEach(el => observer.observe(el));
-  }
-
-  if (reducedMotion || !finePointer) return;
-  const hero = document.querySelector('.hero');
-  const symbols = document.querySelector('.hero-symbols');
-  const mark = document.querySelector('.hero-mark');
-  if (!hero || !symbols) return;
-  hero.addEventListener('pointermove', event => {
-    const rect = hero.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    symbols.style.transform = `translate3d(${x * -10}px, ${y * -7}px, 0)`;
-    if (mark) mark.style.transform = `translate3d(${x * 8}px, ${y * 6}px, 0)`;
-  });
-  hero.addEventListener('pointerleave', () => {
-    symbols.style.transform = '';
-    if (mark) mark.style.transform = '';
-  });
-})();
-
+// Content is never hidden pending an animation or scroll observer.
 /* Keep navigation available and location explicit on every viewport. */
 function updateNavigationLocation() {
   let workspace=resolveWorkspace(location.hash,document.body.dataset.workspace);
