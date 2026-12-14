@@ -28,7 +28,8 @@ func TestPostgresIntegration(t *testing.T){
  if e=tx.QueryRow(ctx,"SELECT count(*) FROM everhold.vaults").Scan(&count);e!=nil||count!=0{t.Fatalf("unscoped read leaked: %d %v",count,e)}
  if _,e=tx.Exec(ctx,"SELECT set_config('everhold.owner',$1,true)",b);e!=nil{t.Fatal(e)}
  if e=tx.QueryRow(ctx,"SELECT count(*) FROM everhold.vaults").Scan(&count);e!=nil||count!=0{t.Fatal("RLS leaked other owner")}
- if _,e=tx.Exec(ctx,"UPDATE everhold.vaults SET revision=$1 WHERE owner_id=$2",first.Revision,a);e!=nil{t.Fatal(e)}
+ if tag,e:=tx.Exec(ctx,"UPDATE everhold.vaults SET revision=$1 WHERE owner_id=$2",first.Revision,a);e!=nil||tag.RowsAffected()!=0{t.Fatal("RLS allowed cross-owner update")}
+ if _,e=tx.Exec(ctx,"INSERT INTO everhold.vaults(owner_id,revision,envelope) VALUES($1,$2,\'{\"format\":\"everhold-local-vault-v1\"}\'::jsonb)",strings.Repeat("c",64),first.Revision);e==nil{t.Fatal("RLS allowed cross-owner insert")}
  _=tx.Rollback(ctx)
  var wg sync.WaitGroup;errs:=make(chan error,2)
  for i:=0;i<2;i++{wg.Add(1);go func(){defer wg.Done();_,e:=p.Put(a,first.Revision,env);errs<-e}()}
