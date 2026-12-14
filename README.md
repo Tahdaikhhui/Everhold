@@ -27,16 +27,16 @@ Everhold is an open-source initiative to make continuity planning more accessibl
 | Capability | What it does |
 | :--- | :--- |
 | Private vault | Passphrase-encrypted local planning records and backups |
-| Responsibilities | Organize dependents, commitments, owners and backups |
+| Responsibilities | Organize dependents, dated responsibilities, owners, backups and interactive checklists |
 | Guardian Circle | Record trusted helpers, intended scope and self-reported consent |
 | Action library | Prepare real responsibilities without simulated activation |
 | Planning card | Create a minimal printable reference |
-| Personal workspace | Review progress, lock, restore or delete your plan |
+| Personal workspace | Track actual task completion, due dates and reviews; lock, restore or delete your plan |
 
 Responsive interface · Light and dark appearance · 32 language choices (partial localization) · Offline-capable application shell.
 
 > [!IMPORTANT]
-> **v0.8.1 · Foundation — local encrypted workspace candidate.** Use non-sensitive information only. Independent security review is outstanding. The public app has no accounts, verified guardian access, cloud synchronization or emergency notifications. Everhold is not an emergency service or a substitute for legal or medical professionals.
+> **v0.9.0 · Continuity — local encrypted workspace candidate.** Use non-sensitive information only. Independent security review is outstanding. The public app has no accounts, verified guardian access, cloud synchronization or emergency notifications. Everhold is not an emergency service or a substitute for legal or medical professionals.
 
 ## Architecture
 

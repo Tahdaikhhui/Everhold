@@ -1,12 +1,13 @@
 import {
   DISCLOSURE_STAGES, GUARDIAN_ROLES,
-  computeReadiness, createEmptyState, duplicateResponsibilities, exportPlan,
+  createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, upsertRecord, resolveWorkspace
-} from './core.js?v=081';
-import { locales, translate } from './locales.js?v=081';
-import {languages,normalizeLanguage} from './languages.js?v=081';
-import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=081';
+} from './core.js?v=090';
+import { locales, translate } from './locales.js?v=090';
+import {languages,normalizeLanguage} from './languages.js?v=090';
+import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=090';
+import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay} from './planner.js?v=090';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
@@ -112,25 +113,23 @@ function statusClass(status) {
 function render() {
   applyLanguage();
   showStorageNotice();
-  const readiness = computeReadiness(state);
-  $('readinessScore').textContent = readiness.score;
-  $('readinessRingText').textContent = `${readiness.score}%`;
-  $('readinessRing').dataset.score = String(readiness.score);
-  $('dialProgress').setAttribute('stroke-dasharray', `${readiness.score} ${100-readiness.score}`);
-  $('milestoneCount').textContent = `${readiness.checks.filter(c=>c.done).length} / ${readiness.checks.length}`;
-  $('readinessRing').setAttribute('aria-label', `${t('planCompletion')} ${readiness.score}%`);
-  $('readinessBar').value = readiness.score;
-  $('readinessBar').setAttribute('aria-label', t('planCompletion'));
-  $('nextActionText').textContent = readiness.nextAction ? t('check_'+readiness.nextAction.id) : t('planReadyNext');
-  $('nextActionLink').href = readiness.nextAction?.href || '#practice';
-  $('nextActionLink').textContent = readiness.nextAction ? t('continue') : t('modePractice');
-  $('readinessChecklist').innerHTML = readiness.checks.map(check =>
-    `<li class="${check.done?'done':''}"><span class="check" aria-hidden="true">${check.done?'✓':'○'}</span><span>${esc(t('check_'+check.id))}</span><span class="sr-only">${esc(t(check.done?'readinessComplete':'readinessRemaining'))}</span></li>`
-  ).join('');
+  const summary=taskSummary(state.responsibilities);
+  $('readinessScore').textContent=summary.percent;
+  $('readinessRingText').textContent=summary.percent+'%';
+  $('readinessRing').dataset.score=String(summary.percent);
+  $('dialProgress').setAttribute('stroke-dasharray',summary.percent+' '+(100-summary.percent));
+  $('milestoneCount').textContent=summary.completed+' / '+summary.total;
+  $('readinessRing').setAttribute('aria-label',summary.completed+' of '+summary.total+' tasks completed');
+  $('readinessBar').value=summary.percent;
+  $('readinessBar').setAttribute('aria-label','Task completion');
+  $('nextActionText').textContent=!summary.total?'Create your first responsibility.':summary.overdue?summary.overdue+' overdue tasks need attention.':summary.today?summary.today+' tasks due today.':summary.review?summary.review+' reviews due.':summary.open?summary.open+' open tasks to organize.':'All recorded tasks are completed. Review your plan for changes.';
+  $('nextActionLink').href='#prepare';$('nextActionLink').textContent=t('continue');
+  $('readinessChecklist').innerHTML=[['Open',summary.open],['Completed',summary.completed],['Due today',summary.today],['Overdue',summary.overdue],['Reviews due',summary.review],['Blocked',summary.blocked]].map(([label,count])=>`<li><span>${esc(label)}</span><strong>${count}</strong></li>`).join('');
+  renderWorkBoard(summary);
   $('statDependents').textContent = state.dependents.length;
   $('statGuardians').textContent = state.guardians.filter(g=>g.status==='Accepted').length;
   $('statResponsibilities').textContent = state.responsibilities.length;
-  $('statPlaybooks').textContent = playbookTemplates.length;
+  $('statPlaybooks').textContent = summary.completed;
   $('guidedButton').textContent=t('guidedButton');updateVaultAccess();
   renderGraph(); renderDependents(); renderGuardians(); renderResponsibilities();
   renderPlaybooks(); renderStages(); renderPassport(); renderAudit(); renderOptions();
@@ -195,6 +194,11 @@ function renderGuardians() {
       </div>
     </article>`).join('') : empty('No helpers recorded. Speak directly with prospective helpers before recording consent.');
 }
+function renderWorkBoard(summary=taskSummary(state.responsibilities)){
+  $('workMetrics').innerHTML=[['Open',summary.open,'open'],['Due today',summary.today,'today'],['Overdue',summary.overdue,'overdue'],['Reviews due',summary.review,'review'],['Completed',summary.completed,'completed']].map(([label,count,tone])=>`<div class="work-metric" data-tone="${tone}"><strong>${count}</strong><span>${label}</span></div>`).join('');
+  const items=state.responsibilities.filter(r=>!r.completedAt&&(taskTiming(r)==='overdue'||taskTiming(r)==='today'||reviewDue(r))).sort((a,b)=>(a.dueDate||a.reviewDate||'9999').localeCompare(b.dueDate||b.reviewDate||'9999'));
+  $('workAgenda').innerHTML=items.length?items.slice(0,8).map(r=>`<div class="agenda-row"><div><strong>${esc(r.title)}</strong><small>${esc([taskTiming(r)==='overdue'?'Overdue':taskTiming(r)==='today'?'Due today':'',reviewDue(r)?'Review due':'',r.dueDate||r.reviewDate].filter(Boolean).join(' · '))}</small></div><button type="button" class="secondary compact" data-edit="responsibilities" data-id="${esc(r.id)}">Review task</button></div>`).join('')+(items.length>8?`<p class="microcopy">Showing 8 of ${items.length}. Use the task filters below for the full list.</p>`:''):empty(summary.total?'No due or overdue items on this device today.':'No tasks yet. Create your own responsibilities to start.');
+}
 function renderResponsibilities() {
   const query = ($('responsibilitySearch').value || '').trim().toLowerCase();
   const statusFilter = $('responsibilityStatusFilter').value;
@@ -202,10 +206,12 @@ function renderResponsibilities() {
   const duplicates = new Set(duplicateResponsibilities(state.responsibilities));
   let items = state.responsibilities.map(r=>({...r,_status:responsibilityStatus(r,state)}))
     .filter(r=>JSON.stringify(r).toLowerCase().includes(query))
-    .filter(r=>!statusFilter || r._status===statusFilter);
+    .filter(r=>!statusFilter || r._status===statusFilter)
+    .filter(r=>!$('taskTimingFilter').value||taskTiming(r)===$('taskTimingFilter').value)
+    .sort((a,b)=>Number(!!a.completedAt)-Number(!!b.completedAt)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
   const warnings = [];
   if (duplicates.size) warnings.push(`${duplicates.size} possible duplicate responsibility found. Review before relying on it.`);
-  const stale = items.filter(r=>r._status==='stale').length;
+  const stale = items.filter(r=>reviewDue(r)).length;
   if (stale) warnings.push(`${stale} responsibility review date has passed.`);
   $('responsibilityWarnings').innerHTML = warnings.map(w=>`<p>⚠ ${esc(w)}</p>`).join('');
   const card = r => `
@@ -216,6 +222,8 @@ function renderResponsibilities() {
         <span class="badge">${esc(r.category)}</span><span class="badge">${esc(r.dependent || 'General')}</span>
         <span class="badge">Owner: ${esc(r.owner || 'Missing')}</span><span class="badge">Backup: ${esc(r.backup || 'Missing')}</span>
         <span class="badge">${esc(r.trigger)} · Stage ${r.disclosureStage}</span>
+        ${r.dueDate?`<span class="badge ${taskTiming(r)==='overdue'?'warn':''}">Due ${esc(r.dueDate)} · ${esc(taskTiming(r))}</span>`:''}
+        ${reviewDue(r)?'<span class="badge warn">Review due</span>':''}
         ${r.deadline?`<span class="badge">${esc(r.deadline)}</span>`:''}
         ${duplicates.has(r.id)?'<span class="badge warn">Possible duplicate</span>':''}
       </div>
@@ -224,10 +232,11 @@ function renderResponsibilities() {
         ${r.contacts?`<p><strong>Contacts:</strong> ${esc(r.contacts)}</p>`:''}
         ${r.costResponsibility?`<p><strong>Cost:</strong> ${esc(r.costResponsibility)}</p>`:''}
         ${r.reviewDate?`<p><strong>Review:</strong> ${esc(r.reviewDate)}</p>`:''}
-        ${r.checklist.length?`<ul>${r.checklist.map(item=>`<li>${item.done?'✓':'○'} ${esc(item.label)}</li>`).join('')}</ul>`:''}
+        ${r.checklist.length?`<div class="task-checklist">${r.checklist.map((item,index)=>`<label><input type="checkbox" data-task-check="${esc(r.id)}" data-check-index="${index}" ${item.done?'checked':''} ${r.completedAt?'disabled':''}><span>${esc(item.label)}</span></label>`).join('')}</div>`:''}
+        ${r.lastReviewedAt?`<p>Last reviewed: ${esc(r.lastReviewedAt.slice(0,10))}</p>`:''}
       </details>
       <div class="card-actions">
-        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${esc(r.id)}">Mark completed</button>`:''}
+        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${esc(r.id)}">Mark completed</button><button class="ghost" data-review-task="${esc(r.id)}">Record review</button>`:`<button class="secondary" data-reopen-task="${esc(r.id)}">Reopen task</button>`}
         <button class="secondary" data-edit="responsibilities" data-id="${esc(r.id)}">${esc(t('edit'))}</button>
         <button class="ghost" data-delete="responsibilities" data-id="${esc(r.id)}">${esc(t('remove'))}</button>
       </div>
@@ -338,13 +347,19 @@ document.addEventListener('click', event => {
       toast(`Guardian marked ${guardian.status.toLowerCase()}.`);
     }
   }
+  const review=event.target.closest('[data-review-task]'),reopen=event.target.closest('[data-reopen-task]');
+  if(vaultKey&&(review||reopen)){
+    const item=state.responsibilities.find(r=>r.id===(review?.dataset.reviewTask||reopen?.dataset.reopenTask));
+    if(item){if(!confirm(review?'Confirm you reviewed the actual arrangement.':'Reopen this completed task?'))return;beginUndo();if(review)item.lastReviewedAt=new Date().toISOString();else item.completedAt='';persist(review?'Responsibility reviewed':'Responsibility reopened',{undo:true});}
+  }
   const complete = event.target.closest('[data-complete-responsibility]');
   if (complete) {
     const item = state.responsibilities.find(r=>r.id===complete.dataset.completeResponsibility);
     if (item && vaultKey) {
+      if(item.blockedReason||item.checklist.some(entry=>!entry.done)){toast('Resolve the block and finish checklist items before marking completed.');return;}
+      if(!confirm('Confirm that this responsibility was actually completed.'))return;
       beginUndo();
       item.completedAt = new Date().toISOString();
-      item.checklist = item.checklist.map(entry=>({...entry,done:true}));
       persist(`Responsibility completed: ${item.title}`, {undo:true});
       toast('Responsibility marked completed.');
     }
@@ -352,6 +367,15 @@ document.addEventListener('click', event => {
 
 });
 
+document.addEventListener('change',event=>{
+  const input=event.target.closest('[data-task-check]');if(!input||!vaultKey)return;
+  const item=state.responsibilities.find(r=>r.id===input.dataset.taskCheck),index=Number(input.dataset.checkIndex);
+  if(!item||item.completedAt||!Number.isInteger(index)||!item.checklist[index])return;
+  beginUndo();item.checklist[index].done=input.checked;persist('Responsibility checklist updated',{undo:true});
+  // Rendering replaces the card; restore the expanded details and keyboard focus.
+  const next=[...document.querySelectorAll('[data-task-check]')].find(el=>el.dataset.taskCheck===item.id&&Number(el.dataset.checkIndex)===index);
+  if(next){next.closest('details').open=true;next.focus();}
+});
 function bindForm(id, handler) {
   $(id).addEventListener('submit', event => {
     if (event.submitter?.value === 'cancel') return;
@@ -359,20 +383,22 @@ function bindForm(id, handler) {
     if(!vaultKey)return;
     const data=Object.fromEntries(new FormData(event.currentTarget).entries());
     if (('name' in data && !data.name.trim()) || ('title' in data && !data.title.trim())) { toast(t('nameRequired')); return; }
-    handler(data);
+    if(handler(data)===false)return;
     event.currentTarget.closest('dialog')?.close();
     event.currentTarget.reset();
   });
 }
 bindForm('dependentForm', data => upsert('dependents', data, 'Dependent'));
-bindForm('guardianForm', data => {if(data.status==='Accepted'&&!confirm('Confirm that you personally discussed this role and the person agreed. Everhold cannot independently verify consent.'))return;upsert('guardians', {
+bindForm('guardianForm', data => {if(data.status==='Accepted'&&!confirm('Confirm that you personally discussed this role and the person agreed. Everhold cannot independently verify consent.'))return false;upsert('guardians', {
   ...data, disclosureStage:Number(data.disclosureStage),
   assignedDependents:data.assignedDependents.split(',').map(x=>x.trim()).filter(Boolean)
 }, 'Guardian');});
-bindForm('responsibilityForm', data => upsert('responsibilities', {
-  ...data, disclosureStage:Number(data.disclosureStage),
-  checklist:data.checklist.split('\n').map(label=>label.trim()).filter(Boolean).map(label=>({label,done:false}))
-}, 'Responsibility'));
+bindForm('responsibilityForm', data => {
+  const existing=state.responsibilities.find(r=>r.id===data.id);
+  if(data.dueDate&&!validDay(data.dueDate)){toast('Invalid due date.');return false;}
+  if(existing?.completedAt){toast('Reopen this task before changing its details.');return false;}
+  upsert('responsibilities',{...data,disclosureStage:Number(data.disclosureStage),checklist:mergeChecklist(existing?.checklist||[],data.checklist.split('\n').map(label=>label.trim()).filter(Boolean))},'Responsibility');
+});
 
 $('passportForm').addEventListener('submit', event => {
   event.preventDefault();
@@ -383,10 +409,10 @@ $('passportForm').addEventListener('submit', event => {
   persist('Emergency Passport updated', {undo:true});
   toast('Card changes recorded; check encrypted save status.');
 });
-['responsibilitySearch','responsibilityStatusFilter','responsibilityGroup'].forEach(id =>
+['responsibilitySearch','responsibilityStatusFilter','responsibilityGroup','taskTimingFilter'].forEach(id =>
   $(id).addEventListener('input', renderResponsibilities));
 $('markReviewed').addEventListener('click', () => {
-  if(!vaultKey)return;
+  if(!vaultKey||!confirm('Confirm you have actually reviewed every recorded responsibility.'))return;
   beginUndo();
   const today = new Date().toISOString();
   state.responsibilities.forEach(r=>{ r.lastReviewedAt = today; });

@@ -19,6 +19,7 @@
     "removeComments": false
   },
   "include": [
-    "vault.ts"
+    "vault.ts",
+    "planner.ts"
   ]
 }

@@ -1,4 +1,4 @@
-import {normalizeLanguage} from './languages.js?v=081';
+import {normalizeLanguage} from './languages.js?v=090';
 export const SCHEMA_VERSION = 2;
 export const GUARDIAN_ROLES = [
   'Emergency Coordinator','Child Guardian','Medical Guardian','Finance Guardian','Home Guardian',
@@ -72,7 +72,7 @@ function normalizeResponsibility(input = {}) {
     dependent: clean(r.dependent), owner: clean(r.owner), backup: clean(r.backup),
     trigger: clean(r.trigger) || 'Unreachable',
     disclosureStage: Number.isInteger(r.disclosureStage) ? Math.min(4, Math.max(0, r.disclosureStage)) : 2,
-    deadline: clean(r.deadline), recurrence: clean(r.recurrence), instructions: clean(r.instructions),
+    dueDate: dateOnly(r.dueDate), deadline: clean(r.deadline), recurrence: clean(r.recurrence), instructions: clean(r.instructions),
     documentLocation: clean(r.documentLocation), contacts: clean(r.contacts),
     costResponsibility: clean(r.costResponsibility), reviewDate: dateOnly(r.reviewDate),
     checklist: asArray(r.checklist).map(item => typeof item === 'string'

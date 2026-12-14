@@ -1,0 +1,44 @@
+export function calendarDay(now = new Date()) {
+    return String(now.getFullYear()).padStart(4, '0') + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+}
+export function validDay(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+        return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+export function taskTiming(task, now = new Date()) {
+    if (task.completedAt)
+        return 'completed';
+    if (!validDay(task.dueDate))
+        return 'unscheduled';
+    const today = calendarDay(now);
+    return task.dueDate < today ? 'overdue' : task.dueDate === today ? 'today' : 'upcoming';
+}
+export function reviewDue(task, now = new Date()) {
+    if (task.completedAt || !validDay(task.reviewDate) || task.reviewDate > calendarDay(now))
+        return false;
+    const reviewed = new Date(task.lastReviewedAt || '');
+    return !Number.isFinite(reviewed.getTime()) || calendarDay(reviewed) < task.reviewDate;
+}
+export function taskSummary(tasks, now = new Date()) {
+    const completed = tasks.filter(task => !!task.completedAt).length;
+    return {
+        total: tasks.length,
+        completed,
+        open: tasks.length - completed,
+        overdue: tasks.filter(task => taskTiming(task, now) === 'overdue').length,
+        today: tasks.filter(task => taskTiming(task, now) === 'today').length,
+        review: tasks.filter(task => reviewDue(task, now)).length,
+        blocked: tasks.filter(task => !task.completedAt && !!task.blockedReason).length,
+        percent: tasks.length ? Math.round(completed * 100 / tasks.length) : 0
+    };
+}
+export function mergeChecklist(previous, labels) {
+    const unused = previous.map(item => ({ ...item }));
+    return labels.map(label => {
+        const index = unused.findIndex(item => item.label === label);
+        const matched = index >= 0 ? unused.splice(index, 1)[0] : undefined;
+        return { label, done: matched?.done === true };
+    });
+}
