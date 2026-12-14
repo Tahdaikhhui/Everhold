@@ -15,7 +15,7 @@
 [![Everhold CI](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml)
 [![GitHub Pages](https://github.com/Tahdaikhhui/Everhold/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/pages.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-385bad)](LICENSE)
-[![Release: 0.7.2](https://img.shields.io/badge/Version-0.7.2-17665b)](CHANGELOG.md)
+[![Release: 0.7.2](https://img.shields.io/badge/Version-0.8.0-17665b)](CHANGELOG.md)
 
 </div>
 
@@ -42,17 +42,17 @@ Not another password manager. Not a surveillance system. Not a promise that tech
 [**Open Everhold in your browser →**](https://tahdaikhhui.github.io/Everhold/)
 
 > [!IMPORTANT]
-> **Current release: v0.7.2 — Spectrum | Local planning preview.** Explore with fictional information only. The public application has no accounts, encryption, verified guardian consent or live notifications. Data stays in local browser storage; exported files are unencrypted. This is not a production emergency service or a place to store real sensitive information.
+> **Current release: v0.8.0 — Sanctuary | Local encrypted workspace candidate.** Use non-sensitive planning information only. New plan data and backups use local passphrase encryption. The application has no accounts, verified guardian consent or live notifications. Independent security review is pending. This is not a production emergency service or a place to store real sensitive information.
 
 | Workspace | What you can explore today |
 | :--- | :--- |
 | **Overview** | A dimensional Family Readiness board, planning milestones and a suggested next action. |
-| **Start here** | An introduction to Human Continuity, seven guided planning steps, a fictional family example and practical FAQs. |
+| **Start here** | An introduction to Human Continuity, seven planning steps and practical FAQs. |
 | **Responsibilities** | Identify dependents, organize everyday commitments, assign prospective owners and backups, and review gaps. |
-| **Guardian Circle** | Model trusted helpers, their roles, consent status, and limits on staged information disclosure. |
-| **Practice** | Explore nine continuity playbooks and rehearse verification, staged activation and cancellation without notifying anyone. |
-| **Emergency Passport** | Assemble a fictional, minimal emergency-information card in print and wallet views. |
-| **Your data** | Export, import, review, undo and delete local plans using a portable JSON format. |
+| **Guardian Circle** | Record prospective helpers, owner-recorded consent and intended scope. No access is granted. |
+| **Action library** | Nine reference topics for user-authored responsibilities. No activation or simulation controls. |
+| **Emergency Passport** | Assemble a non-sensitive, minimal planning reference card in print and wallet views. |
+| **Your data** | Export and restore encrypted backups, review, undo, lock and delete local plans. |
 
 The Spectrum interface includes a sculpted SVG identity, seven coordinated workspace colors, light/dark/system appearance, compact responsive navigation, and a searchable **32-language library**. English and Bangla have broader existing translations; the other 30 language packs cover core navigation and common controls, with English fallback for untranslated guidance.
 
@@ -63,14 +63,14 @@ flowchart TD
     A["Identify who depends on you"] --> B["Document responsibilities"]
     B --> C["Choose trusted people and backups"]
     C --> D["Define consent, scope and information limits"]
-    D --> E["Rehearse a continuity playbook"]
+    D --> E["Organize real actions"]
     E --> F["Review, update and export your plan"]
     F --> A
 ```
 
-Start with one person, one responsibility and one clear instruction. Everhold provides eight guided starting scenarios, including parents, caregivers, migrant workers, people living with chronic illness, small-business owners, pet owners, disaster-prone households and solo travelers.
+Start with one person, one responsibility and one clear instruction. Start with your own non-sensitive responsibilities; no example people or tasks are inserted.
 
-Readiness is a measure of **planning completion**, not a guarantee of real-world safety. The present application models the process locally; it does not deliver instructions to anyone.
+Readiness is a measure of **planning completion**, not a guarantee of real-world safety. The application records user-authored planning work locally; it does not deliver instructions to anyone.
 
 ## The open standard behind the project
 
@@ -137,7 +137,7 @@ The GitHub CI workflow also exercises Chromium browser interactions using Playwr
 
 | Direction | Focus |
 | :--- | :--- |
-| **Now — local planning preview** | Improve the planning experience, accessibility, translations, portability and offline reliability. |
+| **Now — encrypted local workspace candidate** | Review the encrypted vault candidate and improve accessibility, translations, portability and offline reliability. |
 | **Trust foundation** | Research with diverse communities, independent threat-model review, accessibility audits and country-pack foundations. |
 | **Production candidate** | Secure authentication and recovery, encrypted information, verified guardian consent, revocation, human-confirmed activation and independent review. |
 | **Long-term ecosystem** | Open protocol interoperability, self-hosted deployments and carefully governed institutional integrations. |

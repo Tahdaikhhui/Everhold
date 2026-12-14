@@ -518,3 +518,7 @@ function updateNavigationLocation() {
 function navigateWorkspace(workspace) { if (location.hash !== '#'+workspace) location.hash=workspace; else updateNavigationLocation(); }
 window.addEventListener('hashchange', () => { updateNavigationLocation(); if (location.hash !== '#app') { const heading=document.querySelector('[data-workspace="'+document.body.dataset.workspace+'"] h1, [data-workspace="'+document.body.dataset.workspace+'"] h2'); if (heading) { heading.tabIndex=-1; heading.focus({preventScroll:true}); } window.scrollTo({top:0,behavior:'instant'}); } });
 updateNavigationLocation();
+
+// A history restore must not restore an unlocked view from the back-forward cache.
+window.addEventListener('pagehide',event=>{if(event.persisted&&vaultKey){vaultKey=null;vaultSalt=null;vaultRaw=null;state=createEmptyState();undoSnapshot=null;pendingUndoSnapshot=null;document.querySelectorAll('form').forEach(form=>form.reset());render();}});
+window.addEventListener('pageshow',event=>{if(event.persisted){location.replace(location.pathname+'#dashboard');location.reload();}});

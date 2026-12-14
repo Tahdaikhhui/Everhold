@@ -1,5 +1,7 @@
 # Security Policy
 
+> **v0.8.0 Sanctuary local vault candidate:** New plan records and exported backups are encrypted in the browser using AES-256-GCM and a passphrase-derived PBKDF2-SHA256 key (600,000 iterations). The passphrase is not transmitted to a server and cannot be recovered by Everhold. An unlocked browser, compromised device, malicious software update, weak passphrase or access to printed material can still expose information. Older plaintext records are not silently imported or removed. No accounts, verified guardian collaboration, notifications or live activation are provided. Prior example insertion and simulation controls are removed. Independent security review is outstanding: do not store sensitive personal, medical, financial, identity or access information.
+
 Everhold is intended to protect families during vulnerable moments, so security
 reports are treated as a priority — and the current demo's limits are stated
 plainly so nobody relies on protections that do not exist yet.
@@ -8,12 +10,10 @@ plainly so nobody relies on protections that do not exist yet.
 
 | Version | Supported |
 | --- | --- |
-| 0.2.x (local-first demo) | Yes — security fixes for the demo and its documentation |
+| 0.8.x (local vault candidate) | Yes — candidate security fixes and review |
 | 0.1.x and earlier | No — please use the current demo |
 
-There is no production Everhold service yet. Nothing in this repository provides
-accounts, a backend, notifications, or encryption, and the public demo must not
-be used with real sensitive data. See the [security model](docs/SECURITY.md)
+There is no production Everhold service yet. The candidate provides local encryption only, not accounts, a shared backend or notifications. It must not be used with sensitive information. See the [security model](docs/SECURITY.md)
 for what a production version would require.
 
 ## Reporting a vulnerability
@@ -49,7 +49,7 @@ to the provider), social-engineering of maintainers or users, and testing
 against real people or real data. Never test against real users, real families,
 or anyone else's device or browser profile.
 
-## Demo security limits
+## Historical pre-v0.8 security limits
 
 - Data lives in browser local storage, unencrypted. Anyone with access to the
   device or browser profile can read it.

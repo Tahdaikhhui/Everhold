@@ -45,7 +45,7 @@ permissions, disclosure stages, activation, or safety wording.
 
 ## Translation contributions
 
-The demo ships in English and Bangla; more languages are welcome. See
+The workspace has broader English and Bangla translations, with 30 additional partial interface packs; more complete language coverage is welcome. See
 [docs/LOCALIZATION.md](docs/LOCALIZATION.md) for the full guide. In short:
 
 - Translate meaning, not word-for-word; prefer plain, dignified language a
@@ -95,8 +95,7 @@ Rules that apply to every contribution:
 - No sensitive plaintext in logs, analytics, issues, or pull requests.
 - No dark patterns, fear marketing, or hidden tracking.
 - No legal, medical, or safety claims beyond what the software actually does.
-  The demo must never imply accounts, notifications, encryption, or legal
-  authority it does not have.
+  The local vault candidate must never imply verified collaboration, accounts, notifications, legal authority or a security review it has not received.
 - Keep the demo working offline and on low-end devices where feasible.
 
 ## Dependency and licence policy
@@ -120,8 +119,7 @@ Before merging or releasing, maintainers verify:
 - [ ] `npm test` passes; changed flows manually checked on a narrow (phone)
       and wide (desktop) viewport.
 - [ ] No real personal data in code, tests, fixtures, or screenshots.
-- [ ] Safety wording still honest: no implied accounts, backend,
-      notifications, encryption, or legal/medical authority.
+- [ ] Safety wording still honest: no implied accounts, verified consent, notifications, independent security review or legal/medical authority.
 - [ ] Accessibility: keyboard path, visible focus, labels, contrast, and
       reduced-motion behaviour checked for changed UI.
 - [ ] English and Bangla strings updated together, or the gap explicitly

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.0 — Sanctuary local workspace candidate
+- Passphrase-derived AES-GCM encrypted local plan storage, explicit lock, encrypted backups and restore. Legacy plaintext remains separate unless explicitly migrated or removed.
+- Remove sample-family insertion and activation simulation from public UI. Consent is owner-recorded only; no actual notification, identity verification or sharing.
+- Restrict deployment artifacts and reference-server static files to public application content. Refine the locked dashboard and action library.
+- Independent security, legal and accessibility review remains outstanding; sensitive information is out of scope.
+
+
 ## Documentation website refinement
 - Replace raw Markdown project links with three responsive, branded documentation pages, shared appearance preference, cross-navigation and offline caching.
 - Keep canonical repository Markdown and link to it from each public reading page; add browser and link regression checks.
