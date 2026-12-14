@@ -15,7 +15,7 @@ project does not claim formal conformance.
 - Semantic landmarks, headings, and form labels; a skip link to main content.
 - Full keyboard operability with visible focus states and a logical tab order.
 - Large touch targets and a responsive layout that works on small phones.
-- Sufficient colour contrast in light and dark modes; meaning never carried by
+- Sufficient colour contrast on the matte-black interface; meaning never carried by
   colour alone (warnings pair colour with text).
 - Reduced-motion support via `prefers-reduced-motion`.
 - Plain-language safety warnings, in English and Bangla, at the point of

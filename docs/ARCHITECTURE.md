@@ -23,7 +23,7 @@ sensitive data could be trusted to it.
   locally (see [ACTIVATION.md](ACTIVATION.md)) and sends nothing to anyone.
 - **Import/export** is plain JSON, unencrypted, under the user's control.
   Delete removes local data; undo restores recent local changes.
-- **Interface:** responsive English/Bangla UI, dark mode, and an
+- **Interface:** responsive English/Bangla UI with a completely dark signature appearance, and an
   offline-capable PWA shell. Accessibility approach is documented in
   [ACCESSIBILITY.md](ACCESSIBILITY.md); language approach in
   [LOCALIZATION.md](LOCALIZATION.md).

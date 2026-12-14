@@ -598,18 +598,12 @@ $('passportViewToggle').addEventListener('click', event => {
   event.currentTarget.setAttribute('aria-pressed',String(wallet));
 });
 
-/* Theme and language */
-function applyTheme(theme) {
-  const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.body.classList.toggle('dark',dark);
-  $('themeToggle').setAttribute('aria-pressed',String(dark));
-  state.settings.theme = theme;
-  localStorage.setItem('everhold-theme',theme);
+/* Everhold's signature appearance is completely dark. */
+function applyTheme() {
+  document.body.classList.add('dark');
+  state.settings.theme = 'dark';
+  localStorage.setItem('everhold-theme','dark');
 }
-$('themeToggle').addEventListener('click', () => {
-  applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
-  persist();
-});
 $('languageToggle').addEventListener('click', () => {
   language = language === 'en' ? 'bn' : 'en';
   state.settings.language = language;
@@ -619,15 +613,16 @@ $('languageToggle').addEventListener('click', () => {
   toast(language === 'bn' ? 'বাংলা চালু হয়েছে।' : 'English enabled.');
 });
 
-applyTheme(state.settings.theme || localStorage.getItem('everhold-theme') || 'system');
+applyTheme();
 render();
 updateSimulation(t('noCase'));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 }
 
-/* Premium visual interactions: reveal, parallax, and tactile 3D tilt.
-   Disabled for reduced-motion and coarse/touch pointers. */
+/* Quiet editorial motion: section reveals and a barely perceptible
+   drift of the background continuity symbols. Disabled for
+   reduced-motion and coarse/touch pointers. */
 (() => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -643,32 +638,24 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           observer.unobserve(entry.target);
         }
       }
-    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
     revealTargets.forEach(el => observer.observe(el));
   }
 
   if (reducedMotion || !finePointer) return;
-
   const hero = document.querySelector('.hero');
-  const orbit = document.querySelector('.orbit-scene');
-  if (hero && orbit) {
-    hero.addEventListener('pointermove', event => {
-      const rect = hero.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      orbit.style.transform = `translate3d(${x * 18}px, ${y * 14}px, 0) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
-    });
-    hero.addEventListener('pointerleave', () => { orbit.style.transform = ''; });
-  }
-
-  document.querySelectorAll('[data-tilt]').forEach(card => {
-    card.addEventListener('pointermove', event => {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      const strength = card.classList.contains('readiness-card') || card.classList.contains('passport') ? 5 : 7;
-      card.style.transform = `perspective(1100px) rotateX(${-y * strength}deg) rotateY(${x * strength}deg) translateY(-3px)`;
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  const symbols = document.querySelector('.hero-symbols');
+  const mark = document.querySelector('.hero-mark');
+  if (!hero || !symbols) return;
+  hero.addEventListener('pointermove', event => {
+    const rect = hero.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    symbols.style.transform = `translate3d(${x * -10}px, ${y * -7}px, 0)`;
+    if (mark) mark.style.transform = `translate3d(${x * 8}px, ${y * 6}px, 0)`;
+  });
+  hero.addEventListener('pointerleave', () => {
+    symbols.style.transform = '';
+    if (mark) mark.style.transform = '';
   });
 })();

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Everhold — If you cannot act, your life still can</title>
   <meta name="description" content="Everhold is the open-source Human Continuity platform: guardians, responsibilities, playbooks, staged disclosure, Emergency Passport, and audit history.">
-  <meta name="theme-color" content="#081b2e">
+  <meta name="theme-color" content="#050607">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'">
   <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
-<body>
+<body class="dark">
   <a class="skip-link" href="#app" data-i18n="skip">Skip to Everhold app</a>
   <header class="topbar">
     <a class="brand" href="#dashboard" aria-label="Everhold home">
@@ -28,14 +28,21 @@
     </nav>
     <div class="top-actions">
       <button class="ghost compact" id="languageToggle" type="button" aria-label="Toggle English and Bangla" aria-pressed="false">EN / বাংলা</button>
-      <button class="ghost compact icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
       <button class="primary compact" data-open-dialog="responsibilityDialog" type="button" data-i18n="addResponsibility">+ Responsibility</button>
     </div>
   </header>
 
   <main id="app" tabindex="-1">
     <section class="hero" id="dashboard" aria-labelledby="heroTitle">
-      <div class="hero-aura" aria-hidden="true"><span></span><span></span><span></span></div>
+      <svg class="continuity-symbols hero-symbols" aria-hidden="true" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <circle cx="930" cy="330" r="250"/><circle cx="930" cy="330" r="178"/>
+          <path d="M680 330h500M930 80v500M754 154l352 352M1106 154L754 506"/>
+          <path d="M-40 650C240 520 430 700 700 580S1080 430 1260 520"/>
+          <path d="M-60 120C260 240 520 40 820 150S1120 300 1280 210"/>
+        </g>
+        <g fill="currentColor"><circle cx="930" cy="80" r="4"/><circle cx="1180" cy="330" r="4"/><circle cx="930" cy="580" r="4"/><circle cx="680" cy="330" r="4"/><circle cx="930" cy="330" r="5"/></g>
+      </svg>
       <div class="hero-copy">
         <p class="eyebrow" data-i18n="eyebrow">Open-source Human Continuity</p>
         <h1 id="heroTitle" data-i18n="headline">If you cannot act, your life still can.</h1>
@@ -55,16 +62,9 @@
         <p class="safety-note" role="note" data-i18n="demoWarning">Demo data stays in this browser. Do not enter real sensitive information into this public demo.</p>
       </div>
 
-      <div class="hero-stage">
-        <div class="orbit-scene" aria-hidden="true">
-          <div class="orbit-ring orbit-ring-a"><i></i><i></i><i></i></div>
-          <div class="orbit-ring orbit-ring-b"><i></i><i></i></div>
-          <div class="orbit-core"><img src="assets/img/logo-mark.svg" alt="" width="190" height="190"></div>
-          <span class="orbit-chip chip-guardians">Guardian Circle</span>
-          <span class="orbit-chip chip-staged">Staged disclosure</span>
-          <span class="orbit-chip chip-passport">Emergency Passport</span>
-        </div>
-        <aside class="readiness-card tilt-card" data-tilt aria-labelledby="readinessTitle">
+      <div class="hero-aside">
+        <img class="hero-mark" src="assets/img/logo-mark.svg" alt="" width="520" height="520" aria-hidden="true">
+        <aside class="readiness-card" aria-labelledby="readinessTitle">
         <div class="readiness-head">
           <div>
             <p class="eyebrow" data-i18n="readiness">Family readiness</p>
@@ -85,13 +85,13 @@
     </section>
 
     <section class="stats" aria-label="Plan summary">
-      <article class="tilt-card" data-tilt><strong id="statDependents">0</strong><span data-i18n="statDependents">Dependents</span></article>
-      <article class="tilt-card" data-tilt><strong id="statGuardians">0</strong><span data-i18n="statGuardians">Accepted guardians</span></article>
-      <article class="tilt-card" data-tilt><strong id="statResponsibilities">0</strong><span data-i18n="statResponsibilities">Responsibilities</span></article>
-      <article class="tilt-card" data-tilt><strong id="statPlaybooks">9</strong><span data-i18n="statPlaybooks">Playbooks</span></article>
+      <article><strong id="statDependents">0</strong><span data-i18n="statDependents">Dependents</span></article>
+      <article><strong id="statGuardians">0</strong><span data-i18n="statGuardians">Accepted guardians</span></article>
+      <article><strong id="statResponsibilities">0</strong><span data-i18n="statResponsibilities">Responsibilities</span></article>
+      <article><strong id="statPlaybooks">9</strong><span data-i18n="statPlaybooks">Playbooks</span></article>
     </section>
 
-    <section class="section modes" aria-labelledby="modesTitle">
+    <section class="section modes" data-index="00" aria-labelledby="modesTitle">
       <div class="section-head compact-head">
         <div>
           <p class="eyebrow">Everhold</p>
@@ -100,11 +100,11 @@
         </div>
       </div>
       <div class="mode-grid">
-        <a class="mode-card tilt-card" data-tilt href="#prepare"><span aria-hidden="true">01</span><strong data-i18n="modePrepare">Prepare</strong><small data-i18n="modePrepareText">Dependents and concrete responsibilities.</small></a>
-        <a class="mode-card tilt-card" data-tilt href="#protect"><span aria-hidden="true">02</span><strong data-i18n="modeProtect">Protect</strong><small data-i18n="modeProtectText">Guardians, consent, scope, and staged disclosure.</small></a>
-        <a class="mode-card tilt-card" data-tilt href="#practice"><span aria-hidden="true">03</span><strong data-i18n="modePractice">Practice</strong><small data-i18n="modePracticeText">Playbooks and safe activation simulation.</small></a>
-        <a class="mode-card tilt-card" data-tilt href="#emergency"><span aria-hidden="true">04</span><strong data-i18n="modeEmergency">Emergency</strong><small data-i18n="modeEmergencyText">Emergency Passport for first responders and trusted helpers.</small></a>
-        <a class="mode-card tilt-card" data-tilt href="#data"><span aria-hidden="true">05</span><strong data-i18n="modeData">Own your data</strong><small data-i18n="modeDataText">Export, import, review, undo, and delete.</small></a>
+        <a class="mode-card" href="#prepare"><span aria-hidden="true">01</span><strong data-i18n="modePrepare">Prepare</strong><small data-i18n="modePrepareText">Dependents and concrete responsibilities.</small></a>
+        <a class="mode-card" href="#protect"><span aria-hidden="true">02</span><strong data-i18n="modeProtect">Protect</strong><small data-i18n="modeProtectText">Guardians, consent, scope, and staged disclosure.</small></a>
+        <a class="mode-card" href="#practice"><span aria-hidden="true">03</span><strong data-i18n="modePractice">Practice</strong><small data-i18n="modePracticeText">Playbooks and safe activation simulation.</small></a>
+        <a class="mode-card" href="#emergency"><span aria-hidden="true">04</span><strong data-i18n="modeEmergency">Emergency</strong><small data-i18n="modeEmergencyText">Emergency Passport for first responders and trusted helpers.</small></a>
+        <a class="mode-card" href="#data"><span aria-hidden="true">05</span><strong data-i18n="modeData">Own your data</strong><small data-i18n="modeDataText">Export, import, review, undo, and delete.</small></a>
       </div>
       <div class="guided-banner">
         <div>
@@ -118,7 +118,7 @@
       </div>
     </section>
 
-    <section class="section" id="prepare" aria-labelledby="prepareTitle">
+    <section class="section" id="prepare" data-index="01" aria-labelledby="prepareTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="prepareEyebrow">Prepare</p>
@@ -177,7 +177,7 @@
       </div>
     </section>
 
-    <section class="section alt" id="protect" aria-labelledby="protectTitle">
+    <section class="section alt" id="protect" data-index="02" aria-labelledby="protectTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="protectEyebrow">Protect</p>
@@ -195,7 +195,7 @@
       </div>
     </section>
 
-    <section class="section" id="practice" aria-labelledby="practiceTitle">
+    <section class="section" id="practice" data-index="03" aria-labelledby="practiceTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="practiceEyebrow">Practice</p>
@@ -232,7 +232,7 @@
       </div>
     </section>
 
-    <section class="section alt" id="emergency" aria-labelledby="emergencyTitle">
+    <section class="section alt" id="emergency" data-index="04" aria-labelledby="emergencyTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="emergencyEyebrow">Emergency</p>
@@ -266,7 +266,7 @@
           <label><span data-i18n="reviewDate">Review date</span><input name="reviewDate" type="date"></label>
           <button class="primary" type="submit" data-i18n="savePassport">Save Emergency Passport</button>
         </form>
-        <article class="passport tilt-card" data-tilt id="passportCard" aria-label="Emergency Passport preview">
+        <article class="passport" id="passportCard" aria-label="Emergency Passport preview">
           <div class="passport-top">
             <img src="assets/img/icon.svg" alt="" width="42" height="42">
             <div><strong data-i18n="passportTitle">Everhold Emergency Passport</strong><small data-i18n="passportSubtitle">Show only in an emergency</small></div>
@@ -278,7 +278,7 @@
       </div>
     </section>
 
-    <section class="section" id="data" aria-labelledby="dataTitle">
+    <section class="section" id="data" data-index="05" aria-labelledby="dataTitle">
       <div class="section-head">
         <div>
           <p class="eyebrow" data-i18n="dataEyebrow">Your data</p>
@@ -299,7 +299,7 @@
       </div>
     </section>
 
-    <section class="section cta" aria-labelledby="buildTitle">
+    <section class="section cta" data-index="06" aria-labelledby="buildTitle">
       <p class="eyebrow">Everhold</p>
       <h2 id="buildTitle" data-i18n="buildTitle">One open protocol for human continuity.</h2>
       <p data-i18n="buildText">Contribute country packs, review security, improve accessibility, or help translate Everhold for your community.</p>
@@ -312,7 +312,7 @@
   </main>
 
   <footer>
-    <strong>Everhold</strong>
+    <span class="footer-brand"><img src="assets/img/logo-mark.svg" alt="" width="28" height="28"><strong>Everhold</strong></span>
     <span data-i18n="footerMission">Hold what matters. Protect who depends on you. Continue with dignity.</span>
     <span data-i18n="footerLimit">Demo only — not legal, medical, financial, or emergency advice.</span>
   </footer>

@@ -6,6 +6,19 @@ All notable changes to Everhold are documented here. The format follows
 versions may include breaking changes to the local data format; migrations are
 noted explicitly.
 
+## [0.4.0] — Unreleased
+
+### Changed
+
+- Complete visual redesign: matte-black editorial identity replacing the
+  previous gradient/glass/orbit interface. Faint human-continuity symbols,
+  hairline rules, numbered sections, and restrained pale-gold accent.
+- New minimal Everhold logo: an open continuity circle held by three
+  horizontal lines, forming an E, with a single pale-gold point.
+- Removed orbit rings, floating chips, card tilt, gradient text, and the
+  light theme; the signature appearance is completely dark.
+- Service-worker cache upgraded to `everhold-v6`.
+
 ## [0.3.0] — Unreleased
 
 ### Changed

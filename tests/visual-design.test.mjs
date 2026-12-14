@@ -4,41 +4,46 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('premium Everhold logo is a self-contained guardian-ring SVG', async () => {
+test('Everhold logo is a minimal monochrome continuity-E mark', async () => {
   const icon = await read('../assets/img/icon.svg');
   const mark = await read('../assets/img/logo-mark.svg');
   for (const svg of [icon, mark]) {
     assert.match(svg, /<title id="title">Everhold<\/title>/);
-    assert.match(svg, /guardian ring holding a protected light/i);
-    assert.match(svg, /linearGradient id="gold"/);
-    assert.match(svg, /linearGradient id="teal"/);
-    assert.match(svg, /radialGradient id="pearl"/);
+    assert.match(svg, /open continuity circle held by three horizontal lines/i);
+    assert.match(svg, /stroke="#f2efe7"/);
+    assert.match(svg, /fill="#c8a96a"/);
+    assert.doesNotMatch(svg, /Gradient|filter|guardian ring|pearl|shield/i);
     assert.doesNotMatch(svg.replace('http://www.w3.org/2000/svg', ''), /https?:\/\//);
   }
+  assert.match(icon, /fill="#050607"/);
 });
 
-test('hero contains the 3D orbit visual and tactile cards', async () => {
+test('hero uses faint continuity symbols and a watermark, not orbit 3D', async () => {
   const html = await read('../index.html');
-  assert.match(html, /class="hero-stage"/);
-  assert.match(html, /class="orbit-scene" aria-hidden="true"/);
-  assert.match(html, /assets\/img\/logo-mark\.svg/);
-  assert.ok((html.match(/data-tilt/g) || []).length >= 8);
+  assert.match(html, /class="continuity-symbols hero-symbols"/);
+  assert.match(html, /class="hero-mark" src="assets\/img\/logo-mark\.svg"/);
+  assert.doesNotMatch(html, /orbit-|hero-aura|data-tilt|themeToggle/);
+  assert.match(html, /<body class="dark">/);
 });
 
-test('visual layer supports depth, dark mode, touch, and reduced motion', async () => {
+test('visual language is matte black editorial, without generic AI styling', async () => {
   const css = await read('../assets/css/styles.css');
   const js = await read('../assets/js/app.js');
-  assert.match(css, /premium 3D visual layer/i);
-  assert.match(css, /backdrop-filter:blur\(24px\)/);
+  assert.match(css, /--black:#050607/);
+  assert.match(css, /color-scheme:dark/);
+  assert.match(css, /body::before/);
+  assert.match(css, /opacity:\.055/);
   assert.match(css, /@media\(hover:none\),\(pointer:coarse\)/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.doesNotMatch(css, /backdrop-filter|linear-gradient|radial-gradient|conic-gradient\(from|#14b8a6|#2dd4bf|orbit|glass/i);
+  assert.doesNotMatch(css, /url\(https?:/);
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /hover: hover.*pointer: fine/);
-  assert.doesNotMatch(css, /url\(https?:/);
+  assert.doesNotMatch(js, /data-tilt|orbit-scene|rotateX|rotateY/);
 });
 
 test('service worker cache is bumped for the new design', async () => {
   const sw = await read('../service-worker.js');
-  assert.match(sw, /everhold-v5/);
+  assert.match(sw, /everhold-v6/);
   assert.match(sw, /logo-mark\.svg/);
 });
