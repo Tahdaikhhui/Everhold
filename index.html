@@ -35,7 +35,7 @@
 
   <main id="app" tabindex="-1">
     <div id="workspaceDemo" class="workspace-demo" hidden role="note" data-i18n="globalDemo">Local planning workspace · No live messaging or verified access. Avoid sensitive information until independent review.</div>
-    <p id="storageNotice" class="storage-notice" role="status" hidden></p>
+    <p id="vaultStatusTop" class="vault-status-top" role="status" aria-live="polite">Vault locked</p><p id="storageNotice" class="storage-notice" role="status" hidden></p>
     <div id="workspaceBack" class="workspace-back" hidden><a href="#dashboard" class="button ghost" data-i18n="backToOverview">← Back to overview</a></div>
     <section data-workspace="dashboard" class="hero" id="dashboard" aria-labelledby="heroTitle">
       <svg class="continuity-symbols hero-symbols" aria-hidden="true" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
@@ -69,7 +69,7 @@
       <div class="hero-aside">
         <img class="hero-mark" src="assets/img/logo-mark.svg?v=080" alt="" width="520" height="520" aria-hidden="true">
         <aside class="readiness-card" aria-labelledby="readinessTitle">
-        <div class="readiness-head"><p class="sr-only" data-i18n="readinessBoard">Your planning progress</p>
+        <div id="readinessLocked" class="readiness-locked"><div class="locked-orbit" aria-hidden="true"><img src="assets/img/logo-mark.svg?v=080" alt="" width="120" height="120"></div><p class="eyebrow">YOUR PRIVATE WORKSPACE</p><h2>Start with what matters.</h2><p>Your planning progress is visible only after you open your local vault. New plans begin empty; you decide what to record.</p><button id="openReadinessVault" class="primary" type="button">Open vault</button></div><div id="readinessDetails" hidden><div class="readiness-head"><p class="sr-only" data-i18n="readinessBoard">Your planning progress</p>
           <div>
             <p class="eyebrow" data-i18n="readiness">Family readiness</p>
             <h2 id="readinessTitle"><span id="readinessScore">0</span>% <span data-i18n="protected">plan complete</span></h2>
@@ -83,7 +83,7 @@
           <a class="button secondary" id="nextActionLink" href="#prepare">Continue</a>
         </div>
         <div class="milestone-heading"><strong data-i18n="readinessChecks">Planning milestones</strong><span id="milestoneCount">0 / 7</span></div><ul class="checklist milestone-grid" id="readinessChecklist"></ul>
-        <p class="microcopy" data-i18n="readinessHelp">Planning completion only. Consent is owner-recorded, not independently verified; the score does not measure safety.</p>
+        <p class="microcopy" data-i18n="readinessHelp">Planning completion only. Consent is owner-recorded, not independently verified; the score does not measure safety.</p></div>
       </aside>
       </div>
     </section>
@@ -102,7 +102,7 @@
         <div>
           <p class="eyebrow">Everhold</p>
           <h2 id="modesTitle" data-i18n="modesTitle">Everything your plan needs</h2>
-          <p data-i18n="modesText">Work through each area at your own pace. Start with the people and tasks that matter, then practice how they would carry on.</p>
+          <p data-i18n="modesText">Work through each area at your own pace. Start with the people and tasks that matter, then organize the real actions that will support them.</p>
         </div>
       </div>
       <div class="mode-grid">

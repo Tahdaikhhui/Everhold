@@ -1,8 +1,8 @@
 import {
-  DISCLOSURE_STAGES, GUARDIAN_ROLES, activationTransition, buildScenarioPlan,
+  DISCLOSURE_STAGES, GUARDIAN_ROLES,
   computeReadiness, createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
-  responsibilityStatus, scenarioTemplates, upsertRecord, resolveWorkspace
+  responsibilityStatus, upsertRecord, resolveWorkspace
 } from './core.js?v=080';
 import { locales, translate } from './locales.js?v=080';
 import {languages,normalizeLanguage} from './languages.js?v=080';
@@ -31,7 +31,7 @@ function beginUndo() { pendingUndoSnapshot = clone(state); }
 
 let toastTimer;
 
-function setVaultStatus(message){$('vaultSaveStatus').textContent=message;}
+function setVaultStatus(message){$('vaultSaveStatus').textContent=message;$('vaultStatusTop').textContent=message;document.body.dataset.saveError=String(saveFailed);}
 function hasLegacy(){return !!(readStorage(STORAGE_KEY)||readStorage(LEGACY_KEY));}
 function consentLabel(status){return status==='Accepted'?'Consent recorded by you (unverified)':status==='Invited'?'Proposed — no invitation sent':status;}
 function verifiedPayload(payload){const result=parseImport(JSON.stringify(payload));if(!result.ok)throw Error('Invalid plan in backup');if(result.state.settings.demoMode)throw Error('Example plans cannot be imported into the vault');return result.state;}
@@ -48,7 +48,7 @@ function persist(action,{undo=false}={}){
  saveQueue=saveQueue.then(async()=>{if(saveFailed||vaultKey!==key)throw Error('Save paused');const raw=await sealVault(key,salt,payload);await storeEncrypted(raw,vaultRaw);vaultRaw=raw;return true;}).catch(()=>{saveFailed=true;return false;}).then(ok=>{pendingSaves--;setVaultStatus(saveFailed?'Save failed — export an encrypted backup before closing.':pendingSaves?'Saving encrypted changes…':'Encrypted changes saved');return ok;});
  $('undoAction').disabled=!undoSnapshot;render();return saveQueue;
 }
-function updateVaultAccess(){const unlocked=!!vaultKey;$('vaultAccessText').textContent=unlocked?'Lock':'Vault';$('vaultAccess').setAttribute('aria-label',unlocked?'Lock private vault':'Open private vault');$('removeLegacy').hidden=!hasLegacy();if(!unlocked)setVaultStatus('Vault locked');}
+function updateVaultAccess(){const unlocked=!!vaultKey;document.body.dataset.vault=unlocked?'unlocked':'locked';$('readinessLocked').hidden=unlocked;$('readinessDetails').hidden=!unlocked;$('vaultAccessText').textContent=unlocked?'Lock':'Vault';$('vaultAccess').setAttribute('aria-label',unlocked?'Lock private vault':'Open private vault');$('removeLegacy').hidden=!hasLegacy();if(!unlocked)setVaultStatus('Vault locked');}
 function showVault(destination='prepare',restore=false){
  vaultDestination=destination;const existing=!!readStorage(VAULT_KEY);
  $('vaultForm').reset();$('vaultTitle').textContent=restore?'Restore encrypted backup':existing?'Unlock your local vault':'Create your local vault';
@@ -67,13 +67,14 @@ $('vaultForm').addEventListener('submit',async event=>{
   const existing=readStorage(VAULT_KEY),file=$('vaultRestoreFile').files[0];let opened,raw;
   if(file){if(file.size>8*1024*1024)throw Error('Backup too large');raw=await file.text();opened=await decryptVault(raw,passphrase);opened.state=verifiedPayload(opened.payload);if(existing&&!confirm('Replace the current encrypted vault? Export a backup first if needed.'))throw Error('Restore cancelled');await storeEncrypted(raw,existing);}
   else if(existing){raw=existing;opened=await decryptVault(raw,passphrase);opened.state=verifiedPayload(opened.payload);}
-  else{if(passphrase!==$('vaultConfirm').value)throw Error('Passphrases do not match');const salt=newSalt(),key=await deriveVaultKey(passphrase,salt);let initial=createEmptyState();if($('migrateLegacy').checked){const old=readStorage(STORAGE_KEY)||readStorage(LEGACY_KEY);const candidate=migrateState(JSON.parse(old));if(candidate.settings.demoMode)throw Error('An old example plan cannot be migrated. Uncheck import to start empty.');initial=candidate;initial.guardians.forEach(g=>{if(g.status==='Accepted')g.status='Needs review';});initial.audit=[];}initial.settings.demoMode=false;raw=await sealVault(key,salt,exportPlan(initial));await storeEncrypted(raw,null);opened={key,salt,state:initial};}
+  else{if(passphrase!==$('vaultConfirm').value)throw Error('Passphrases do not match');const salt=newSalt(),key=await deriveVaultKey(passphrase,salt);let initial=createEmptyState();if($('migrateLegacy').checked){const old=readStorage(STORAGE_KEY)||readStorage(LEGACY_KEY);if(!old)throw Error('Old records no longer available');const candidate=migrateState(JSON.parse(old));if(candidate.settings.demoMode)throw Error('An old example plan cannot be migrated. Uncheck import to start empty.');initial=candidate;initial.guardians.forEach(g=>{if(g.status==='Accepted')g.status='Needs review';});initial.audit=[];}initial.settings.demoMode=false;raw=await sealVault(key,salt,exportPlan(initial));await storeEncrypted(raw,null);opened={key,salt,state:initial};}
   vaultKey=opened.key;vaultSalt=opened.salt;vaultRaw=raw;state=opened.state;state.settings.demoMode=false;undoSnapshot=null;pendingUndoSnapshot=null;saveFailed=false;saveQueue=Promise.resolve();pendingSaves=0;$('vaultForm').reset();$('vaultDialog').close();updateVaultAccess();setVaultStatus('Encrypted vault unlocked');render();navigateWorkspace(vaultDestination);
  }catch(error){$('vaultMessage').textContent=error?.name==='OperationError'?'Unable to unlock: wrong passphrase or damaged backup.':String(error.message||'Unable to open vault');}
  finally{passphrase='';$('vaultPassphrase').value='';$('vaultConfirm').value='';vaultBusy=false;$('vaultSubmit').disabled=false;$('closeVault').disabled=false;}
 });
-async function lockVault(){if(!vaultKey)return;await saveQueue;if(saveFailed&&!confirm('Some changes could not be saved. Export a backup first. Lock anyway and discard unsaved changes?'))return;vaultKey=null;vaultSalt=null;vaultRaw=null;state=createEmptyState();undoSnapshot=null;pendingUndoSnapshot=null;saveFailed=false;location.replace(location.pathname+'#dashboard');location.reload();}
+async function lockVault(){if(!vaultKey)return;await saveQueue;if(saveFailed&&!confirm('Some changes could not be saved. Export a backup first. Lock anyway and discard unsaved changes?'))return;vaultKey=null;vaultSalt=null;vaultRaw=null;state=createEmptyState();undoSnapshot=null;pendingUndoSnapshot=null;saveFailed=false;render();location.replace(location.pathname+'#dashboard');location.reload();}
 $('vaultAccess').addEventListener('click',()=>vaultKey?lockVault():showVault());
+$('openReadinessVault').addEventListener('click',()=>showVault('dashboard'));
 $('lockVault').addEventListener('click',lockVault);
 $('restoreVault').addEventListener('click',async()=>{await saveQueue;if(saveFailed){toast('Export an encrypted backup before restoring.');return;}showVault('data',true);});
 $('removeLegacy').addEventListener('click',()=>{if(!vaultKey||!confirm('Remove old unencrypted records? This cannot be undone. Your encrypted vault remains.'))return;const first=removeStorage(STORAGE_KEY),second=removeStorage(LEGACY_KEY);updateVaultAccess();toast(first&&second?'Old unencrypted records removed.':'Could not remove all old records.');});
@@ -146,7 +147,7 @@ function renderGraph() {
   $('continuityGraph').setAttribute('aria-label', `${state.dependents.length} dependents, ${ready} of ${state.responsibilities.length} responsibilities ready, ${accepted} owner-recorded consents`);
   $('continuityList').innerHTML = state.responsibilities.length
     ? state.responsibilities.slice(0,8).map(r=>`<li>${esc(r.dependent || 'General')} → ${esc(r.title)} → ${esc(r.owner || 'missing owner')} / backup ${esc(r.backup || 'missing')}</li>`).join('')
-    : '<li>No continuity links yet. Start with a guided scenario or add one responsibility.</li>';
+    : '<li>No continuity links yet. Add your own responsibility.</li>';
 }
 function empty(message) { return `<div class="empty">${esc(message)}</div>`; }
 function renderDependents() {
@@ -243,22 +244,8 @@ function renderResponsibilities() {
     `<section aria-label="${esc(name)}"><h4>${esc(name)} (${group.length})</h4><div class="card-list">${group.map(card).join('')}</div></section>`
   ).join('');
 }
-function renderPlaybooks() {
-  $('playbookList').innerHTML = playbookTemplates.map(p=>`
-    <article class="item-card">
-      <h4>${esc(p.title)}</h4><p><strong>Trigger:</strong> ${esc(p.trigger)}</p>
-      <div class="meta"><span class="badge">${p.stages.length} stages</span><span class="badge">Safe simulation</span></div>
-      <details><summary>Verification, release, and first actions</summary>
-        <p><strong>Verification:</strong> ${esc(p.verification)}</p>
-        <p><strong>Notified:</strong> ${esc(p.notified)}</p>
-        <p><strong>Released:</strong> ${esc(p.releases)}</p>
-        <p><strong>Immediate:</strong> ${esc(p.immediate)}</p>
-        <p><strong>First 24 hours:</strong> ${esc(p.first24)}</p>
-        <p><strong>First 7 days:</strong> ${esc(p.first7)}</p>
-        <p><strong>Escalation:</strong> ${esc(p.escalation)}</p>
-      </details>
-      <div class="card-actions"><button class="secondary" data-simulate="${p.id}">Run simulation</button></div>
-    </article>`).join('');
+function renderPlaybooks(){
+ $('playbookList').innerHTML=playbookTemplates.map((p,i)=>`<article class="item-card action-card"><span class="action-number">${String(i+1).padStart(2,'0')}</span><h4>${esc(p.title)}</h4><p><strong>Planning context:</strong> ${esc(p.trigger)}</p><p>Discuss this situation with the relevant people. Write down concrete responsibilities, confirm who is willing to help and review gaps before relying on any arrangement.</p><div class="card-actions"><a class="button secondary" href="#prepare">Organize responsibilities</a></div></article>`).join('');
 }
 function renderStages() {
   $('stageList').innerHTML = DISCLOSURE_STAGES.map(stage =>
@@ -343,7 +330,7 @@ document.addEventListener('click', event => {
   if (guardianStatus) {
     const guardian = state.guardians.find(g=>g.id===guardianStatus.dataset.id);
     if (guardian && vaultKey) {
-      if (!confirm(t(guardianStatus.dataset.guardianStatus === 'Accepted' ? 'confirmConsent' : 'confirmRevoke'))) return;
+      if (guardianStatus.dataset.guardianStatus!=='Revoked'||!confirm(t('confirmRevoke'))) return;
       beginUndo();
       guardian.status = guardianStatus.dataset.guardianStatus;
       guardian.revokedAt = guardian.status === 'Revoked' ? new Date().toISOString() : '';
@@ -378,10 +365,10 @@ function bindForm(id, handler) {
   });
 }
 bindForm('dependentForm', data => upsert('dependents', data, 'Dependent'));
-bindForm('guardianForm', data => upsert('guardians', {
+bindForm('guardianForm', data => {if(data.status==='Accepted'&&!confirm('Confirm that you personally discussed this role and the person agreed. Everhold cannot independently verify consent.'))return;upsert('guardians', {
   ...data, disclosureStage:Number(data.disclosureStage),
   assignedDependents:data.assignedDependents.split(',').map(x=>x.trim()).filter(Boolean)
-}, 'Guardian'));
+}, 'Guardian');});
 bindForm('responsibilityForm', data => upsert('responsibilities', {
   ...data, disclosureStage:Number(data.disclosureStage),
   checklist:data.checklist.split('\n').map(label=>label.trim()).filter(Boolean).map(label=>({label,done:false}))

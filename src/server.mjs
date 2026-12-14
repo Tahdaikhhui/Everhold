@@ -42,8 +42,8 @@ const server = createServer(async (req, res) => {
 
   if (url.pathname === '/api/health') {
     return sendJson(res, 200, {
-      ok:true,service:'everhold-reference-api',protocol:'continuum',version:'0.2.0',
-      demoOnly:true,accounts:false,notifications:false
+      ok:true,service:'everhold-reference-api',protocol:'continuum',version:'0.8.0',
+      localVaultCandidate:true,accounts:false,notifications:false
     });
   }
   if (url.pathname === '/api/protocol') {
@@ -67,6 +67,9 @@ const server = createServer(async (req, res) => {
   } catch {
     return sendJson(res, 400, {ok:false,error:'Bad path'});
   }
+  // Public assets only: deny dotfiles, server source, tests and environment files.
+  const publicFile=/^(?:index\.html|manifest\.webmanifest|service-worker\.js|assets\/(?:css|js|img)\/[A-Za-z0-9._-]+|docs\/(?:overview|roadmap|continuum-protocol)\.html)$/;
+  if(!publicFile.test(requested))return sendJson(res,404,{ok:false,error:'Not found'});
   const safePath = resolve(join(root, normalize(requested)));
   if (safePath !== root && !safePath.startsWith(root + sep)) {
     return sendJson(res, 403, {ok:false,error:'Forbidden'});

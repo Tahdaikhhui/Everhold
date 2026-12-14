@@ -199,10 +199,10 @@ export function computeReadiness(stateInput, now = new Date()) {
   const reviewed = Boolean(state.settings.lastReviewedAt) || state.audit.some(a=>/export|review/i.test(a.action));
   const checks = [
     {id:'dependent',label:'At least one dependent or responsibility area is recorded',done:state.dependents.length>0,weight:12,href:'#prepare'},
-    {id:'coordinator',label:'Emergency coordinator has accepted',done:accepted.some(g=>g.role==='Emergency Coordinator'),weight:18,href:'#protect'},
-    {id:'guardians',label:'At least two guardians have accepted scoped roles',done:accepted.length>=2,weight:14,href:'#protect'},
+    {id:'coordinator',label:'Coordinator consent recorded by owner',done:accepted.some(g=>g.role==='Emergency Coordinator'),weight:18,href:'#protect'},
+    {id:'guardians',label:'Owner recorded consent from at least two helpers',done:accepted.length>=2,weight:14,href:'#protect'},
     {id:'responsibilities',label:'At least three concrete responsibilities are assigned',done:state.responsibilities.length>=3,weight:16,href:'#prepare'},
-    {id:'backups',label:'Every responsibility has an accepted owner and a different backup',done:state.responsibilities.length>0 && statuses.every(s=>s==='ready' || s==='completed'),weight:16,href:'#prepare'},
+    {id:'backups',label:'Every responsibility has a distinct owner and backup with recorded consent',done:state.responsibilities.length>0 && statuses.every(s=>s==='ready' || s==='completed'),weight:16,href:'#prepare'},
     {id:'passport',label:'Emergency Passport has contact and critical health information',done:passportReady,weight:14,href:'#emergency'},
     {id:'review',label:'Plan has been exported or reviewed',done:reviewed,weight:10,href:'#data'}
   ];
@@ -363,8 +363,8 @@ export function duplicateResponsibilities(responsibilities) {
 export function guardianWarnings(stateInput, now = new Date()) {
   const state = migrateState(stateInput); const warnings = [];
   const accepted = state.guardians.filter(g=>g.status==='Accepted');
-  if (!accepted.some(g=>g.role==='Emergency Coordinator')) warnings.push('No accepted emergency coordinator.');
-  if (accepted.length === 1) warnings.push('Only one accepted guardian: add a backup person.');
+  if (!accepted.some(g=>g.role==='Emergency Coordinator')) warnings.push('No coordinator with owner-recorded consent.');
+  if (accepted.length === 1) warnings.push('Only one helper has owner-recorded consent: discuss a backup role.');
   const ownerCounts = new Map();
   state.responsibilities.forEach(r=>{ if(r.owner) ownerCounts.set(r.owner,(ownerCounts.get(r.owner)||0)+1); });
   ownerCounts.forEach((count,name)=>{

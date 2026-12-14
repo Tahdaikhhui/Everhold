@@ -11,10 +11,10 @@ test('protocol schema and example are valid JSON with required objects', async (
   assert.ok(example.responsibilities.every(item => item.owner && item.backup && item.trigger));
 });
 
-test('demo contains core Everhold flows', async () => {
+test('public workspace contains genuine planning flows', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="startGuided"[^>]*data-i18n="startGuided"/);
-  for (const phrase of ['Guardian Circle','What happens, step by step','Emergency Passport','Export JSON backup','Activation simulation','Create your plan','Next best action']) {
+  assert.match(html, /id="startGuided"[^>]*data-i18n="startGuided"/);assert.doesNotMatch(html,/id="loadDemo"|id="reportConcern"|id="advanceSimulation"/);
+  for (const phrase of ['Guardian Circle','Prepare real actions','Emergency Passport','Export encrypted backup','Open your private workspace','Next best action']) {
     assert.match(html, new RegExp(phrase));
   }
 });
