@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.0 — Continuity
+- Real action agenda, due dates and review queue, checklist editing, explicit completion and reopening, and task-count progress instead of weighted readiness scoring.
+- Strict TypeScript calendar and checklist domain module; existing encrypted format retained. No cloud collaboration or live emergency activation; independent review remains outstanding.
+
+
 ## v0.8.1 — Foundation
 - Strict TypeScript vault module compiled and verified before GitHub Pages publication.
 - Go PostgreSQL adapter with forced row-level security, transaction-local owner context and conditional updates. Disposable PostgreSQL integration testing in CI; no production database provisioned.
