@@ -75,3 +75,7 @@ Terminal alternatives include `cancelled_false_alarm`, `closed_rejected`, and
 `expired`. The demo simulates these states locally; a production system must
 enforce them server-side with the safeguards in
 [ACTIVATION.md](ACTIVATION.md).
+
+## Go service candidate (not deployed)
+
+A separate strongly typed service in [backend/](../backend/README.md) implements account-isolated encrypted vault storage and RFC 7662 token introspection. The browser remains a local-first client; there is no network synchronization or configured provider. The initial single-node Linux file adapter uses random revisions, atomic replacement and exclusive ownership of its volume. PostgreSQL and identity integration remain deployment gates, not completed features. This component intentionally excludes guardian access and emergency activation.

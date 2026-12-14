@@ -133,6 +133,12 @@ npm test
 
 The GitHub CI workflow also exercises Chromium browser interactions using Playwright, including theme switching, language selection, preference persistence, mobile navigation and offline reload. See the [test documentation](tests/README.md) and [CI workflow](.github/workflows/ci.yml).
 
+## Typed backend foundation
+
+The repository now includes a separately compiled **Go service candidate** for authenticated, account-isolated encrypted vault storage. It uses external OAuth token introspection, bounded requests, revision-checked writes and a single-node private storage adapter. It is not deployed, has no configured identity provider, and is not connected to the browser application. It does not yet provide verified guardian collaboration or notifications.
+
+[Explore the Go backend, configuration and test instructions](backend/README.md).
+
 ## From an idea to responsible infrastructure
 
 | Direction | Focus |

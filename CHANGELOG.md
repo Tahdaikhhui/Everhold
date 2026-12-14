@@ -1,6 +1,7 @@
 # Changelog
 
 ## v0.8.0 — Sanctuary local workspace candidate
+- Add a compiled Go backend candidate with external identity introspection, owner-isolated encrypted envelopes, optimistic concurrency and a dedicated backend validation workflow. Not deployed or connected to the browser.
 - Passphrase-derived AES-GCM encrypted local plan storage, explicit lock, encrypted backups and restore. Legacy plaintext remains separate unless explicitly migrated or removed.
 - Remove sample-family insertion and activation simulation from public UI. Consent is owner-recorded only; no actual notification, identity verification or sharing.
 - Restrict deployment artifacts and reference-server static files to public application content. Refine the locked dashboard and action library.
