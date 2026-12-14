@@ -13,7 +13,8 @@ test('protocol schema and example are valid JSON with required objects', async (
 
 test('demo contains core Everhold flows', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  for (const phrase of ['Guardian Circle','What happens, step by step','Emergency Passport','Export JSON backup','Activation simulation','Start guided plan','Next best action']) {
+  assert.match(html, /id="startGuided"[^>]*data-i18n="startGuided"/);
+  for (const phrase of ['Guardian Circle','What happens, step by step','Emergency Passport','Export JSON backup','Activation simulation','Create a demo plan','Next best action']) {
     assert.match(html, new RegExp(phrase));
   }
 });
