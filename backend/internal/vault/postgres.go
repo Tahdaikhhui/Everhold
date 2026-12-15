@@ -45,6 +45,8 @@ func openPostgres(ctx context.Context,dsn string,testLoopback bool)(*Postgres,er
    AND NOT pg_has_role(r.oid,c.relowner,'MEMBER')
    AND EXISTS (SELECT 1 FROM pg_class g WHERE g.oid='everhold.consent_requests'::regclass AND g.relrowsecurity AND g.relforcerowsecurity AND g.relowner<>r.oid AND NOT pg_has_role(r.oid,g.relowner,'MEMBER'))
    AND EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid='everhold.consent_requests'::regclass AND t.tgname='consent_transition' AND t.tgenabled='O')
+   AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid='everhold.consent_requests'::regclass AND a.attname='handover_state' AND NOT a.attisdropped AND a.attnotnull)
+   AND has_column_privilege(current_user,'everhold.consent_requests','handover_state','UPDATE')
    AND NOT EXISTS (SELECT 1 FROM pg_roles x WHERE x.oid<>r.oid AND (x.rolsuper OR x.rolbypassrls OR x.rolcreaterole) AND pg_has_role(r.oid,x.oid,'MEMBER'))
  FROM pg_roles r CROSS JOIN pg_class c WHERE r.rolname=current_user AND c.oid='everhold.vaults'::regclass`).Scan(&safe)
  if e!=nil||!safe{pool.Close();return nil,errors.New("database role or row security is not safe; apply migration first")}

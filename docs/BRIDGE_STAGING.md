@@ -26,3 +26,6 @@ GET /v1/session returns authenticated account reference and effective boolean ca
 
 ## Guardian Circle component
 The staging-only UI is in [staging/guardian.js](../staging/guardian.js). It mounts only with a verified host session, supports explicit refresh/create/respond/revoke and disables actions on missing permissions or uncertain results. The server rejects duplicate active requests and limits outgoing submissions to 20 per rolling 24 hours, including revoked requests. This is an incremental abuse control, not comprehensive anti-abuse or notification infrastructure. The staging component is not published to GitHub Pages.
+
+## Handover coordination
+The typed Bridge client lists handovers and submits explicit request/acknowledge/return/cancel actions. It validates participant membership, unique records, timestamps, request identifiers and expected result state. PostgreSQL authorizes the transitions using active accepted consent and the authenticated participant. Consent revocation cancels an outstanding handover in the same transaction; expiry blocks changes. No data access, legal transfer, automatic execution or notification is implied. This transport remains disconnected from public UI. Reverse proxy allowlist must include /v1/handovers and /v1/handovers/action. Apply migration 003 before starting the updated Go service.

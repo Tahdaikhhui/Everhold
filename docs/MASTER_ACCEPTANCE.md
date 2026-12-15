@@ -35,3 +35,8 @@ Authenticated capability bootstrap and explicit encrypted snapshot review are im
 
 ## Circle progress
 Staging-only Guardian Circle component, actual Bridge API calls, explicit confirmations, read-only view, failure handling, disposal and basic submission throttling implemented. Browser checks use synthetic identity and transport; live provider, dedicated origin, notifications, reviewed sharing and retention remain outstanding.
+
+## Handover progress
+A PostgreSQL-backed handover coordination lifecycle with participant-specific transitions, expiry and atomic cancellation upon consent revocation is implemented for staging validation. It does not transfer legal authority, share data, or deliver notifications. Identity, live host, interface, independent review and real user testing remain gates.
+
+Handover typed transport and staging-only interface have been added, with browser interaction and negative-path tests. Real delivery, verified login, hosted database, data-sharing review and independent accessibility/security reviews are still outstanding.
