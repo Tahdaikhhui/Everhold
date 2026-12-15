@@ -6,7 +6,7 @@ const origin='https://staging.example.invalid',token=async()=> 'test-credential'
 test('encrypted transport uses conditional writes, refuses plaintext and never retries conflicts',async()=>{
  const salt=newSalt(),key=await deriveVaultKey('non-sensitive test phrase',salt),raw=await sealVault(key,salt,{label:'test record'});
  let requests=0;const client=new BridgeClient(origin,account,token,async(url,options)=>{
-  requests++;assert.equal(url,origin+'/v1/vault');assert.equal(options.headers.get('Authorization'),'Bearer test-credential');assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');assert.equal(options.credentials,'omit');
+  requests++;assert.equal(url,origin+'/v1/vault');assert.equal(options.headers.get('Authorization'),'Bearer test-credential');assert.equal(options.headers.get('X-Everhold-Expected-Account'),account);assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');assert.equal(options.credentials,'omit');
   if(options.method==='GET')return new Response(raw,{headers});
   assert.ok(!options.body.includes('test record'));if(requests===2){assert.equal(options.headers.get('If-None-Match'),'*');return new Response('{}',{headers});}
   assert.equal(options.headers.get('If-Match'),tag);return new Response(null,{status:412,headers});

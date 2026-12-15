@@ -89,6 +89,7 @@ export class BridgeClient {
             throw new BridgeError(401, 'Authentication required');
         headers.set('Authorization', 'Bearer ' + credential);
         headers.set('Accept', 'application/json');
+        headers.set('X-Everhold-Expected-Account', this.account);
         const options = { method, headers, credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000) };
         if (body !== undefined)
             options.body = body;

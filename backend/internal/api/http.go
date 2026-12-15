@@ -27,6 +27,8 @@ func(a *API)ServeHTTP(w http.ResponseWriter,r *http.Request){
  fields:=strings.Fields(r.Header.Get("Authorization"))
  if len(r.Header.Values("Authorization"))!=1||len(fields)!=2||!strings.EqualFold(fields[0],"Bearer"){w.Header().Set("WWW-Authenticate","Bearer");fail(w,401,"unauthorized");return}
  p,e:=a.verifier.Verify(r.Context(),fields[1]);if e!=nil{if errors.Is(e,auth.ErrUnauthorized){w.Header().Set("WWW-Authenticate","Bearer");fail(w,401,"unauthorized")}else{fail(w,503,"identity_unavailable")};return}
+ expectedAccount:=r.Header.Values("X-Everhold-Expected-Account")
+ if len(expectedAccount)>1||(len(expectedAccount)==1&&expectedAccount[0]!=p.Owner){fail(w,403,"account_mismatch");return}
  w.Header().Set("X-Everhold-Account",p.Owner)
  if consentRoute{a.consent(w,r,p);return}
  if (r.Method=="GET"&&!p.Read)||(r.Method!="GET"&&!p.Write){fail(w,403,"insufficient_scope");return}

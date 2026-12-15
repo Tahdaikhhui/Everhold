@@ -100,3 +100,13 @@ func TestConsentScopesAndUnavailableAdapter(t *testing.T){
   w:=httptest.NewRecorder();h.ServeHTTP(w,r);expect(t,w,tc.code)
  }
 }
+
+func TestExpectedAccountPreventsWrongAccountMutation(t *testing.T){
+ s,e:=vault.OpenStore(filepath.Join(t.TempDir(),"vaults"));if e!=nil{t.Fatal(e)};defer s.Close()
+ h:=api.New(s,testVerifier{})
+ r:=httptest.NewRequest("PUT","/v1/vault",strings.NewReader(envelope()))
+ r.Header.Set("Authorization","Bearer owner-b");r.Header.Set("X-Everhold-Expected-Account",strings.Repeat("a",64));r.Header.Set("Content-Type","application/json");r.Header.Set("If-None-Match","*")
+ w:=httptest.NewRecorder();h.ServeHTTP(w,r);expect(t,w,403)
+ expect(t,request(h,"GET","owner-b","","",""),404)
+ read:=request(h,"GET","owner-a","","","");expect(t,read,404);if read.Header().Get("X-Everhold-Account")!=strings.Repeat("a",64){t.Fatal("account response not bound")}
+}
