@@ -1,0 +1,12 @@
+
+.guardian-staging{max-width:960px;margin:1.5rem auto;padding:1.25rem;font:16px/1.55 system-ui,sans-serif;color:CanvasText;background:Canvas;overflow-wrap:anywhere}
+.guardian-staging h1{font-size:clamp(1.8rem,4vw,2.8rem);margin:.3rem 0}
+.guardian-staging form,.guardian-staging article{border:1px solid GrayText;border-radius:14px;padding:1rem;margin:1rem 0}
+.guardian-staging form{display:grid;gap:.8rem}
+.guardian-staging label{display:grid;gap:.35rem;font-weight:600}
+.guardian-staging input,.guardian-staging button{font:inherit;min-height:44px;padding:.5rem .75rem;border:1px solid GrayText;border-radius:8px;color:CanvasText;background:Canvas}
+.guardian-staging button{cursor:pointer;margin:.25rem .35rem .25rem 0}
+.guardian-staging button:disabled{cursor:default;opacity:.65}
+.guardian-staging :focus-visible{outline:3px solid Highlight;outline-offset:3px}
+.guardian-staging code{font-size:.9rem}
+.guardian-staging [role=status]{border-inline-start:3px solid GrayText;padding-inline-start:.75rem}

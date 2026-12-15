@@ -40,6 +40,6 @@ func(a *API)consent(w http.ResponseWriter,r *http.Request,p auth.Principal){
   var input struct{ID string `json:"id"`;Action string `json:"action"`}
   if !consentBody(w,r,&input,"id","action"){return};result,e=store.ChangeConsent(p.Owner,input.ID,input.Action)
  }
- if errors.Is(e,vault.ErrConsentInput){fail(w,400,"invalid_request");return};if e!=nil{storeError(w,e);return}
+ if errors.Is(e,vault.ErrConsentInput){fail(w,400,"invalid_request");return};if errors.Is(e,vault.ErrConflict){fail(w,409,"consent_conflict_or_limit");return};if e!=nil{storeError(w,e);return}
  send(w,200,result)
 }
