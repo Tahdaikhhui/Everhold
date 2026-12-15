@@ -11,9 +11,14 @@ import(
  "github.com/Tahdaikhhui/Everhold/backend/internal/auth"
  "github.com/Tahdaikhhui/Everhold/backend/internal/vault"
 )
-func consentBody(w http.ResponseWriter,r *http.Request,dest any)bool{
+func consentBody(w http.ResponseWriter,r *http.Request,dest any,fields ...string)bool{
  typ,_,e:=mime.ParseMediaType(r.Header.Get("Content-Type"));if e!=nil||typ!="application/json"{fail(w,415,"expected_json");return false}
  raw,e:=io.ReadAll(http.MaxBytesReader(w,r.Body,2048));if e!=nil{fail(w,413,"invalid_body_size");return false}
+ check:=json.NewDecoder(bytes.NewReader(raw));first,e:=check.Token();if e!=nil||first!=json.Delim('{'){fail(w,400,"invalid_request");return false}
+ allowed:=map[string]bool{};for _,field:=range fields{allowed[field]=true}
+ for check.More(){key,e:=check.Token();name,ok:=key.(string);if e!=nil||!ok||!allowed[name]{fail(w,400,"invalid_request");return false};delete(allowed,name);var value json.RawMessage;if e=check.Decode(&value);e!=nil{fail(w,400,"invalid_request");return false}}
+ if len(allowed)!=0{fail(w,400,"invalid_request");return false}
+ if _,e=check.Token();e!=nil{fail(w,400,"invalid_request");return false}
  d:=json.NewDecoder(bytes.NewReader(raw));d.DisallowUnknownFields()
  if e=d.Decode(dest);e!=nil{fail(w,400,"invalid_request");return false}
  if e=d.Decode(new(any));e!=io.EOF{fail(w,400,"invalid_request");return false}
@@ -30,10 +35,10 @@ func(a *API)consent(w http.ResponseWriter,r *http.Request,p auth.Principal){
  var result vault.ConsentRequest;var e error
  if r.URL.Path=="/v1/consents"{
   var input struct{Recipient string `json:"recipient"`;TaskRef string `json:"taskRef"`;Days int `json:"days"`}
-  if !consentBody(w,r,&input){return};result,e=store.CreateConsent(p.Owner,input.Recipient,input.TaskRef,input.Days)
+  if !consentBody(w,r,&input,"recipient","taskRef","days"){return};result,e=store.CreateConsent(p.Owner,input.Recipient,input.TaskRef,input.Days)
  }else{
   var input struct{ID string `json:"id"`;Action string `json:"action"`}
-  if !consentBody(w,r,&input){return};result,e=store.ChangeConsent(p.Owner,input.ID,input.Action)
+  if !consentBody(w,r,&input,"id","action"){return};result,e=store.ChangeConsent(p.Owner,input.ID,input.Action)
  }
  if errors.Is(e,vault.ErrConsentInput){fail(w,400,"invalid_request");return};if e!=nil{storeError(w,e);return}
  send(w,200,result)

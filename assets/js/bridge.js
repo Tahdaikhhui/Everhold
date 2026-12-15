@@ -9,6 +9,34 @@ export class BridgeError extends Error {
 const revisionPattern = /^"[a-f0-9]{32}"$/;
 const ownerPattern = /^[a-f0-9]{64}$/;
 const idPattern = /^[a-f0-9]{32}$/;
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function validTime(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+}
+export function parseConsent(value, account) {
+    if (!isRecord(value) || Object.keys(value).length !== 8 ||
+        typeof value.id !== 'string' || !idPattern.test(value.id) ||
+        typeof value.owner !== 'string' || !ownerPattern.test(value.owner) ||
+        typeof value.recipient !== 'string' || !ownerPattern.test(value.recipient) ||
+        value.owner === value.recipient || (value.owner !== account && value.recipient !== account) ||
+        typeof value.taskRef !== 'string' || !idPattern.test(value.taskRef) ||
+        typeof value.status !== 'string' || !['pending', 'accepted', 'declined', 'revoked', 'expired'].includes(value.status) ||
+        !validTime(value.createdAt) || !validTime(value.expiresAt) || !validTime(value.updatedAt) ||
+        Date.parse(value.expiresAt) <= Date.parse(value.createdAt) ||
+        Date.parse(value.updatedAt) < Date.parse(value.createdAt) || Date.parse(value.updatedAt) >= Date.parse(value.expiresAt))
+        throw new BridgeError(0, 'Invalid consent response');
+    return { id: value.id, owner: value.owner, recipient: value.recipient, taskRef: value.taskRef, status: value.status, createdAt: value.createdAt, expiresAt: value.expiresAt, updatedAt: value.updatedAt };
+}
+export function parseConsentList(value, account) {
+    if (!isRecord(value) || Object.keys(value).length !== 4 || value.accountRef !== account || value.limit !== 100 || value.grantsVaultAccess !== false || !Array.isArray(value.requests) || value.requests.length > 100)
+        throw new BridgeError(0, 'Invalid consent list');
+    const requests = value.requests.map(item => parseConsent(item, account));
+    if (new Set(requests.map(item => item.id)).size !== requests.length)
+        throw new BridgeError(0, 'Duplicate consent records');
+    return { accountRef: account, requests, limit: 100, grantsVaultAccess: false };
+}
 function revision(value) {
     if (!value || !revisionPattern.test(value))
         throw new BridgeError(0, 'Invalid remote revision');
@@ -40,12 +68,16 @@ async function boundedText(response, limit) {
 // Construct only from trusted deployment configuration, never a user-entered URL.
 // Access tokens are provided by an external identity session; never persisted here.
 export class BridgeClient {
+    account;
     accessToken;
     fetcher;
     origin;
-    constructor(origin, accessToken, fetcher = globalThis.fetch) {
+    constructor(origin, account, accessToken, fetcher = globalThis.fetch) {
+        this.account = account;
         this.accessToken = accessToken;
         this.fetcher = fetcher;
+        if (!ownerPattern.test(account))
+            throw new BridgeError(0, 'Verified account reference required');
         const url = new URL(origin);
         if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash)
             throw new BridgeError(0, 'HTTPS API origin required');
@@ -61,6 +93,8 @@ export class BridgeClient {
         if (body !== undefined)
             options.body = body;
         const response = await this.fetcher(this.origin + path, options);
+        if ((response.ok || response.status === 404 || response.status === 412) && response.headers.get('X-Everhold-Account') !== this.account)
+            throw new BridgeError(0, 'Account response mismatch');
         if (response.status === 412)
             throw new BridgeError(412, 'Remote revision changed; compare before retrying');
         return response;
@@ -91,23 +125,30 @@ export class BridgeClient {
     async requestConsent(recipient, taskRef, days) {
         if (!ownerPattern.test(recipient) || !idPattern.test(taskRef) || !Number.isInteger(days) || days < 1 || days > 30)
             throw new BridgeError(0, 'Invalid consent request');
-        return this.consent('/v1/consents', { recipient, taskRef, days });
+        const result = await this.consent('/v1/consents', { recipient, taskRef, days });
+        if (result.owner !== this.account || result.recipient !== recipient || result.taskRef !== taskRef || result.status !== 'pending')
+            throw new BridgeError(0, 'Consent creation mismatch');
+        return result;
     }
     async respondConsent(id, action) {
         if (!idPattern.test(id) || !['accept', 'decline', 'revoke'].includes(action))
             throw new BridgeError(0, 'Invalid consent response');
-        return this.consent('/v1/consents/action', { id, action });
+        const result = await this.consent('/v1/consents/action', { id, action });
+        const expected = action === 'accept' ? 'accepted' : action === 'decline' ? 'declined' : 'revoked';
+        if (result.id !== id || result.status !== expected || (action !== 'revoke' && result.recipient !== this.account))
+            throw new BridgeError(0, 'Consent action mismatch');
+        return result;
     }
     async listConsent() {
         const response = await this.request('/v1/consents', 'GET', new Headers());
         if (response.status !== 200)
             throw new BridgeError(response.status, 'Consent list failed');
-        return JSON.parse(await boundedText(response, 256 * 1024));
+        return parseConsentList(JSON.parse(await boundedText(response, 256 * 1024)), this.account);
     }
     async consent(path, data) {
         const response = await this.request(path, 'POST', new Headers({ 'Content-Type': 'application/json' }), JSON.stringify(data));
         if (response.status !== 200)
             throw new BridgeError(response.status, 'Consent operation failed');
-        return JSON.parse(await boundedText(response, 8192));
+        return parseConsent(JSON.parse(await boundedText(response, 8192)), this.account);
     }
 }
