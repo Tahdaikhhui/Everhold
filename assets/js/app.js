@@ -3,11 +3,11 @@ import {
   createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, guardianConsentActive, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, upsertRecord, resolveWorkspace
-} from './core.js?v=095';
-import { locales, translate } from './locales.js?v=095';
-import {languages,normalizeLanguage} from './languages.js?v=095';
-import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=095';
-import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay,calendarDay,calendarDays,nextDueDate} from './planner.js?v=095';
+} from './core.js?v=096';
+import { locales, translate } from './locales.js?v=096';
+import {languages,normalizeLanguage} from './languages.js?v=096';
+import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=096';
+import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay,calendarDay,calendarDays,nextDueDate} from './planner.js?v=096';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
