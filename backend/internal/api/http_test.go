@@ -24,6 +24,7 @@ func(testVerifier)Verify(_ context.Context, token string)(auth.Principal,error){
  case "owner-a":return auth.Principal{Owner:strings.Repeat("a",64),Read:true,Write:true},nil
  case "owner-b":return auth.Principal{Owner:strings.Repeat("b",64),Read:true,Write:true},nil
  case "read-a":return auth.Principal{Owner:strings.Repeat("a",64),Read:true},nil
+ case "consent-a":return auth.Principal{Owner:strings.Repeat("a",64),ConsentRead:true,ConsentWrite:true},nil
  case "unavailable":return auth.Principal{},auth.ErrUnavailable
  default:return auth.Principal{},auth.ErrUnauthorized
  }
@@ -82,4 +83,20 @@ func TestPrivateStorage(t *testing.T){
 func TestEnvelopeStrictness(t *testing.T){
  good:=envelope();if _,e:=vault.Validate([]byte(good));e!=nil{t.Fatal(e)}
  for _,bad:=range []string{good+"{}",strings.Replace(good,"\"format\":","\"extra\":true,\"format\":",1),strings.Replace(good,"\"format\":","\"format\":\"fake\",\"format\":",1),strings.Replace(good,"600000","1",1),strings.Replace(good,"AES-256-GCM","plain",1)}{if _,e:=vault.Validate([]byte(bad));e==nil{t.Fatalf("accepted invalid envelope: %s",bad)}}
+}
+
+func TestConsentScopesAndUnavailableAdapter(t *testing.T){
+ s,e:=vault.OpenStore(filepath.Join(t.TempDir(),"vaults"));if e!=nil{t.Fatal(e)};defer s.Close()
+ h:=api.New(s,testVerifier{})
+ for _,tc:=range []struct{method,path,token string;code int}{
+  {"GET","/v1/consents","",401},
+  {"GET","/v1/consents","owner-a",403},
+  {"POST","/v1/consents/action","owner-a",403},
+  {"GET","/v1/consents","consent-a",503},
+  {"GET","/v1/consents/action","consent-a",405},
+  {"GET","/v1/vault","consent-a",403},
+ }{
+  r:=httptest.NewRequest(tc.method,tc.path,nil);if tc.token!=""{r.Header.Set("Authorization","Bearer "+tc.token)}
+  w:=httptest.NewRecorder();h.ServeHTTP(w,r);expect(t,w,tc.code)
+ }
 }

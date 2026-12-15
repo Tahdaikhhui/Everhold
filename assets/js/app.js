@@ -80,7 +80,7 @@ $('lockVault').addEventListener('click',lockVault);
 $('restoreVault').addEventListener('click',async()=>{if(vaultLocking||vaultBusy)return;await saveQueue;if(vaultLocking||vaultBusy)return;if(saveFailed){toast('Export an encrypted backup before restoring.');return;}showVault('data',true);});
 $('removeLegacy').addEventListener('click',()=>{if(!vaultKey||vaultLocking||vaultBusy||!confirm('Remove old unencrypted records? This cannot be undone. Your encrypted vault remains.'))return;const first=removeStorage(STORAGE_KEY),second=removeStorage(LEGACY_KEY);updateVaultAccess();toast(first&&second?'Old unencrypted records removed.':'Could not remove all old records.');});
 window.addEventListener('storage',event=>{if(event.key===VAULT_KEY&&vaultKey&&event.newValue!==vaultRaw){saveFailed=true;setVaultStatus('Vault changed in another tab. Export your current changes before locking.');}});
-window.addEventListener('beforeunload',event=>{if(pendingSaves||saveFailed||vaultBusy||vaultLocking){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(pendingSaves||saveFailed||(vaultKey&&(vaultBusy||vaultLocking))){event.preventDefault();event.returnValue='';}});
 function toast(message) {
   const el = $('toast');
   el.textContent = message;

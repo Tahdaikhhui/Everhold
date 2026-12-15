@@ -426,7 +426,7 @@ test('responsibilityStatus covers ready, missing owner/backup, stale, blocked, c
     for (const field of ['lastReviewedAt', 'reviewedAt', 'lastVerifiedAt', 'updatedAt', 'createdAt']) {
       responsibility[field] = longAgo;
     }
-    responsibility.reviewDate = longAgo.slice(0, 10);
+    responsibility.reviewDate = new Date(Date.parse(longAgo) + DAY).toISOString().slice(0, 10);
     state.lastReviewedAt = longAgo;
     state.reviewedAt = longAgo;
     state.audit = [{ at: longAgo, action: 'Plan reviewed' }];

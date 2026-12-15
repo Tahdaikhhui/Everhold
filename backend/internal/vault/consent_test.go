@@ -8,6 +8,9 @@ import(
  "sync"
  "testing"
  "time"
+
+ "github.com/jackc/pgx/v5"
+ "github.com/jackc/pgx/v5/pgconn"
 )
 func TestConsentLifecycle(t *testing.T){
  dsn:=os.Getenv("EVERHOLD_TEST_DATABASE_URL");if dsn==""{if os.Getenv("CI")!=""{t.Fatal("CI needs database")};t.Skip("test database not configured")}
@@ -19,6 +22,8 @@ func TestConsentLifecycle(t *testing.T){
  if _,e=p.CreateConsent(a,b,task,31);!errors.Is(e,ErrConsentInput){t.Fatal("invalid expiry accepted")}
  item,e:=p.CreateConsent(a,b,task,7);if e!=nil||item.Status!="pending"{t.Fatalf("create: %v",e)}
  if _,e=p.ChangeConsent(a,item.ID,"accept");!errors.Is(e,ErrMissing){t.Fatal("owner accepted on recipient behalf")}
+ e=p.transaction(a,func(ctx context.Context,tx pgx.Tx)error{_,e:=tx.Exec(ctx,"UPDATE everhold.consent_requests SET status='accepted' WHERE id=$1",item.ID);return e})
+ var denied *pgconn.PgError;if !errors.As(e,&denied)||denied.Code!="42501"{t.Fatalf("database transition guard failed: %v",e)}
  if _,e=p.ChangeConsent(c,item.ID,"accept");!errors.Is(e,ErrMissing){t.Fatal("outsider accepted")}
  if list,e:=p.ListConsents(c);e!=nil||len(list)!=0{t.Fatal("outsider saw requests")}
  if list,e:=p.ListConsents(b);e!=nil||len(list)!=1||list[0].ID!=item.ID{t.Fatalf("recipient list: %v",e)}
