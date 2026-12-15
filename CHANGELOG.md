@@ -1,6 +1,7 @@
 # Changelog
 
 ## v0.9.3 — Trust
+- Add separate authenticated consent-request API and PostgreSQL RLS/transition migration with database lifecycle tests. Staging candidate only; no vault sharing, notifications or real identity-provider connection.
 - Change a known vault passphrase using fresh salt and authenticated encryption, with compare-and-write protection; previous backups retain original keys.
 - Guard competing deletion, save and lock operations; align local consent expiry and planning warnings. No account recovery or live collaboration claims.
 

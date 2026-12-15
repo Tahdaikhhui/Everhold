@@ -49,6 +49,7 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d everhold_test -v ON_ERROR_STOP=1 -c "CREATE ROLE everhold_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD 'ci-only-runtime';"
           psql -h 127.0.0.1 -U postgres -d everhold_test -v ON_ERROR_STOP=1 -f migrations/001_vaults.sql
+          psql -h 127.0.0.1 -U postgres -d everhold_test -v ON_ERROR_STOP=1 -f migrations/002_consent_requests.sql
       - name: Static analysis
         run: go vet -mod=readonly ./...
       - name: Test API, identity and real PostgreSQL concurrency

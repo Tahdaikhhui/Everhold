@@ -21,3 +21,5 @@ No sensitive information, verified guardian access or live notification claims u
 
 ## Trust progress
 Known-passphrase rotation, expired-consent consistency and additional local mutation guards are implemented for validation. These do not replace provider-based account recovery, authenticated collaboration or independent audits.
+
+Authenticated consent request lifecycle is implemented as a PostgreSQL/Go staging candidate: addressed recipient, explicit response, expiry and revocation, no data sharing. Still requires real identity-provider integration, browser UX, delivery and abuse controls, data retention/deletion, reviewed scoped key sharing, handover and independent review.

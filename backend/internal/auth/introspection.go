@@ -15,7 +15,7 @@ import (
 
 var ErrUnauthorized=errors.New("unauthorized")
 var ErrUnavailable=errors.New("identity provider unavailable")
-type Principal struct{Owner string;Read,Write bool}
+type Principal struct{Owner string;Read,Write,ConsentRead,ConsentWrite bool}
 type Verifier interface{Verify(context.Context,string)(Principal,error)}
 type Config struct{Endpoint,Issuer,Audience,ClientID,ClientSecret string}
 type Introspector struct{cfg Config;client *http.Client}
@@ -45,7 +45,7 @@ func(i *Introspector)Verify(ctx context.Context,token string)(Principal,error){
  body,e:=io.ReadAll(io.LimitReader(res.Body,65537));if e!=nil||len(body)>65536{return Principal{},ErrUnavailable}
  var c claims;if json.Unmarshal(body,&c)!=nil{return Principal{},ErrUnavailable}
  now:=time.Now().Unix();if !c.Active||c.Issuer!=i.cfg.Issuer||len(c.Subject)==0||len(c.Subject)>1024||strings.ContainsRune(c.Subject,0)||c.Expires<=now||c.NotBefore>now||!hasAudience(c.Audience,i.cfg.Audience)||!strings.EqualFold(c.TokenType,"Bearer"){return Principal{},ErrUnauthorized}
- p:=Principal{};for _,s:=range strings.Fields(c.Scope){switch s{case "everhold:vault:read":p.Read=true;case "everhold:vault:write":p.Write=true}}
+ p:=Principal{};for _,s:=range strings.Fields(c.Scope){switch s{case "everhold:vault:read":p.Read=true;case "everhold:vault:write":p.Write=true;case "everhold:consent:read":p.ConsentRead=true;case "everhold:consent:write":p.ConsentWrite=true}}
  // Stable owner derives exclusively from verified issuer + subject, never input.
  hash:=sha256.Sum256([]byte(c.Issuer+"\x00"+c.Subject));p.Owner=hex.EncodeToString(hash[:]);return p,nil
 }
