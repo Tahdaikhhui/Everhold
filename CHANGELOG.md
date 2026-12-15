@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.8 — Handover
+- Add participant-controlled handover request, acknowledgment, return and cancellation in Go and PostgreSQL, plus typed transport and staging UI.
+- Require active accepted consent, cancel outstanding handovers atomically on revocation, and add database, API and browser regression coverage. No duty transfer, private-data sharing or notifications are enabled.
+
+
 ## v0.9.7 — Circle
 - Add a staging-only authenticated Guardian Circle UI with explicit creation, response, revocation, refresh and read-only permissions; real browser regression checks use synthetic accounts.
 - Reject duplicate active consent requests and limit outgoing submissions to 20 per rolling 24 hours, including revoked requests. No notification or vault sharing is enabled.
