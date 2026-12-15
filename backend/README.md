@@ -114,3 +114,5 @@ The typed browser transport and deployment integration requirements are document
 
 ## Session bootstrap
 Authenticated `GET /v1/session` returns accountRef and effective vaultRead, vaultWrite, consentRead and consentWrite capabilities, plus grantsVaultAccess=false. The account reference is derived from verified identity and matched to the response header. This endpoint is read-only and does not create accounts or sessions. The browser integration remains disabled pending identity configuration and review. Reverse proxies must allow this exact route in addition to the existing documented API routes.
+
+Circle adds a rolling 20-submission limit per owner per 24 hours and rejects duplicate active requests to the same recipient for the same responsibility. Creation conflicts return 409. The staging Guardian UI lives outside the public web root; see [integration notes](../staging/README.md). These controls do not constitute comprehensive abuse protection or live notification delivery.
