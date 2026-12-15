@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.3 — Trust
+- Add separate authenticated consent-request API and PostgreSQL RLS/transition migration with database lifecycle tests. Staging candidate only; no vault sharing, notifications or real identity-provider connection.
+- Change a known vault passphrase using fresh salt and authenticated encryption, with compare-and-write protection; previous backups retain original keys.
+- Guard competing deletion, save and lock operations; align local consent expiry and planning warnings. No account recovery or live collaboration claims.
+
+
 ## v0.9.2 — Compass
 - Two-week local calendar, priority filters and sorting, explicit recurring task scheduling and bounded completion history. No automated task creation or notifications.
 - Clear available/future capability boundaries and local-lock guidance. New planner controls localized in English and Bangla.

@@ -21,3 +21,6 @@ Do not invite sensitive data until the applicable gates are met. There is no uni
 
 ## Compass review additions
 The public planning card no longer exposes dedicated medical or contact fields; legacy values are retained in encrypted exports rather than silently deleted. Free-text fields cannot guarantee detection of sensitive information. Local recorded consent expiry affects planning warnings, not real access. Restore requires a selected backup when explicitly invoked. Lock is guarded against concurrent invocations. These are incremental safeguards, not independent approval. The browser tests capture public, non-sensitive screenshots at desktop, tablet and mobile sizes in both themes.
+
+## Trust passphrase rotation
+The known current passphrase is verified against the stored envelope. The current plan is re-encrypted with a fresh salt and key, then written with the existing cross-tab compare-and-write guard. Old backups remain under their old passphrases; this is not account recovery or revocation of copies. Independent review remains outstanding.

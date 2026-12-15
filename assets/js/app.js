@@ -1,13 +1,13 @@
 import {
   DISCLOSURE_STAGES, GUARDIAN_ROLES,
   createEmptyState, duplicateResponsibilities, exportPlan,
-  guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
+  guardianVisibility, guardianWarnings, guardianConsentActive, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, upsertRecord, resolveWorkspace
-} from './core.js?v=092';
-import { locales, translate } from './locales.js?v=092';
-import {languages,normalizeLanguage} from './languages.js?v=092';
-import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=092';
-import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay,calendarDay,calendarDays,nextDueDate} from './planner.js?v=092';
+} from './core.js?v=093';
+import { locales, translate } from './locales.js?v=093';
+import {languages,normalizeLanguage} from './languages.js?v=093';
+import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=093';
+import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay,calendarDay,calendarDays,nextDueDate} from './planner.js?v=093';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
@@ -41,7 +41,7 @@ async function storeEncrypted(raw,expected){
  await navigator.locks.request(VAULT_KEY,()=>{if(readStorage(VAULT_KEY)!==expected)throw Error('Vault changed in another tab');if(!writeStorage(VAULT_KEY,raw))throw Error('Could not write encrypted vault');});
 }
 function persist(action,{undo=false}={}){
- if(!vaultKey){render();return Promise.resolve(false);}
+ if(!vaultKey){render();return Promise.resolve(false);}if(vaultLocking)return Promise.resolve(false);
  if(undo){undoSnapshot=pendingUndoSnapshot||clone(state);pendingUndoSnapshot=null;}
  if(action)state.audit.unshift({at:new Date().toISOString(),action});
  state.audit=state.audit.slice(0,100);state.settings.language=language;state.settings.theme=theme;
@@ -77,10 +77,10 @@ async function lockVault(){if(!vaultKey||vaultLocking||vaultBusy)return;vaultLoc
 $('vaultAccess').addEventListener('click',()=>vaultKey?lockVault():showVault());
 $('openReadinessVault').addEventListener('click',()=>showVault('dashboard'));
 $('lockVault').addEventListener('click',lockVault);
-$('restoreVault').addEventListener('click',async()=>{await saveQueue;if(saveFailed){toast('Export an encrypted backup before restoring.');return;}showVault('data',true);});
-$('removeLegacy').addEventListener('click',()=>{if(!vaultKey||!confirm('Remove old unencrypted records? This cannot be undone. Your encrypted vault remains.'))return;const first=removeStorage(STORAGE_KEY),second=removeStorage(LEGACY_KEY);updateVaultAccess();toast(first&&second?'Old unencrypted records removed.':'Could not remove all old records.');});
+$('restoreVault').addEventListener('click',async()=>{if(vaultLocking||vaultBusy)return;await saveQueue;if(vaultLocking||vaultBusy)return;if(saveFailed){toast('Export an encrypted backup before restoring.');return;}showVault('data',true);});
+$('removeLegacy').addEventListener('click',()=>{if(!vaultKey||vaultLocking||vaultBusy||!confirm('Remove old unencrypted records? This cannot be undone. Your encrypted vault remains.'))return;const first=removeStorage(STORAGE_KEY),second=removeStorage(LEGACY_KEY);updateVaultAccess();toast(first&&second?'Old unencrypted records removed.':'Could not remove all old records.');});
 window.addEventListener('storage',event=>{if(event.key===VAULT_KEY&&vaultKey&&event.newValue!==vaultRaw){saveFailed=true;setVaultStatus('Vault changed in another tab. Export your current changes before locking.');}});
-window.addEventListener('beforeunload',event=>{if(pendingSaves||saveFailed){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(pendingSaves||saveFailed||(vaultKey&&(vaultBusy||vaultLocking))){event.preventDefault();event.returnValue='';}});
 function toast(message) {
   const el = $('toast');
   el.textContent = message;
@@ -127,7 +127,7 @@ function render() {
   $('readinessChecklist').innerHTML=[['Open',summary.open],['Completed',summary.completed],['Due today',summary.today],['Overdue',summary.overdue],['Reviews due',summary.review],['Blocked',summary.blocked]].map(([label,count])=>`<li><span>${esc(label)}</span><strong>${count}</strong></li>`).join('');
   renderWorkBoard(summary);
   $('statDependents').textContent = state.dependents.length;
-  $('statGuardians').textContent = state.guardians.filter(g=>g.status==='Accepted'&&(!g.expiresAt||g.expiresAt>=calendarDay())).length;
+  $('statGuardians').textContent = state.guardians.filter(g=>guardianConsentActive(g)).length;
   $('statResponsibilities').textContent = state.responsibilities.length;
   $('statPlaybooks').textContent = summary.completed;
   $('guidedButton').textContent=t('guidedButton');updateVaultAccess();
@@ -136,13 +136,13 @@ function render() {
 }
 
 function renderGraph() {
-  const accepted = state.guardians.filter(g=>g.status==='Accepted').length;
+  const accepted = state.guardians.filter(g=>guardianConsentActive(g)).length;
   const ready = state.responsibilities.filter(r=>responsibilityStatus(r,state)==='ready').length;
   $('continuityGraph').innerHTML = `
     <div class="graph-node">${state.dependents.length}<small>${esc(t('dependents'))}</small></div><span class="graph-link" aria-hidden="true">→</span>
-    <div class="graph-node">${ready}/${state.responsibilities.length}<small>Ready responsibilities</small></div><span class="graph-link" aria-hidden="true">→</span>
+    <div class="graph-node">${ready}/${state.responsibilities.length}<small>Arrangements recorded</small></div><span class="graph-link" aria-hidden="true">→</span>
     <div class="graph-node">${accepted}<small>${esc(t('statGuardians'))}</small></div><span class="graph-link" aria-hidden="true">→</span>
-    <div class="graph-node">${state.passport.name ? '✓' : '○'}<small>Emergency Passport</small></div>`;
+    <div class="graph-node">${state.passport.name ? '✓' : '○'}<small>Planning card</small></div>`;
   $('continuityGraph').setAttribute('aria-label', `${state.dependents.length} dependents, ${ready} of ${state.responsibilities.length} responsibilities ready, ${accepted} owner-recorded consents`);
   $('continuityList').innerHTML = state.responsibilities.length
     ? state.responsibilities.slice(0,8).map(r=>`<li>${esc(r.dependent || 'General')} → ${esc(r.title)} → ${esc(r.owner || 'missing owner')} / backup ${esc(r.backup || 'missing')}</li>`).join('')
@@ -178,7 +178,7 @@ function renderGuardians() {
       <p>${esc(g.contact || 'No contact recorded')} · ${esc(g.contactMethod)}</p>
       <div class="meta">
         <span class="badge">${esc(g.role)}</span>
-        <span class="badge ${g.status==='Accepted'?'good':['Revoked','Declined','Expired'].includes(g.status)?'danger-badge':'warn'}">${esc(consentLabel(g.status==='Accepted'&&g.expiresAt&&g.expiresAt<calendarDay()?'Expired':g.status))}</span>
+        <span class="badge ${guardianConsentActive(g)?'good':['Revoked','Declined','Expired'].includes(g.status)||g.status==='Accepted'?'danger-badge':'warn'}">${esc(consentLabel(g.status==='Accepted'&&!guardianConsentActive(g)?'Expired':g.status))}</span>
         <span class="badge">Up to stage ${g.disclosureStage}</span>
         ${g.reviewDate?`<span class="badge">Review ${esc(g.reviewDate)}</span>`:''}${g.expiresAt?`<span class="badge ${g.expiresAt<calendarDay()?'warn':''}">${esc(t('consentExpiry'))}: ${esc(g.expiresAt)}</span>`:''}
       </div>
@@ -442,7 +442,7 @@ $('calendarPrev').addEventListener('click',()=>{calendarOffset=Math.max(-3650,ca
 $('calendarNext').addEventListener('click',()=>{calendarOffset=Math.min(3650,calendarOffset+14);renderCalendar();});
 $('calendarToday').addEventListener('click',()=>{calendarOffset=0;renderCalendar();});
 $('markReviewed').addEventListener('click', () => {
-  if(!vaultKey||!confirm('Confirm you have actually reviewed every recorded responsibility.'))return;
+  if(!vaultKey||vaultLocking||vaultBusy||!confirm('Confirm you have actually reviewed every recorded responsibility.'))return;
   beginUndo();
   const today = new Date().toISOString();
   state.responsibilities.forEach(r=>{ r.lastReviewedAt = today; });
@@ -464,9 +464,35 @@ function download(filename, content, type='application/json') {
   link.href = url; link.download = filename; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),0);
 }
-$('exportData').addEventListener('click',async()=>{if(!vaultKey)return;try{await saveQueue;const raw=await sealVault(vaultKey,vaultSalt,exportPlan(state));download('everhold-encrypted-backup.json',raw);toast('Encrypted backup exported. Keep your passphrase separately.');}catch{toast('Could not create encrypted backup.');}});
-$('undoAction').addEventListener('click',()=>{if(!vaultKey||!undoSnapshot)return;const current=clone(state);state=undoSnapshot;undoSnapshot=current;persist('Undo applied');toast('Undo recorded; check save status.');});
-$('deleteData').addEventListener('click',async()=>{if(!vaultKey||!confirm('Permanently delete this encrypted vault? Keep an encrypted backup first.'))return;await saveQueue;try{await navigator.locks.request(VAULT_KEY,()=>{if(readStorage(VAULT_KEY)!==vaultRaw)throw Error('Vault changed in another tab');if(!removeStorage(VAULT_KEY))throw Error('Delete failed');});vaultKey=null;state=createEmptyState();saveFailed=false;location.replace(location.pathname+'#dashboard');location.reload();}catch{toast('Could not delete vault. No change confirmed.');}});
+$('exportData').addEventListener('click',async()=>{if(!vaultKey||vaultLocking||vaultBusy)return;try{await saveQueue;if(!vaultKey||vaultLocking||vaultBusy)return;const raw=await sealVault(vaultKey,vaultSalt,exportPlan(state));download('everhold-encrypted-backup.json',raw);toast('Encrypted backup exported. Keep your passphrase separately.');}catch{toast('Could not create encrypted backup.');}});
+$('undoAction').addEventListener('click',()=>{if(!vaultKey||!undoSnapshot||vaultLocking||vaultBusy)return;const current=clone(state);state=undoSnapshot;undoSnapshot=current;persist('Undo applied');toast('Undo recorded; check save status.');});
+$('deleteData').addEventListener('click',async()=>{
+ if(!vaultKey||vaultLocking||vaultBusy||!confirm('Permanently delete this encrypted vault? Keep an encrypted backup first.'))return;
+ vaultLocking=true;
+ try{await saveQueue;if(saveFailed)throw Error('Unsaved changes');await navigator.locks.request(VAULT_KEY,()=>{if(readStorage(VAULT_KEY)!==vaultRaw)throw Error('Vault changed in another tab');if(!removeStorage(VAULT_KEY))throw Error('Delete failed');});vaultKey=null;vaultSalt=null;vaultRaw=null;state=createEmptyState();undoSnapshot=null;pendingUndoSnapshot=null;saveFailed=false;document.querySelectorAll('form').forEach(form=>form.reset());render();location.replace(location.pathname+'#dashboard');location.reload();}
+ catch{toast('Could not delete vault. Export a backup and resolve any unsaved changes first.');}finally{vaultLocking=false;}
+});
+$('changePassphrase').addEventListener('click',()=>{if(!vaultKey||vaultBusy||vaultLocking)return;$('rekeyForm').reset();$('rekeyMessage').textContent='';openDialog('rekeyDialog');});
+$('rekeyCancel').addEventListener('click',()=>{if(!vaultBusy)$('rekeyDialog').close();});
+$('rekeyDialog').addEventListener('cancel',event=>{if(vaultBusy)event.preventDefault();});
+$('rekeyDialog').addEventListener('close',()=>$('rekeyForm').reset());
+$('rekeyForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!vaultKey||vaultBusy||vaultLocking)return;
+ const old=$('rekeyOld').value,next=$('rekeyNew').value;
+ if(next!==$('rekeyConfirm').value||next===old){$('rekeyMessage').textContent='Choose a different new passphrase and repeat it exactly.';return;}
+ vaultBusy=true;vaultLocking=true;$('rekeySubmit').disabled=true;$('rekeyCancel').disabled=true;$('rekeyMessage').textContent='Re-encrypting local vault…';
+ try{
+  await saveQueue;if(saveFailed)throw Error('Export a backup and resolve unsaved changes first.');
+  const original=vaultRaw;if(!original)throw Error('Vault unavailable');
+  await decryptVault(original,old);
+  const salt=newSalt(),key=await deriveVaultKey(next,salt);
+  const raw=await sealVault(key,salt,exportPlan(state));
+  await storeEncrypted(raw,original);
+  vaultKey=key;vaultSalt=salt;vaultRaw=raw;undoSnapshot=null;pendingUndoSnapshot=null;
+  $('undoAction').disabled=true;setVaultStatus('Encrypted changes saved');$('rekeyDialog').close();toast('Vault passphrase changed. Export a new encrypted backup.');
+ }catch(error){$('rekeyMessage').textContent=error?.name==='OperationError'?'Current passphrase is incorrect.':String(error.message||'Could not change passphrase');}
+ finally{$('rekeyForm').reset();vaultBusy=false;vaultLocking=false;$('rekeySubmit').disabled=false;$('rekeyCancel').disabled=false;}
+});
 $('printPassport').addEventListener('click',()=>{if(vaultKey&&confirm('Print this unencrypted reference card? Check that it contains no identifying or sensitive details.'))window.print();});
 $('passportViewToggle').addEventListener('click', event => {
   const wallet = $('passportCard').classList.toggle('wallet');

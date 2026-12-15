@@ -1,4 +1,4 @@
-import {normalizeLanguage} from './languages.js?v=092';
+import {normalizeLanguage} from './languages.js?v=093';
 export const SCHEMA_VERSION = 2;
 export const GUARDIAN_ROLES = [
   'Emergency Coordinator','Child Guardian','Medical Guardian','Finance Guardian','Home Guardian',
@@ -184,20 +184,26 @@ export function guardianVisibility(guardian, stage = 0) {
   };
 }
 
+export function guardianConsentActive(guardian, now = new Date()) {
+  if(guardian?.status!=='Accepted')return false;
+  if(!guardian.expiresAt)return true;
+  const expires=new Date(guardian.expiresAt+'T23:59:59.999');
+  return Number.isFinite(expires.getTime())&&expires>=now;
+}
 export function responsibilityStatus(responsibility, state = createEmptyState(), now = new Date()) {
   const r = asObject(responsibility);
   if (r.completedAt) return 'completed';
   if (r.blockedReason) return 'blocked';
-  const acceptedNames = new Set(asArray(state.guardians).filter(g=>g.status==='Accepted'&&(!g.expiresAt||new Date(g.expiresAt+'T23:59:59')>=now)).map(g=>clean(g.name).toLowerCase()));
+  const acceptedNames = new Set(asArray(state.guardians).filter(g=>guardianConsentActive(g,now)).map(g=>clean(g.name).toLowerCase()));
   if (!clean(r.owner) || !acceptedNames.has(clean(r.owner).toLowerCase())) return 'missing-owner';
   if (!clean(r.backup) || clean(r.backup).toLowerCase() === clean(r.owner).toLowerCase() || !acceptedNames.has(clean(r.backup).toLowerCase())) return 'missing-backup';
-  if (r.reviewDate && new Date(`${r.reviewDate}T23:59:59`) < now) return 'stale';
+  if (r.reviewDate && new Date(`${r.reviewDate}T23:59:59`) < now && !(Date.parse(r.lastReviewedAt)>=Date.parse(r.reviewDate+'T00:00:00'))) return 'stale';
   return 'ready';
 }
 
 export function computeReadiness(stateInput, now = new Date()) {
   const state = migrateState(stateInput);
-  const accepted = state.guardians.filter(g=>g.status==='Accepted'&&(!g.expiresAt||new Date(g.expiresAt+'T23:59:59')>=now));
+  const accepted = state.guardians.filter(g=>guardianConsentActive(g,now));
   const statuses = state.responsibilities.map(r=>responsibilityStatus(r,state,now));
   const passportReady = Boolean(state.passport.name && state.passport.contact && (state.passport.allergies || state.passport.medicine || state.passport.conditions));
   const reviewed = Boolean(state.settings.lastReviewedAt) || state.audit.some(a=>/export|review/i.test(a.action));
@@ -366,7 +372,7 @@ export function duplicateResponsibilities(responsibilities) {
 
 export function guardianWarnings(stateInput, now = new Date()) {
   const state = migrateState(stateInput); const warnings = [];
-  const accepted = state.guardians.filter(g=>g.status==='Accepted');
+  const accepted = state.guardians.filter(g=>guardianConsentActive(g,now));
   if (!accepted.some(g=>g.role==='Emergency Coordinator')) warnings.push('No coordinator with owner-recorded consent.');
   if (accepted.length === 1) warnings.push('Only one helper has owner-recorded consent: discuss a backup role.');
   const ownerCounts = new Map();
@@ -376,7 +382,8 @@ export function guardianWarnings(stateInput, now = new Date()) {
   });
   state.guardians.forEach(g=>{
     if (g.reviewDate && new Date(`${g.reviewDate}T23:59:59`) < now && !['Revoked','Declined'].includes(g.status)) warnings.push(`${g.name} needs guardian review.`);
-    if (g.status==='Accepted' && !g.contact) warnings.push(`${g.name} has no contact method recorded.`);
+    if(g.status==='Accepted'&&!guardianConsentActive(g,now)) warnings.push(`${g.name} has expired recorded consent. Discuss and review before relying on it.`);
+    if (guardianConsentActive(g,now) && !g.contact) warnings.push(`${g.name} has no contact method recorded.`);
   });
   return warnings;
 }

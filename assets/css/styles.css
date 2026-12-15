@@ -712,3 +712,5 @@ body.dark .atlas-use,body.dark .atlas-community{--tone:#91e1cc;--tint:#193e3a}bo
 }
 
 @media screen{.warning-box:empty{display:none}.calendar-item:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.card-list .item-card{overflow-wrap:anywhere}.calendar-day,.atlas-use-card,.atlas-doc-card{min-width:0}.topnav a:focus-visible{outline-offset:-3px}}
+
+@media screen{#rekeyDialog{max-width:min(460px,calc(100vw - 2rem))}#rekeyMessage:empty{display:none}#rekeyMessage{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}#rekeyForm label{font-weight:700}#rekeyForm input{width:100%}}
