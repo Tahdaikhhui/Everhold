@@ -36,7 +36,7 @@ Everhold is an open-source initiative to make continuity planning more accessibl
 Responsive interface · Light and dark appearance · 32 language choices (partial localization) · Offline-capable application shell.
 
 > [!IMPORTANT]
-> **v0.9.5 · Integrity — local encrypted workspace candidate.** Use non-sensitive information only. Independent security review is outstanding. The public app has no accounts, verified guardian access, cloud synchronization or emergency notifications. Everhold is not an emergency service or a substitute for legal or medical professionals.
+> **v0.9.6 · Session — local encrypted workspace candidate.** Use non-sensitive information only. Independent security review is outstanding. The public app has no accounts, verified guardian access, cloud synchronization or emergency notifications. Everhold is not an emergency service or a substitute for legal or medical professionals.
 
 ## Architecture
 

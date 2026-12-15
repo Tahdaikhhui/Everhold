@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.6 — Session
+- Authenticated session capability bootstrap and explicit encrypted snapshot review; require confirmation, local backup and remote validation before a download candidate can be applied. Public application remains local-only.
+- Use unique Pages deployment artifacts per attempt and verify artifact visibility before deployment.
+
+
 ## v0.9.5 — Integrity
 - Bind remote responses to the expected authenticated account and validate typed consent responses, participant membership and action correlation.
 - Reject duplicate, missing, unknown and case-variant consent request fields. Add negative-path tests. Live collaboration remains disabled.

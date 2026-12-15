@@ -21,7 +21,9 @@ func(a *API)ServeHTTP(w http.ResponseWriter,r *http.Request){
  w.Header().Set("Cache-Control","no-store");w.Header().Set("X-Content-Type-Options","nosniff");w.Header().Set("Referrer-Policy","no-referrer");w.Header().Set("X-Frame-Options","DENY");w.Header().Set("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'")
  if r.URL.Path=="/healthz"&&r.Method==http.MethodGet{send(w,200,map[string]string{"status":"alive","service":"everhold-vault-candidate"});return}
  consentRoute:=r.URL.Path=="/v1/consents"||r.URL.Path=="/v1/consents/action"
- if (r.URL.Path!="/v1/vault"&&!consentRoute)||r.URL.RawQuery!=""{fail(w,404,"not_found");return}
+ sessionRoute:=r.URL.Path=="/v1/session"
+ if (r.URL.Path!="/v1/vault"&&!consentRoute&&!sessionRoute)||r.URL.RawQuery!=""{fail(w,404,"not_found");return}
+ if sessionRoute&&r.Method!="GET"{w.Header().Set("Allow","GET");fail(w,405,"method_not_allowed");return}
  if !consentRoute&&r.Method!="GET"&&r.Method!="PUT"&&r.Method!="DELETE"{w.Header().Set("Allow","GET, PUT, DELETE");fail(w,405,"method_not_allowed");return}
  select{case a.slots<-struct{}{}:defer func(){<-a.slots}();default:fail(w,503,"busy");return}
  fields:=strings.Fields(r.Header.Get("Authorization"))
@@ -30,6 +32,10 @@ func(a *API)ServeHTTP(w http.ResponseWriter,r *http.Request){
  expectedAccount:=r.Header.Values("X-Everhold-Expected-Account")
  if len(expectedAccount)>1||(len(expectedAccount)==1&&expectedAccount[0]!=p.Owner){fail(w,403,"account_mismatch");return}
  w.Header().Set("X-Everhold-Account",p.Owner)
+ if sessionRoute{
+  _,consentAvailable:=a.store.(vault.ConsentRepository)
+  send(w,200,map[string]any{"accountRef":p.Owner,"vaultRead":p.Read,"vaultWrite":p.Write,"consentRead":consentAvailable&&p.ConsentRead,"consentWrite":consentAvailable&&p.ConsentWrite,"grantsVaultAccess":false});return
+ }
  if consentRoute{a.consent(w,r,p);return}
  if (r.Method=="GET"&&!p.Read)||(r.Method!="GET"&&!p.Write){fail(w,403,"insufficient_scope");return}
  switch r.Method{
