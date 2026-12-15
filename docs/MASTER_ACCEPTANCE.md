@@ -29,3 +29,6 @@ A strict TypeScript transport for encrypted remote vault revision checks and opa
 
 ## Integrity progress
 Typed consent response validation, authenticated account response binding and strict API input checks added. These are prerequisites for future collaboration UI, not a deployed identity or sync service.
+
+## Session progress
+Authenticated capability bootstrap and explicit encrypted snapshot review are implemented as staging modules. No automatic overwrite, no public registration, no live sync UI or account recovery. Remaining gates unchanged.

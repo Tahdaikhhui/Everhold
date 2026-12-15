@@ -110,3 +110,15 @@ func TestExpectedAccountPreventsWrongAccountMutation(t *testing.T){
  expect(t,request(h,"GET","owner-b","","",""),404)
  read:=request(h,"GET","owner-a","","","");expect(t,read,404);if read.Header().Get("X-Everhold-Account")!=strings.Repeat("a",64){t.Fatal("account response not bound")}
 }
+
+func TestAuthenticatedSessionBootstrap(t *testing.T){
+ s,e:=vault.OpenStore(filepath.Join(t.TempDir(),"vaults"));if e!=nil{t.Fatal(e)};defer s.Close()
+ h:=api.New(s,testVerifier{})
+ for _,tc:=range []struct{token,method string;code int}{{"","GET",401},{"unavailable","GET",503},{"owner-a","POST",405},{"owner-a","GET",200},{"read-a","GET",200},{"consent-a","GET",200}}{
+  r:=httptest.NewRequest(tc.method,"/v1/session",nil);if tc.token!=""{r.Header.Set("Authorization","Bearer "+tc.token)}
+  w:=httptest.NewRecorder();h.ServeHTTP(w,r);expect(t,w,tc.code)
+  if tc.code==200{var result struct{AccountRef string;VaultRead,VaultWrite,ConsentRead,ConsentWrite,GrantsVaultAccess bool};if e=json.Unmarshal(w.Body.Bytes(),&result);e!=nil{t.Fatal(e)}
+   if result.AccountRef!=strings.Repeat("a",64)||w.Header().Get("X-Everhold-Account")!=result.AccountRef||result.GrantsVaultAccess||result.ConsentRead||result.ConsentWrite||result.VaultRead!=(tc.token!="consent-a")||result.VaultWrite!=(tc.token=="owner-a"){t.Fatalf("bad session: %+v",result)}
+  }
+ }
+}

@@ -125,3 +125,74 @@ export class BridgeClient {
         return parseConsent(JSON.parse(await boundedText(response, 8192)), this.account);
     }
 }
+export interface SessionInfo {
+    accountRef: string;
+    vaultRead: boolean;
+    vaultWrite: boolean;
+    consentRead: boolean;
+    consentWrite: boolean;
+    grantsVaultAccess: false;
+}
+export async function connectBridge(origin: string, accessToken: () => Promise<string>, fetcher: typeof fetch = globalThis.fetch): Promise<{ session: SessionInfo; client: BridgeClient }> {
+    const url = new URL(origin);
+    if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash)
+        throw new BridgeError(0, 'HTTPS API origin required');
+    const credential = await accessToken();
+    if (!credential || credential.length > 8192 || /\s/.test(credential))
+        throw new BridgeError(401, 'Authentication required');
+    const response = await fetcher(url.origin + '/v1/session', { method: 'GET', headers: { Authorization: 'Bearer ' + credential, Accept: 'application/json' }, credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000) });
+    if (response.status !== 200)
+        throw new BridgeError(response.status, 'Session bootstrap failed');
+    const value: unknown = JSON.parse(await boundedText(response, 4096));
+    if (!isRecord(value) || Object.keys(value).length !== 6 || typeof value.accountRef !== 'string' || !ownerPattern.test(value.accountRef) || response.headers.get('X-Everhold-Account') !== value.accountRef || typeof value.vaultRead !== 'boolean' || typeof value.vaultWrite !== 'boolean' || typeof value.consentRead !== 'boolean' || typeof value.consentWrite !== 'boolean' || value.grantsVaultAccess !== false)
+        throw new BridgeError(0, 'Invalid authenticated session');
+    const session: SessionInfo = { accountRef: value.accountRef, vaultRead: value.vaultRead, vaultWrite: value.vaultWrite, consentRead: value.consentRead, consentWrite: value.consentWrite, grantsVaultAccess: false };
+    return { session, client: new BridgeClient(url.origin, session.accountRef, accessToken, fetcher) };
+}
+// Review a fixed snapshot. No automatic merge or local-storage mutation.
+export class SyncReview {
+    private used = false;
+    private constructor(private readonly client: BridgeClient, private readonly local: string | null, private readonly remote: RemoteVault | null) { }
+    static async prepare(client: BridgeClient, local: string | null): Promise<SyncReview> {
+        if (local !== null)
+            parseEnvelope(local);
+        return new SyncReview(client, local, await client.readVault());
+    }
+    get comparison(): 'empty' | 'local-only' | 'remote-only' | 'identical' | 'different' {
+        if (this.local === null)
+            return this.remote === null ? 'empty' : 'remote-only';
+        if (this.remote === null)
+            return 'local-only';
+        return JSON.stringify(parseEnvelope(this.local)) === JSON.stringify(parseEnvelope(this.remote.raw)) ? 'identical' : 'different';
+    }
+    private consume(): void {
+        if (this.used)
+            throw new BridgeError(0, 'Prepare a new review before retrying');
+        this.used = true;
+    }
+    async upload(readLocal: () => Promise<string | null>, confirm: () => Promise<boolean>): Promise<string | null> {
+        this.consume();
+        if (this.local === null || this.comparison === 'identical' || !await confirm())
+            return null;
+        if (await readLocal() !== this.local)
+            throw new BridgeError(0, 'Local vault changed; prepare a new review');
+        return this.client.writeVault(this.local, this.remote?.revision ?? null);
+    }
+    async download(readLocal: () => Promise<string | null>, authenticate: (raw: string) => Promise<boolean>, backup: (raw: string) => Promise<boolean>, confirm: () => Promise<boolean>): Promise<{ raw: string; expectedLocal: string | null } | null> {
+        this.consume();
+        if (this.remote === null || this.comparison === 'identical' || !await confirm())
+            return null;
+        if (!await authenticate(this.remote.raw))
+            throw new BridgeError(0, 'Remote vault authentication or plan validation failed');
+        if (await readLocal() !== this.local)
+            throw new BridgeError(0, 'Local vault changed; prepare a new review');
+        if (this.local !== null && !await backup(this.local))
+            throw new BridgeError(0, 'Local encrypted backup required');
+        if (await readLocal() !== this.local)
+            throw new BridgeError(0, 'Local vault changed; prepare a new review');
+        const current = await this.client.readVault();
+        if (!current || current.revision !== this.remote.revision || current.raw !== this.remote.raw)
+            throw new BridgeError(412, 'Remote vault changed; prepare a new review');
+        return { raw: this.remote.raw, expectedLocal: this.local };
+    }
+}

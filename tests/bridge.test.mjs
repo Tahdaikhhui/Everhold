@@ -1,6 +1,6 @@
 
 import test from 'node:test';import assert from 'node:assert/strict';
-import {BridgeClient,BridgeError} from '../assets/js/bridge.js';
+import {BridgeClient,BridgeError,connectBridge,SyncReview} from '../assets/js/bridge.js';
 import {newSalt,deriveVaultKey,sealVault,openVault} from '../assets/js/vault.js';
 const origin='https://staging.example.invalid',token=async()=> 'test-credential',tag='"'+'a'.repeat(32)+'"',account='a'.repeat(64),headers={ETag:tag,'X-Everhold-Account':account};
 test('encrypted transport uses conditional writes, refuses plaintext and never retries conflicts',async()=>{
@@ -45,4 +45,26 @@ test('account mismatch and untrusted consent responses fail closed',async()=>{
  await assert.rejects(client({...record,status:'accepted'}).requestConsent(other,id,7));
  await assert.rejects(client({...record,status:'accepted'}).respondConsent(id,'accept'));
  await assert.rejects(client({...record,id:'e'.repeat(32),status:'revoked'}).respondConsent(id,'revoke'));
+});
+
+test('session bootstrap binds authenticated account and validates scopes',async()=>{
+ const session={accountRef:account,vaultRead:true,vaultWrite:true,consentRead:false,consentWrite:false,grantsVaultAccess:false};
+ const fetcher=async(url,options)=>{assert.equal(url,origin+'/v1/session');assert.equal(options.headers.Authorization,'Bearer test-credential');return new Response(JSON.stringify(session),{headers});};
+ const connected=await connectBridge(origin,token,fetcher);assert.deepEqual(connected.session,session);
+ await assert.rejects(connectBridge(origin,token,async()=>new Response(JSON.stringify({...session,accountRef:'b'.repeat(64)}),{headers})));
+ await assert.rejects(connectBridge(origin,token,async()=>new Response(JSON.stringify({...session,grantsVaultAccess:true}),{headers})));
+});
+test('review requires confirmation, authenticated download and backup; detects changes',async()=>{
+ const salt=newSalt(),key=await deriveVaultKey('test-only sync passphrase',salt);
+ const local=await sealVault(key,salt,{label:'local'}),remote=await sealVault(key,salt,{label:'remote'});
+ let writes=0,current={raw:remote,revision:tag};
+ const client={readVault:async()=>current,writeVault:async(raw,revision)=>{writes++;assert.equal(raw,local);assert.equal(revision,tag);return tag;}};
+ const prep=()=>SyncReview.prepare(client,local),read=async()=>local,yes=async()=>true,no=async()=>false;
+ let review=await prep();assert.equal(review.comparison,'different');assert.equal(await review.upload(read,no),null);assert.equal(writes,0);await assert.rejects(review.upload(read,yes));
+ review=await prep();await assert.rejects(review.upload(async()=>remote,yes),/Local vault changed/);assert.equal(writes,0);
+ review=await prep();assert.equal(await review.upload(read,yes),tag);assert.equal(writes,1);
+ review=await prep();await assert.rejects(review.download(read,no,yes,yes),/authentication/);
+ review=await prep();await assert.rejects(review.download(read,yes,no,yes),/backup/);
+ review=await prep();assert.deepEqual(await review.download(read,yes,yes,yes),{raw:remote,expectedLocal:local});
+ review=await prep();current={raw:remote,revision:'"'+'b'.repeat(32)+'"'};await assert.rejects(review.download(read,yes,yes,yes),e=>e.status===412);
 });
