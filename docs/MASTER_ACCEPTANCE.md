@@ -18,3 +18,6 @@ This register tracks all twelve requested workstreams, including deferred releas
 | 12. Release | Merge only passing exact revision; GitHub Pages for local frontend, no cloud backend until dedicated staging. README and review policy maintained. |
 
 No sensitive information, verified guardian access or live notification claims until the corresponding gates are met. No unrelated databases may be reused.
+
+## Trust progress
+Known-passphrase rotation, expired-consent consistency and additional local mutation guards are implemented for validation. These do not replace provider-based account recovery, authenticated collaboration or independent audits.

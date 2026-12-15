@@ -1,18 +1,18 @@
-const CACHE = 'everhold-v19';
+const CACHE = 'everhold-v20';
 const ASSETS = [
   './',
   './index.html',
-  './assets/css/styles.css?v=092',
-  './assets/js/app.js?v=092',
-  './assets/js/core.js?v=092',
-  './assets/js/locales.js?v=092',
-  './assets/js/languages.js?v=092',
-  './assets/js/vault.js?v=092',
-  './assets/js/planner.js?v=092',
-  './assets/img/icon.svg?v=092',
+  './assets/css/styles.css?v=093',
+  './assets/js/app.js?v=093',
+  './assets/js/core.js?v=093',
+  './assets/js/locales.js?v=093',
+  './assets/js/languages.js?v=093',
+  './assets/js/vault.js?v=093',
+  './assets/js/planner.js?v=093',
+  './assets/img/icon.svg?v=093',
   './assets/img/icon.svg',
-  './assets/img/logo-mark.svg?v=092',
-  './manifest.webmanifest?v=092',
+  './assets/img/logo-mark.svg?v=093',
+  './manifest.webmanifest?v=093',
   './docs/overview.html',
   './docs/roadmap.html',
   './docs/continuum-protocol.html',
@@ -54,7 +54,7 @@ self.addEventListener('fetch', event => {
       const cached = await cache.match(entry.href);
       try {
         const fresh=await fetch(event.request,{cache:'no-store'});
-        if(fresh.ok&&(await fresh.clone().text()).includes('<meta name="everhold-release" content="0.9.2">'))return fresh;
+        if(fresh.ok&&(await fresh.clone().text()).includes('<meta name="everhold-release" content="0.9.3">'))return fresh;
       } catch {}
       return cached || fetch(event.request);
     })());
