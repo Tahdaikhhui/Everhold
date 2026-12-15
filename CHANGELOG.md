@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.4 — Bridge
+- Strict TypeScript encrypted-vault transport with bounded reads, conditional updates, explicit conflict errors and opaque consent operations. Staging only; no public sync is enabled.
+- Add transport tests, reproducible compilation checks and dedicated-host integration requirements.
+
+
 ## v0.9.3 — Trust
 - Add separate authenticated consent-request API and PostgreSQL RLS/transition migration with database lifecycle tests. Staging candidate only; no vault sharing, notifications or real identity-provider connection.
 - Change a known vault passphrase using fresh salt and authenticated encryption, with compare-and-write protection; previous backups retain original keys.

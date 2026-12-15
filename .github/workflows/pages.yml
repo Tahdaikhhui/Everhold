@@ -37,7 +37,7 @@ jobs:
           npm ci --ignore-scripts
           npm run typecheck
           npm run build
-          git diff --exit-code -- assets/js/vault.js assets/js/planner.js
+          git diff --exit-code -- assets/js/vault.js assets/js/planner.js assets/js/bridge.js
           npm test
       - name: Assemble public application only
         run: |
