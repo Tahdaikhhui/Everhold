@@ -62,3 +62,6 @@ or anyone else's device or browser profile.
 For the threat model and the controls required before any production launch,
 see [docs/SECURITY.md](docs/SECURITY.md) and
 [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+
+## Compass candidate boundaries
+Do not store real identity, medical, financial, access or private contact information. Public reference card inputs are limited to a role label, language, general instructions and review date; legacy encrypted records may still contain older fields. A local expiry record is not actual consent enforcement. Report failures in encrypted storage, recovery and access controls privately. Independent security review and live-provider integration remain mandatory before a shared production service.

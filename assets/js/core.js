@@ -1,4 +1,4 @@
-import {normalizeLanguage} from './languages.js?v=091';
+import {normalizeLanguage} from './languages.js?v=092';
 export const SCHEMA_VERSION = 2;
 export const GUARDIAN_ROLES = [
   'Emergency Coordinator','Child Guardian','Medical Guardian','Finance Guardian','Home Guardian',
@@ -72,6 +72,10 @@ function normalizeResponsibility(input = {}) {
     dependent: clean(r.dependent), owner: clean(r.owner), backup: clean(r.backup),
     trigger: clean(r.trigger) || 'Unreachable',
     disclosureStage: Number.isInteger(r.disclosureStage) ? Math.min(4, Math.max(0, r.disclosureStage)) : 2,
+    priority: ['low','normal','high'].includes(r.priority) ? r.priority : 'normal',
+    repeatRule: ['daily','weekly','monthly'].includes(r.repeatRule) ? r.repeatRule : '',
+    repeatAnchor: Number.isInteger(r.repeatAnchor) && r.repeatAnchor>=1 && r.repeatAnchor<=31 ? r.repeatAnchor : 0,
+    completionHistory: asArray(r.completionHistory).filter(item=>item && typeof item==='object' && typeof item.at==='string' && Number.isFinite(Date.parse(item.at))).slice(0,200).map(item=>({at:clean(item.at),dueDate:dateOnly(item.dueDate),event:item.event==='reopened'?'reopened':'completed'})),
     dueDate: dateOnly(r.dueDate), deadline: clean(r.deadline), recurrence: clean(r.recurrence), instructions: clean(r.instructions),
     documentLocation: clean(r.documentLocation), contacts: clean(r.contacts),
     costResponsibility: clean(r.costResponsibility), reviewDate: dateOnly(r.reviewDate),
@@ -184,7 +188,7 @@ export function responsibilityStatus(responsibility, state = createEmptyState(),
   const r = asObject(responsibility);
   if (r.completedAt) return 'completed';
   if (r.blockedReason) return 'blocked';
-  const acceptedNames = new Set(asArray(state.guardians).filter(g=>g.status==='Accepted').map(g=>clean(g.name).toLowerCase()));
+  const acceptedNames = new Set(asArray(state.guardians).filter(g=>g.status==='Accepted'&&(!g.expiresAt||new Date(g.expiresAt+'T23:59:59')>=now)).map(g=>clean(g.name).toLowerCase()));
   if (!clean(r.owner) || !acceptedNames.has(clean(r.owner).toLowerCase())) return 'missing-owner';
   if (!clean(r.backup) || clean(r.backup).toLowerCase() === clean(r.owner).toLowerCase() || !acceptedNames.has(clean(r.backup).toLowerCase())) return 'missing-backup';
   if (r.reviewDate && new Date(`${r.reviewDate}T23:59:59`) < now) return 'stale';
@@ -193,7 +197,7 @@ export function responsibilityStatus(responsibility, state = createEmptyState(),
 
 export function computeReadiness(stateInput, now = new Date()) {
   const state = migrateState(stateInput);
-  const accepted = state.guardians.filter(g=>g.status==='Accepted');
+  const accepted = state.guardians.filter(g=>g.status==='Accepted'&&(!g.expiresAt||new Date(g.expiresAt+'T23:59:59')>=now));
   const statuses = state.responsibilities.map(r=>responsibilityStatus(r,state,now));
   const passportReady = Boolean(state.passport.name && state.passport.contact && (state.passport.allergies || state.passport.medicine || state.passport.conditions));
   const reviewed = Boolean(state.settings.lastReviewedAt) || state.audit.some(a=>/export|review/i.test(a.action));

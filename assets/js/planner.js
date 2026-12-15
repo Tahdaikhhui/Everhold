@@ -42,3 +42,32 @@ export function mergeChecklist(previous, labels) {
         return { label, done: matched?.done === true };
     });
 }
+export function nextDueDate(day, rule, anchor = 0) {
+    if (!validDay(day))
+        return '';
+    const date = new Date(day + 'T12:00:00Z');
+    if (rule === 'daily' || rule === 'weekly')
+        date.setUTCDate(date.getUTCDate() + (rule === 'daily' ? 1 : 7));
+    else if (rule === 'monthly') {
+        const target = Number.isInteger(anchor) && anchor >= 1 && anchor <= 31 ? anchor : date.getUTCDate();
+        date.setUTCDate(1);
+        date.setUTCMonth(date.getUTCMonth() + 1);
+        const last = new Date(date);
+        last.setUTCMonth(last.getUTCMonth() + 1, 0);
+        date.setUTCDate(Math.min(target, last.getUTCDate()));
+    }
+    else
+        return '';
+    const result = date.toISOString().slice(0, 10);
+    return validDay(result) ? result : '';
+}
+export function calendarDays(start, count = 14) {
+    if (!validDay(start) || !Number.isInteger(count) || count < 1 || count > 42)
+        return [];
+    const date = new Date(start + 'T12:00:00Z');
+    return Array.from({ length: count }, (_, index) => {
+        const day = new Date(date);
+        day.setUTCDate(day.getUTCDate() + index);
+        return day.toISOString().slice(0, 10);
+    }).filter(validDay);
+}

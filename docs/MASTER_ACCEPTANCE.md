@@ -1,0 +1,20 @@
+# Master transformation acceptance register — Compass candidate
+
+This register tracks all twelve requested workstreams, including deferred release gates. It is not a certification.
+
+| Workstream | Evidence and open gates |
+|---|---|
+| 1. Engineering mandate | GitHub implementation, typed modules, Go service and CI; no independent team or external review claimed. |
+| 2. Purpose | Six real planning paths; user-authored responsibilities; research with target users remains. |
+| 3. Audit | Atlas removes invisible scroll reveals and adds Pages subpath checks; exhaustive control-by-control and screen review still required. |
+| 4. Identity | Existing dimensional SVG wordmark, workspace palettes, responsive Atlas cards; screenshot evidence in CI, visual sign-off pending. |
+| 5. Gateway | Practical paths, three-step workflow, documentation and explicit capability boundaries. |
+| 6. Planner | Dates, priorities, repeat rules, manual next occurrence, checklists, filtering, calendar and bounded history; richer analytics and user research remain. |
+| 7. Guardian Circle | Local prospective roles and recorded consent expiry, not authenticated collaboration. Requires dedicated identity, scoped sharing, revocation, acceptance, invitations and handover implementation. |
+| 8. Vault | Existing encrypted storage/backup; lock and restore guards; reduced dedicated sensitive fields; free text cannot guarantee absence of sensitive content. Independent cryptography/security review, recovery and sync outstanding. |
+| 9. Architecture | Strict TypeScript planner and crypto, Go API, PostgreSQL RLS adapter and protocol. Remaining frontend JS migration and deployed backend/identity outstanding. |
+| 10. Accessibility | 32 choices, partial packs, new EN/BN strings and focus indicators; independent WCAG 2.2 AA audit, full language coverage and RTL review outstanding. |
+| 11. QA | Unit, browser, database and screenshot workflows. Full screen-reader, accessibility, performance, live provider and independent security audits outstanding. |
+| 12. Release | Merge only passing exact revision; GitHub Pages for local frontend, no cloud backend until dedicated staging. README and review policy maintained. |
+
+No sensitive information, verified guardian access or live notification claims until the corresponding gates are met. No unrelated databases may be reused.

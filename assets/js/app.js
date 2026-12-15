@@ -3,11 +3,11 @@ import {
   createEmptyState, duplicateResponsibilities, exportPlan,
   guardianVisibility, guardianWarnings, migrateState, parseImport, playbookTemplates,
   responsibilityStatus, upsertRecord, resolveWorkspace
-} from './core.js?v=091';
-import { locales, translate } from './locales.js?v=091';
-import {languages,normalizeLanguage} from './languages.js?v=091';
-import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=091';
-import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay} from './planner.js?v=091';
+} from './core.js?v=092';
+import { locales, translate } from './locales.js?v=092';
+import {languages,normalizeLanguage} from './languages.js?v=092';
+import {newSalt,deriveVaultKey,sealVault,openVault as decryptVault} from './vault.js?v=092';
+import {taskSummary,taskTiming,reviewDue,mergeChecklist,validDay,calendarDay,calendarDays,nextDueDate} from './planner.js?v=092';
 
 const STORAGE_KEY = 'everhold-plan-v2';
 const LEGACY_KEY = 'everhold-demo-v1';
@@ -23,7 +23,7 @@ function removeStorage(key) { try { localStorage.removeItem(key); return true; }
 function showStorageNotice() { const notice=$('storageNotice'); if (!notice) return; notice.hidden=!storageFailed; notice.textContent=language === 'bn' ? 'ব্রাউজারে তথ্য সংরক্ষণ বা মুছতে সমস্যা হয়েছে। পৃষ্ঠা বন্ধ করার আগে ব্যাকআপ নিন।' : 'Browser storage is unavailable or an operation failed. Export a backup before closing this page.'; }
 let state=createEmptyState();
 const VAULT_KEY='everhold-encrypted-v1';
-let vaultKey=null,vaultSalt=null,vaultRaw=null,saveQueue=Promise.resolve(),saveFailed=false,pendingSaves=0,vaultDestination='prepare',vaultBusy=false;
+let vaultKey=null,vaultSalt=null,vaultRaw=null,saveQueue=Promise.resolve(),saveFailed=false,pendingSaves=0,vaultDestination='prepare',vaultBusy=false,vaultRestoreRequired=false,vaultLocking=false;
 let language = normalizeLanguage(readStorage('everhold-language') || state.settings.language);
 let undoSnapshot = null;
 let pendingUndoSnapshot = null;
@@ -51,7 +51,7 @@ function persist(action,{undo=false}={}){
 }
 function updateVaultAccess(){const unlocked=!!vaultKey;document.body.dataset.vault=unlocked?'unlocked':'locked';$('readinessLocked').hidden=unlocked;$('readinessDetails').hidden=!unlocked;$('vaultAccessText').textContent=unlocked?'Lock':'Vault';$('vaultAccess').setAttribute('aria-label',unlocked?'Lock private vault':'Open private vault');$('removeLegacy').hidden=!hasLegacy();if(!unlocked)setVaultStatus('Vault locked');}
 function showVault(destination='prepare',restore=false){
- vaultDestination=destination;const existing=!!readStorage(VAULT_KEY);
+ vaultDestination=destination;vaultRestoreRequired=restore;const existing=!!readStorage(VAULT_KEY);
  $('vaultForm').reset();$('vaultTitle').textContent=restore?'Restore encrypted backup':existing?'Unlock your local vault':'Create your local vault';
  $('vaultDescription').textContent=existing?'Enter your original passphrase to unlock this device-local plan.':'Create your own encrypted plan. No account, cloud sync or automatic sharing.';
  $('vaultConfirmLabel').hidden=existing||restore;$('vaultConfirm').hidden=existing||restore;$('vaultConfirm').required=!existing&&!restore;
@@ -65,7 +65,7 @@ $('vaultForm').addEventListener('submit',async event=>{
  let passphrase=$('vaultPassphrase').value;
  try{
   if(!crypto.subtle||!navigator.locks)throw Error('A secure browser with Web Crypto and Web Locks is required');
-  const existing=readStorage(VAULT_KEY),file=$('vaultRestoreFile').files[0];let opened,raw;
+  const existing=readStorage(VAULT_KEY),file=$('vaultRestoreFile').files[0];if(vaultRestoreRequired&&!file)throw Error('Choose an encrypted backup file first.');let opened,raw;
   if(file){if(file.size>8*1024*1024)throw Error('Backup too large');raw=await file.text();opened=await decryptVault(raw,passphrase);opened.state=verifiedPayload(opened.payload);if(existing&&!confirm('Replace the current encrypted vault? Export a backup first if needed.'))throw Error('Restore cancelled');await storeEncrypted(raw,existing);}
   else if(existing){raw=existing;opened=await decryptVault(raw,passphrase);opened.state=verifiedPayload(opened.payload);}
   else{if(passphrase!==$('vaultConfirm').value)throw Error('Passphrases do not match');const salt=newSalt(),key=await deriveVaultKey(passphrase,salt);let initial=createEmptyState();if($('migrateLegacy').checked){const old=readStorage(STORAGE_KEY)||readStorage(LEGACY_KEY);if(!old)throw Error('Old records no longer available');const candidate=migrateState(JSON.parse(old));if(candidate.settings.demoMode)throw Error('An old example plan cannot be migrated. Uncheck import to start empty.');initial=candidate;initial.guardians.forEach(g=>{if(g.status==='Accepted')g.status='Needs review';});initial.audit=[];}initial.settings.demoMode=false;raw=await sealVault(key,salt,exportPlan(initial));await storeEncrypted(raw,null);opened={key,salt,state:initial};}
@@ -73,7 +73,7 @@ $('vaultForm').addEventListener('submit',async event=>{
  }catch(error){$('vaultMessage').textContent=error?.name==='OperationError'?'Unable to unlock: wrong passphrase or damaged backup.':String(error.message||'Unable to open vault');}
  finally{passphrase='';$('vaultPassphrase').value='';$('vaultConfirm').value='';vaultBusy=false;$('vaultSubmit').disabled=false;$('closeVault').disabled=false;}
 });
-async function lockVault(){if(!vaultKey)return;await saveQueue;if(saveFailed&&!confirm('Some changes could not be saved. Export a backup first. Lock anyway and discard unsaved changes?'))return;vaultKey=null;vaultSalt=null;vaultRaw=null;state=createEmptyState();undoSnapshot=null;pendingUndoSnapshot=null;saveFailed=false;render();location.replace(location.pathname+'#dashboard');location.reload();}
+async function lockVault(){if(!vaultKey||vaultLocking||vaultBusy)return;vaultLocking=true;try{await saveQueue;if(saveFailed&&!confirm('Some changes could not be saved. Export a backup first. Lock anyway and discard unsaved changes?'))return;vaultKey=null;vaultSalt=null;vaultRaw=null;state=createEmptyState();undoSnapshot=null;pendingUndoSnapshot=null;saveFailed=false;document.querySelectorAll('form').forEach(form=>form.reset());render();location.replace(location.pathname+'#dashboard');location.reload();}finally{vaultLocking=false;}}
 $('vaultAccess').addEventListener('click',()=>vaultKey?lockVault():showVault());
 $('openReadinessVault').addEventListener('click',()=>showVault('dashboard'));
 $('lockVault').addEventListener('click',lockVault);
@@ -127,7 +127,7 @@ function render() {
   $('readinessChecklist').innerHTML=[['Open',summary.open],['Completed',summary.completed],['Due today',summary.today],['Overdue',summary.overdue],['Reviews due',summary.review],['Blocked',summary.blocked]].map(([label,count])=>`<li><span>${esc(label)}</span><strong>${count}</strong></li>`).join('');
   renderWorkBoard(summary);
   $('statDependents').textContent = state.dependents.length;
-  $('statGuardians').textContent = state.guardians.filter(g=>g.status==='Accepted').length;
+  $('statGuardians').textContent = state.guardians.filter(g=>g.status==='Accepted'&&(!g.expiresAt||g.expiresAt>=calendarDay())).length;
   $('statResponsibilities').textContent = state.responsibilities.length;
   $('statPlaybooks').textContent = summary.completed;
   $('guidedButton').textContent=t('guidedButton');updateVaultAccess();
@@ -178,9 +178,9 @@ function renderGuardians() {
       <p>${esc(g.contact || 'No contact recorded')} · ${esc(g.contactMethod)}</p>
       <div class="meta">
         <span class="badge">${esc(g.role)}</span>
-        <span class="badge ${g.status==='Accepted'?'good':['Revoked','Declined','Expired'].includes(g.status)?'danger-badge':'warn'}">${esc(consentLabel(g.status))}</span>
+        <span class="badge ${g.status==='Accepted'?'good':['Revoked','Declined','Expired'].includes(g.status)?'danger-badge':'warn'}">${esc(consentLabel(g.status==='Accepted'&&g.expiresAt&&g.expiresAt<calendarDay()?'Expired':g.status))}</span>
         <span class="badge">Up to stage ${g.disclosureStage}</span>
-        ${g.reviewDate?`<span class="badge">Review ${esc(g.reviewDate)}</span>`:''}
+        ${g.reviewDate?`<span class="badge">Review ${esc(g.reviewDate)}</span>`:''}${g.expiresAt?`<span class="badge ${g.expiresAt<calendarDay()?'warn':''}">${esc(t('consentExpiry'))}: ${esc(g.expiresAt)}</span>`:''}
       </div>
       <details><summary>Intended scope (no access granted)</summary>
         <p>Proposed scope at the recorded stage: ${esc(visibilitySummary(g))}.</p>
@@ -194,7 +194,20 @@ function renderGuardians() {
       </div>
     </article>`).join('') : empty('No helpers recorded. Speak directly with prospective helpers before recording consent.');
 }
+let calendarOffset=0;
+function renderCalendar(){
+  const start=new Date();start.setDate(start.getDate()+calendarOffset);
+  const days=calendarDays(calendarDay(start));const items=state.responsibilities.filter(r=>!r.completedAt);
+  $('calendarRange').textContent=days[0]+' — '+days.at(-1);
+  $('taskCalendar').innerHTML=days.map(day=>{
+    const due=items.filter(r=>r.dueDate===day),reviews=items.filter(r=>r.reviewDate===day&&(!r.lastReviewedAt||calendarDay(new Date(r.lastReviewedAt))<day));
+    const date=new Date(day+'T12:00:00');const label=new Intl.DateTimeFormat(language,{weekday:'short',month:'short',day:'numeric'}).format(date);
+    const entry=(r,kind)=>`<button class="calendar-item" type="button" data-edit="responsibilities" data-id="${esc(r.id)}"><span>${esc(kind)}</span> ${esc(r.title)}</button>`;
+    return `<div class="calendar-day" data-today="${day===calendarDay()}"><strong>${esc(label)}</strong>${due.map(r=>entry(r,t('calendarTask'))).join('')}${reviews.map(r=>entry(r,t('calendarReview'))).join('')}${!due.length&&!reviews.length?'<span class="calendar-empty">—</span>':''}</div>`;
+  }).join('');
+}
 function renderWorkBoard(summary=taskSummary(state.responsibilities)){
+  renderCalendar();
   $('workMetrics').innerHTML=[['Open',summary.open,'open'],['Due today',summary.today,'today'],['Overdue',summary.overdue,'overdue'],['Reviews due',summary.review,'review'],['Completed',summary.completed,'completed']].map(([label,count,tone])=>`<div class="work-metric" data-tone="${tone}"><strong>${count}</strong><span>${label}</span></div>`).join('');
   const items=state.responsibilities.filter(r=>!r.completedAt&&(taskTiming(r)==='overdue'||taskTiming(r)==='today'||reviewDue(r))).sort((a,b)=>(a.dueDate||a.reviewDate||'9999').localeCompare(b.dueDate||b.reviewDate||'9999'));
   $('workAgenda').innerHTML=items.length?items.slice(0,8).map(r=>`<div class="agenda-row"><div><strong>${esc(r.title)}</strong><small>${esc([taskTiming(r)==='overdue'?'Overdue':taskTiming(r)==='today'?'Due today':'',reviewDue(r)?'Review due':'',r.dueDate||r.reviewDate].filter(Boolean).join(' · '))}</small></div><button type="button" class="secondary compact" data-edit="responsibilities" data-id="${esc(r.id)}">Review task</button></div>`).join('')+(items.length>8?`<p class="microcopy">Showing 8 of ${items.length}. Use the task filters below for the full list.</p>`:''):empty(summary.total?'No due or overdue items on this device today.':'No tasks yet. Create your own responsibilities to start.');
@@ -208,7 +221,8 @@ function renderResponsibilities() {
     .filter(r=>JSON.stringify(r).toLowerCase().includes(query))
     .filter(r=>!statusFilter || r._status===statusFilter)
     .filter(r=>!$('taskTimingFilter').value||taskTiming(r)===$('taskTimingFilter').value)
-    .sort((a,b)=>Number(!!a.completedAt)-Number(!!b.completedAt)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+    .filter(r=>!$('priorityFilter').value||(r.priority||'normal')===$('priorityFilter').value)
+    .sort((a,b)=>{const rank={high:0,normal:1,low:2};const sort=$('taskSort').value;return Number(!!a.completedAt)-Number(!!b.completedAt)||(sort==='priority'?rank[a.priority||'normal']-rank[b.priority||'normal']:sort==='title'?a.title.localeCompare(b.title):0)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999');});
   const warnings = [];
   if (duplicates.size) warnings.push(`${duplicates.size} possible duplicate responsibility found. Review before relying on it.`);
   const stale = items.filter(r=>reviewDue(r)).length;
@@ -219,7 +233,7 @@ function renderResponsibilities() {
       <h4>${esc(r.title)}</h4><p>${esc(r.instructions || 'No instructions yet.')}</p>
       <div class="meta">
         <span class="badge ${statusClass(r._status)}">${esc(statusLabel(r._status))}</span>
-        <span class="badge">${esc(r.category)}</span><span class="badge">${esc(r.dependent || 'General')}</span>
+        <span class="badge">${esc(t(r.priority==='high'?'priorityHigh':r.priority==='low'?'priorityLow':'priorityNormal'))}</span><span class="badge">${esc(r.category)}</span><span class="badge">${esc(r.dependent || 'General')}</span>
         <span class="badge">Owner: ${esc(r.owner || 'Missing')}</span><span class="badge">Backup: ${esc(r.backup || 'Missing')}</span>
         <span class="badge">${esc(r.trigger)} · Stage ${r.disclosureStage}</span>
         ${r.dueDate?`<span class="badge ${taskTiming(r)==='overdue'?'warn':''}">Due ${esc(r.dueDate)} · ${esc(taskTiming(r))}</span>`:''}
@@ -234,9 +248,12 @@ function renderResponsibilities() {
         ${r.reviewDate?`<p><strong>Review:</strong> ${esc(r.reviewDate)}</p>`:''}
         ${r.checklist.length?`<div class="task-checklist">${r.checklist.map((item,index)=>`<label><input type="checkbox" data-task-check="${esc(r.id)}" data-check-index="${index}" ${item.done?'checked':''} ${r.completedAt?'disabled':''}><span>${esc(item.label)}</span></label>`).join('')}</div>`:''}
         ${r.lastReviewedAt?`<p>Last reviewed: ${esc(r.lastReviewedAt.slice(0,10))}</p>`:''}
+        ${r.repeatRule?`<p>${esc(t('repeatSchedule'))}: ${esc(t({daily:'repeatDaily',weekly:'repeatWeekly',monthly:'repeatMonthly'}[r.repeatRule]))}</p>`:''}
+        ${r.blockedReason?`<p><strong>${esc(t('blockedReason'))}:</strong> ${esc(r.blockedReason)}</p>`:''}
+        ${r.completionHistory?.length?`<details><summary>${esc(t('completionHistory'))} (${r.completionHistory.length})</summary><ul>${r.completionHistory.slice(0,20).map(entry=>`<li>${esc(t(entry.event==='reopened'?'historyReopened':'historyCompleted'))} · ${esc(entry.at.slice(0,10))}${entry.dueDate?' · '+esc(entry.dueDate):''}</li>`).join('')}</ul></details>`:''}
       </details>
       <div class="card-actions">
-        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${esc(r.id)}">Mark completed</button><button class="ghost" data-review-task="${esc(r.id)}">Record review</button>`:`<button class="secondary" data-reopen-task="${esc(r.id)}">Reopen task</button>`}
+        ${!r.completedAt?`<button class="secondary" data-complete-responsibility="${esc(r.id)}">Mark completed</button><button class="ghost" data-review-task="${esc(r.id)}">Record review</button>`:`<button class="secondary" data-reopen-task="${esc(r.id)}">Reopen task</button>${r.repeatRule&&nextDueDate(r.dueDate,r.repeatRule,r.repeatAnchor)?`<button class="primary" data-next-task="${esc(r.id)}">${esc(t('scheduleNext'))}</button>`:''}`}
         <button class="secondary" data-edit="responsibilities" data-id="${esc(r.id)}">${esc(t('edit'))}</button>
         <button class="ghost" data-delete="responsibilities" data-id="${esc(r.id)}">${esc(t('remove'))}</button>
       </div>
@@ -262,12 +279,7 @@ function renderStages() {
   ).join('');
 }
 function renderPassport() {
-  const labels = [
-    ['name',t('passportName')],['blood',t('blood')],['allergies',t('allergies')],['medicine',t('medicine')],
-    ['conditions',t('conditions')],['communicationNeeds',t('communicationNeeds')],['mobilityNeeds',t('mobilityNeeds')],
-    ['contact',t('emergencyContact')],['coordinator',t('coordinator')],['language',t('preferredLanguage')],
-    ['instructions',t('passportInstructions')],['reviewDate',t('reviewDate')]
-  ];
+  const labels = [['name',t('cardRole')],['language',t('preferredLanguage')],['instructions',t('cardGeneral')],['reviewDate',t('reviewDate')]];
   $('passportPreview').innerHTML = labels.map(([key,label])=>`<dt>${esc(label)}</dt><dd>${esc(state.passport[key] || '—')}</dd>`).join('');
   $('passportVersion').textContent = `v${state.passport.version || 1}`;
   const form = $('passportForm');
@@ -300,6 +312,7 @@ function fillForm(formId, item, titleKey, addKey) {
   title.textContent = t(item?.id ? titleKey : addKey);
 }
 function openEditor(collection, item=null) {
+  if(vaultLocking)return;
   if(!vaultKey){showVault(collection==='guardians'?'protect':'prepare');return;}
   const map = {
     dependents:['dependentDialog','dependentForm','editDependentTitle','addDependentTitle'],
@@ -319,6 +332,7 @@ function upsert(collection, data, label) {
 }
 
 document.addEventListener('click', event => {
+  if(vaultLocking)return;
   const open = event.target.closest('[data-open-dialog]');
   if (open) {
     const collection = open.dataset.openDialog.replace('Dialog','s');
@@ -350,7 +364,17 @@ document.addEventListener('click', event => {
   const review=event.target.closest('[data-review-task]'),reopen=event.target.closest('[data-reopen-task]');
   if(vaultKey&&(review||reopen)){
     const item=state.responsibilities.find(r=>r.id===(review?.dataset.reviewTask||reopen?.dataset.reopenTask));
-    if(item){if(!confirm(review?'Confirm you reviewed the actual arrangement.':'Reopen this completed task?'))return;beginUndo();if(review)item.lastReviewedAt=new Date().toISOString();else item.completedAt='';persist(review?'Responsibility reviewed':'Responsibility reopened',{undo:true});}
+    if(item){if(!confirm(review?'Confirm you reviewed the actual arrangement.':'Reopen this completed task?'))return;beginUndo();if(review)item.lastReviewedAt=new Date().toISOString();else {item.completionHistory=[{at:new Date().toISOString(),dueDate:item.dueDate||'',event:'reopened'},...(item.completionHistory||[])].slice(0,200);item.completedAt='';}persist(review?'Responsibility reviewed':'Responsibility reopened',{undo:true});}
+  }
+  const next=event.target.closest('[data-next-task]');
+  if(next&&vaultKey){
+    const item=state.responsibilities.find(r=>r.id===next.dataset.nextTask);
+    if(!item?.completedAt)return;
+    const date=nextDueDate(item.dueDate,item.repeatRule,item.repeatAnchor);
+    if(!date||!confirm('Schedule the next occurrence for '+date+'? Checklist items will reset. Prior completion history is retained.'))return;
+    beginUndo();
+    if(!(item.completionHistory||[]).some(e=>e.event==='completed'&&e.at===item.completedAt))item.completionHistory=[{at:item.completedAt,dueDate:item.dueDate||'',event:'completed'},...(item.completionHistory||[])].slice(0,200);
+    item.repeatAnchor=item.repeatAnchor||Number(item.dueDate.slice(8,10));item.dueDate=date;item.completedAt='';item.checklist=item.checklist.map(entry=>({...entry,done:false}));item.blockedReason='';persist('Next responsibility occurrence scheduled',{undo:true});
   }
   const complete = event.target.closest('[data-complete-responsibility]');
   if (complete) {
@@ -360,6 +384,7 @@ document.addEventListener('click', event => {
       if(!confirm('Confirm that this responsibility was actually completed.'))return;
       beginUndo();
       item.completedAt = new Date().toISOString();
+      item.completionHistory=[{at:item.completedAt,dueDate:item.dueDate||'',event:'completed'},...(item.completionHistory||[])].slice(0,200);
       persist(`Responsibility completed: ${item.title}`, {undo:true});
       toast('Responsibility marked completed.');
     }
@@ -368,7 +393,7 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('change',event=>{
-  const input=event.target.closest('[data-task-check]');if(!input||!vaultKey)return;
+  const input=event.target.closest('[data-task-check]');if(!input||!vaultKey||vaultLocking)return;
   const item=state.responsibilities.find(r=>r.id===input.dataset.taskCheck),index=Number(input.dataset.checkIndex);
   if(!item||item.completedAt||!Number.isInteger(index)||!item.checklist[index])return;
   beginUndo();item.checklist[index].done=input.checked;persist('Responsibility checklist updated',{undo:true});
@@ -380,7 +405,7 @@ function bindForm(id, handler) {
   $(id).addEventListener('submit', event => {
     if (event.submitter?.value === 'cancel') return;
     event.preventDefault();
-    if(!vaultKey)return;
+    if(!vaultKey||vaultLocking)return;
     const data=Object.fromEntries(new FormData(event.currentTarget).entries());
     if (('name' in data && !data.name.trim()) || ('title' in data && !data.title.trim())) { toast(t('nameRequired')); return; }
     if(handler(data)===false)return;
@@ -389,7 +414,7 @@ function bindForm(id, handler) {
   });
 }
 bindForm('dependentForm', data => upsert('dependents', data, 'Dependent'));
-bindForm('guardianForm', data => {if(data.status==='Accepted'&&!confirm('Confirm that you personally discussed this role and the person agreed. Everhold cannot independently verify consent.'))return false;upsert('guardians', {
+bindForm('guardianForm', data => {if(data.status==='Accepted'&&data.expiresAt&&data.expiresAt<calendarDay()){toast('Consent expiry is already past. Choose a future date or Needs review.');return false;}if(data.status==='Accepted'&&!confirm('Confirm that you personally discussed this role and the person agreed. Everhold cannot independently verify consent.'))return false;upsert('guardians', {
   ...data, disclosureStage:Number(data.disclosureStage),
   assignedDependents:data.assignedDependents.split(',').map(x=>x.trim()).filter(Boolean)
 }, 'Guardian');});
@@ -397,20 +422,25 @@ bindForm('responsibilityForm', data => {
   const existing=state.responsibilities.find(r=>r.id===data.id);
   if(data.dueDate&&!validDay(data.dueDate)){toast('Invalid due date.');return false;}
   if(existing?.completedAt){toast('Reopen this task before changing its details.');return false;}
-  upsert('responsibilities',{...data,disclosureStage:Number(data.disclosureStage),checklist:mergeChecklist(existing?.checklist||[],data.checklist.split('\n').map(label=>label.trim()).filter(Boolean))},'Responsibility');
+  if(data.repeatRule&&!validDay(data.dueDate)){toast('Choose a due date for recurring responsibilities.');return false;}
+  const repeatAnchor=data.repeatRule?(existing?.dueDate===data.dueDate&&existing?.repeatRule===data.repeatRule?existing.repeatAnchor||Number(data.dueDate.slice(8,10)):Number(data.dueDate.slice(8,10))):0;
+  upsert('responsibilities',{...data,repeatAnchor,completionHistory:existing?.completionHistory||[],disclosureStage:Number(data.disclosureStage),checklist:mergeChecklist(existing?.checklist||[],data.checklist.split('\n').map(label=>label.trim()).filter(Boolean))},'Responsibility');
 });
 
 $('passportForm').addEventListener('submit', event => {
   event.preventDefault();
-  if(!vaultKey)return;
+  if(!vaultKey||vaultLocking)return;
   const data = Object.fromEntries(new FormData(event.currentTarget).entries());
   beginUndo();
   state.passport = {...state.passport,...data,version:(state.passport.version||1)+1};
   persist('Emergency Passport updated', {undo:true});
   toast('Card changes recorded; check encrypted save status.');
 });
-['responsibilitySearch','responsibilityStatusFilter','responsibilityGroup','taskTimingFilter'].forEach(id =>
+['responsibilitySearch','responsibilityStatusFilter','responsibilityGroup','taskTimingFilter','priorityFilter','taskSort'].forEach(id =>
   $(id).addEventListener('input', renderResponsibilities));
+$('calendarPrev').addEventListener('click',()=>{calendarOffset=Math.max(-3650,calendarOffset-14);renderCalendar();});
+$('calendarNext').addEventListener('click',()=>{calendarOffset=Math.min(3650,calendarOffset+14);renderCalendar();});
+$('calendarToday').addEventListener('click',()=>{calendarOffset=0;renderCalendar();});
 $('markReviewed').addEventListener('click', () => {
   if(!vaultKey||!confirm('Confirm you have actually reviewed every recorded responsibility.'))return;
   beginUndo();
@@ -437,7 +467,7 @@ function download(filename, content, type='application/json') {
 $('exportData').addEventListener('click',async()=>{if(!vaultKey)return;try{await saveQueue;const raw=await sealVault(vaultKey,vaultSalt,exportPlan(state));download('everhold-encrypted-backup.json',raw);toast('Encrypted backup exported. Keep your passphrase separately.');}catch{toast('Could not create encrypted backup.');}});
 $('undoAction').addEventListener('click',()=>{if(!vaultKey||!undoSnapshot)return;const current=clone(state);state=undoSnapshot;undoSnapshot=current;persist('Undo applied');toast('Undo recorded; check save status.');});
 $('deleteData').addEventListener('click',async()=>{if(!vaultKey||!confirm('Permanently delete this encrypted vault? Keep an encrypted backup first.'))return;await saveQueue;try{await navigator.locks.request(VAULT_KEY,()=>{if(readStorage(VAULT_KEY)!==vaultRaw)throw Error('Vault changed in another tab');if(!removeStorage(VAULT_KEY))throw Error('Delete failed');});vaultKey=null;state=createEmptyState();saveFailed=false;location.replace(location.pathname+'#dashboard');location.reload();}catch{toast('Could not delete vault. No change confirmed.');}});
-$('printPassport').addEventListener('click',()=>window.print());
+$('printPassport').addEventListener('click',()=>{if(vaultKey&&confirm('Print this unencrypted reference card? Check that it contains no identifying or sensitive details.'))window.print();});
 $('passportViewToggle').addEventListener('click', event => {
   const wallet = $('passportCard').classList.toggle('wallet');
   event.currentTarget.textContent = wallet ? t('fullView') : t('walletView');

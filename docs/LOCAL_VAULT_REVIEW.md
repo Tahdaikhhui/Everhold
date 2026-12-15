@@ -18,3 +18,6 @@ This is a **review candidate, not approval for sensitive data**. No server, shar
 4. Country-specific legal and professional review for any emergency, medical or sensitive-data features.
 
 Do not invite sensitive data until the applicable gates are met. There is no universal production-ready claim for this release.
+
+## Compass review additions
+The public planning card no longer exposes dedicated medical or contact fields; legacy values are retained in encrypted exports rather than silently deleted. Free-text fields cannot guarantee detection of sensitive information. Local recorded consent expiry affects planning warnings, not real access. Restore requires a selected backup when explicitly invoked. Lock is guarded against concurrent invocations. These are incremental safeguards, not independent approval. The browser tests capture public, non-sensitive screenshots at desktop, tablet and mobile sizes in both themes.
