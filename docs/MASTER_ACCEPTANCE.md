@@ -26,3 +26,6 @@ Authenticated consent request lifecycle is implemented as a PostgreSQL/Go stagin
 
 ## Bridge progress
 A strict TypeScript transport for encrypted remote vault revision checks and opaque consent requests is implemented with regression tests. It is not enabled in public UI. Dedicated hosted identity, safe synchronization UX, scoped sharing, notifications, actual handovers and external review remain outstanding. See [staging gate](BRIDGE_STAGING.md).
+
+## Integrity progress
+Typed consent response validation, authenticated account response binding and strict API input checks added. These are prerequisites for future collaboration UI, not a deployed identity or sync service.
