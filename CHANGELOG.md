@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.7 — Circle
+- Add a staging-only authenticated Guardian Circle UI with explicit creation, response, revocation, refresh and read-only permissions; real browser regression checks use synthetic accounts.
+- Reject duplicate active consent requests and limit outgoing submissions to 20 per rolling 24 hours, including revoked requests. No notification or vault sharing is enabled.
+
+
 ## v0.9.6 — Session
 - Authenticated session capability bootstrap and explicit encrypted snapshot review; require confirmation, local backup and remote validation before a download candidate can be applied. Public application remains local-only.
 - Use unique Pages deployment artifacts per attempt and verify artifact visibility before deployment.

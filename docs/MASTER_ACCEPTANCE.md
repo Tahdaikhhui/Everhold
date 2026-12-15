@@ -32,3 +32,6 @@ Typed consent response validation, authenticated account response binding and st
 
 ## Session progress
 Authenticated capability bootstrap and explicit encrypted snapshot review are implemented as staging modules. No automatic overwrite, no public registration, no live sync UI or account recovery. Remaining gates unchanged.
+
+## Circle progress
+Staging-only Guardian Circle component, actual Bridge API calls, explicit confirmations, read-only view, failure handling, disposal and basic submission throttling implemented. Browser checks use synthetic identity and transport; live provider, dedicated origin, notifications, reviewed sharing and retention remain outstanding.

@@ -45,6 +45,11 @@ func(p *Postgres)CreateConsent(actor,recipient,task string,days int)(ConsentRequ
   var count int
   if e:=tx.QueryRow(ctx,"SELECT count(*) FROM everhold.consent_requests WHERE owner_id=$1 AND status IN ('pending','accepted') AND expires_at>now()",actor).Scan(&count);e!=nil{return e}
   if count>=100{return ErrConflict}
+  if e:=tx.QueryRow(ctx,"SELECT count(*) FROM everhold.consent_requests WHERE owner_id=$1 AND created_at>now()-interval '24 hours'",actor).Scan(&count);e!=nil{return e}
+  if count>=20{return ErrConflict}
+  var duplicate bool
+  if e:=tx.QueryRow(ctx,"SELECT EXISTS(SELECT 1 FROM everhold.consent_requests WHERE owner_id=$1 AND recipient_id=$2 AND task_ref=$3 AND status IN ('pending','accepted') AND expires_at>now())",actor,recipient,task).Scan(&duplicate);e!=nil{return e}
+  if duplicate{return ErrConflict}
   var e error
   result,e=scanConsent(tx.QueryRow(ctx,"INSERT INTO everhold.consent_requests(id,owner_id,recipient_id,task_ref,expires_at) VALUES($1,$2,$3,$4,now()+make_interval(days=>$5)) RETURNING "+consentFields,hex.EncodeToString(id[:]),actor,recipient,task,days));return e
  });return result,e
