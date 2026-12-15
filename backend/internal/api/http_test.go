@@ -122,3 +122,15 @@ func TestAuthenticatedSessionBootstrap(t *testing.T){
   }
  }
 }
+
+func TestHandoverAuthorizationAndAdapter(t *testing.T){
+ s,e:=vault.OpenStore(filepath.Join(t.TempDir(),"vaults"));if e!=nil{t.Fatal(e)};defer s.Close()
+ h:=api.New(s,testVerifier{})
+ for _,tc:=range []struct{method,path,token string;code int}{
+  {"GET","/v1/handovers","",401},{"GET","/v1/handovers","owner-a",403},{"POST","/v1/handovers/action","owner-a",403},
+  {"GET","/v1/handovers","consent-a",503},{"POST","/v1/handovers/action","consent-a",503},{"GET","/v1/handovers/action","consent-a",405},
+ }{
+  r:=httptest.NewRequest(tc.method,tc.path,nil);if tc.token!=""{r.Header.Set("Authorization","Bearer "+tc.token)}
+  w:=httptest.NewRecorder();h.ServeHTTP(w,r);expect(t,w,tc.code)
+ }
+}

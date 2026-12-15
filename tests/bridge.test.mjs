@@ -68,3 +68,17 @@ test('review requires confirmation, authenticated download and backup; detects c
  review=await prep();assert.deepEqual(await review.download(read,yes,yes,yes),{raw:remote,expectedLocal:local});
  review=await prep();current={raw:remote,revision:'"'+'b'.repeat(32)+'"'};await assert.rejects(review.download(read,yes,yes,yes),e=>e.status===412);
 });
+
+test('handover transport validates participants, expected state and response identity',async()=>{
+ const consentId='c'.repeat(32),other='b'.repeat(64),taskRef='d'.repeat(32);
+ const record={consentId,owner:account,recipient:other,taskRef,state:'requested',expiresAt:'2026-12-22T00:00:00Z',changedAt:'2026-12-15T00:00:00Z'};
+ const list={accountRef:account,handovers:[record],limit:100,grantsVaultAccess:false};
+ const client=body=>new BridgeClient(origin,account,token,async(url,opts)=>{if(opts.method==='POST'){assert.equal(url,origin+'/v1/handovers/action');assert.equal(JSON.parse(opts.body).consentId,consentId);}return new Response(JSON.stringify(body),{headers});});
+ assert.deepEqual(await client(list).listHandovers(),list);
+ assert.deepEqual(await client(record).changeHandover(consentId,'request'),record);
+ await assert.rejects(client({...record,state:'acknowledged'}).changeHandover(consentId,'acknowledge'),/mismatch/);
+ await assert.rejects(client({...record,consentId:'e'.repeat(32)}).changeHandover(consentId,'request'),/mismatch/);
+ await assert.rejects(client({...list,grantsVaultAccess:true}).listHandovers());
+ await assert.rejects(client({...list,handovers:[record,record]}).listHandovers());
+ await assert.rejects(client({...list,handovers:[{...record,owner:'e'.repeat(64)}]}).listHandovers());
+});

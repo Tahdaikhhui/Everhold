@@ -37,6 +37,28 @@ export function parseConsentList(value, account) {
         throw new BridgeError(0, 'Duplicate consent records');
     return { accountRef: account, requests, limit: 100, grantsVaultAccess: false };
 }
+export function parseHandover(value, account) {
+    if (!isRecord(value) || Object.keys(value).length !== 7 ||
+        typeof value.consentId !== 'string' || !idPattern.test(value.consentId) ||
+        typeof value.owner !== 'string' || !ownerPattern.test(value.owner) ||
+        typeof value.recipient !== 'string' || !ownerPattern.test(value.recipient) ||
+        value.owner === value.recipient || (value.owner !== account && value.recipient !== account) ||
+        typeof value.taskRef !== 'string' || !idPattern.test(value.taskRef) ||
+        typeof value.state !== 'string' || !['none', 'requested', 'acknowledged', 'returned', 'cancelled', 'expired'].includes(value.state) ||
+        !validTime(value.expiresAt) || (value.changedAt !== null && (!validTime(value.changedAt) || Date.parse(value.changedAt) >= Date.parse(value.expiresAt))) ||
+        (value.state === 'none' && value.changedAt !== null) ||
+        (value.state !== 'none' && value.state !== 'expired' && value.changedAt === null))
+        throw new BridgeError(0, 'Invalid handover response');
+    return { consentId: value.consentId, owner: value.owner, recipient: value.recipient, taskRef: value.taskRef, state: value.state, expiresAt: value.expiresAt, changedAt: value.changedAt };
+}
+export function parseHandoverList(value, account) {
+    if (!isRecord(value) || Object.keys(value).length !== 4 || value.accountRef !== account || value.limit !== 100 || value.grantsVaultAccess !== false || !Array.isArray(value.handovers) || value.handovers.length > 100)
+        throw new BridgeError(0, 'Invalid handover list');
+    const handovers = value.handovers.map(item => parseHandover(item, account));
+    if (new Set(handovers.map(item => item.consentId)).size !== handovers.length)
+        throw new BridgeError(0, 'Duplicate handover records');
+    return { accountRef: account, handovers, limit: 100, grantsVaultAccess: false };
+}
 function revision(value) {
     if (!value || !revisionPattern.test(value))
         throw new BridgeError(0, 'Invalid remote revision');
@@ -145,6 +167,24 @@ export class BridgeClient {
         if (response.status !== 200)
             throw new BridgeError(response.status, 'Consent list failed');
         return parseConsentList(JSON.parse(await boundedText(response, 256 * 1024)), this.account);
+    }
+    async listHandovers() {
+        const response = await this.request('/v1/handovers', 'GET', new Headers());
+        if (response.status !== 200)
+            throw new BridgeError(response.status, 'Handover list failed');
+        return parseHandoverList(JSON.parse(await boundedText(response, 256 * 1024)), this.account);
+    }
+    async changeHandover(consentId, action) {
+        if (!idPattern.test(consentId) || !['request', 'acknowledge', 'return', 'cancel'].includes(action))
+            throw new BridgeError(0, 'Invalid handover action');
+        const response = await this.request('/v1/handovers/action', 'POST', new Headers({ 'Content-Type': 'application/json' }), JSON.stringify({ consentId, action }));
+        if (response.status !== 200)
+            throw new BridgeError(response.status, 'Handover action failed');
+        const result = parseHandover(JSON.parse(await boundedText(response, 8192)), this.account);
+        const expected = action === 'request' ? 'requested' : action === 'acknowledge' ? 'acknowledged' : action === 'return' ? 'returned' : 'cancelled';
+        if (result.consentId !== consentId || result.state !== expected || (action === 'request' && result.owner !== this.account) || ((action === 'acknowledge' || action === 'return') && result.recipient !== this.account))
+            throw new BridgeError(0, 'Handover action mismatch');
+        return result;
     }
     async consent(path, data) {
         const response = await this.request(path, 'POST', new Headers({ 'Content-Type': 'application/json' }), JSON.stringify(data));
