@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.5 — Integrity
+- Bind remote responses to the expected authenticated account and validate typed consent responses, participant membership and action correlation.
+- Reject duplicate, missing, unknown and case-variant consent request fields. Add negative-path tests. Live collaboration remains disabled.
+
+
 ## v0.9.4 — Bridge
 - Strict TypeScript encrypted-vault transport with bounded reads, conditional updates, explicit conflict errors and opaque consent operations. Staging only; no public sync is enabled.
 - Add transport tests, reproducible compilation checks and dedicated-host integration requirements.
