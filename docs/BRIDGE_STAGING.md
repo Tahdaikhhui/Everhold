@@ -1,0 +1,18 @@
+# Bridge staging gate
+
+The typed BridgeClient implements explicit encrypted envelope upload/download with revision preconditions and opaque consent request transport. It is not imported or enabled in the public application. No credentials or remote endpoint are embedded.
+
+## Integration contract
+
+- Use a dedicated HTTPS origin with the browser app and the Go API behind the same trusted reverse proxy. The client does not accept end-user-entered server URLs. No cross-origin API access is enabled by default.
+- Supply the access token from an independently reviewed identity session; never persist it in the transport, URL or service worker. The current Go backend requires RFC 7662 introspection, not arbitrary Supabase JWTs. Supabase Auth needs a verified integration adapter before use.
+- Before downloading, require explicit user selection. Authenticate the returned encrypted envelope with the vault passphrase, validate its decrypted plan schema, preserve a local encrypted backup, then ask before replacing local records.
+- Before uploading, require explicit confirmation. Read the current remote revision, compare versions and refuse to overwrite an unexpected revision. A 412 conflict or uncertain network outcome requires re-read and reconciliation, not automatic retry. The transport never replaces local storage.
+- Consent responses are untrusted until schema validated by the future UI. No plaintext task titles, guardian contact data or vault keys travel through these endpoints. Consent does not grant data access. 
+- Deployment requires a dedicated PostgreSQL database, migration owner and minimally privileged runtime role, HTTPS, compatible identity provider, restricted proxy, monitoring, quotas, revocation/recovery and reviewed retention. Existing user projects must not be reused.
+
+## Host checklist
+
+Compile with the supported Go toolchain using the locked modules. Run the service as a dedicated unprivileged operating-system user; configure a private environment file from a secret manager, never from repository credentials. Keep its listener on 127.0.0.1:8081 and restrict the external reverse proxy to /v1/vault, /v1/consents and /v1/consents/action. Publish the compiled static app separately. No public registration or sensitive records until external review.
+
+Tests use synthetic requests and non-sensitive data, not a live provider. Integration, abuse protection, response schema validation in UI, actual handover, notifications and independent reviews are still release gates.

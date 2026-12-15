@@ -20,6 +20,7 @@
   },
   "include": [
     "vault.ts",
-    "planner.ts"
+    "planner.ts",
+    "bridge.ts"
   ]
 }
