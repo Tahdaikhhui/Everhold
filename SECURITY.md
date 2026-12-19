@@ -19,7 +19,7 @@ for what a production version would require.
 ## Reporting a vulnerability
 
 Please report vulnerabilities **privately** through
-[GitHub Security Advisories](https://github.com/Tahdaikhhui/Everhold/security/advisories/new)
+[GitHub Security Advisories](https://github.com/mongwoi-labs/Everhold/security/advisories/new)
 for this repository. Do not open a public issue, pull request, or discussion
 with exploit details, and do not include real personal data in a report — use
 fictional examples.
