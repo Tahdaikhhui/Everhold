@@ -8,10 +8,10 @@
 
 *Let what matters carry on.*
 
-[**Open Everhold**](https://tahdaikhhui.github.io/Everhold/) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [Roadmap](docs/ROADMAP.md)
+[**Open Everhold**](https://mongwoi-labs.github.io/Everhold/) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [Roadmap](docs/ROADMAP.md)
 
-[![Frontend CI](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml/badge.svg)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/ci.yml)
-[![Backend CI](https://github.com/Tahdaikhhui/Everhold/actions/workflows/backend.yml/badge.svg)](https://github.com/Tahdaikhhui/Everhold/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/mongwoi-labs/Everhold/actions/workflows/ci.yml/badge.svg)](https://github.com/mongwoi-labs/Everhold/actions/workflows/ci.yml)
+[![Backend CI](https://github.com/mongwoi-labs/Everhold/actions/workflows/backend.yml/badge.svg)](https://github.com/mongwoi-labs/Everhold/actions/workflows/backend.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-17665b)](LICENSE)
 
 </div>
@@ -61,7 +61,7 @@ The [Continuum Protocol](docs/PROTOCOL.md) is our draft open specification for p
 Requires Git and Node.js 20 or newer.
 
 ```bash
-git clone https://github.com/Tahdaikhhui/Everhold.git
+git clone https://github.com/mongwoi-labs/Everhold.git
 cd Everhold
 npm ci
 npm run build
@@ -76,7 +76,7 @@ Human continuity is a challenge that no single person, community or discipline c
 
 We welcome engineers, designers, translators, security researchers, caregivers and first-time contributors. A thoughtful accessibility fix, a carefully reviewed translation or a clear bug report can make a difference.
 
-[**Explore issues**](https://github.com/Tahdaikhhui/Everhold/issues) · [**Fork the project**](https://github.com/Tahdaikhhui/Everhold/fork) · [**Contribution guide**](CONTRIBUTING.md) · [**Star Everhold**](https://github.com/Tahdaikhhui/Everhold)
+[**Explore issues**](https://github.com/mongwoi-labs/Everhold/issues) · [**Fork the project**](https://github.com/mongwoi-labs/Everhold/fork) · [**Contribution guide**](CONTRIBUTING.md) · [**Star Everhold**](https://github.com/mongwoi-labs/Everhold)
 
 Please use fictional information in tests and report vulnerabilities privately through our [security policy](SECURITY.md).
 
